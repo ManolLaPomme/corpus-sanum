@@ -22,18 +22,23 @@ pub struct Catalog {
 }
 
 fn ids(v: &[Value]) -> BTreeSet<String> {
-    v.iter().filter_map(|x| x["id"].as_str().map(String::from)).collect()
+    v.iter()
+        .filter_map(|x| x["id"].as_str().map(String::from))
+        .collect()
 }
 
 impl Catalog {
     pub fn get() -> &'static Catalog {
         static C: OnceLock<Catalog> = OnceLock::new();
         C.get_or_init(|| {
-            let parse = |s: &str| -> Vec<Value> { serde_json::from_str(s).expect("shipped data is valid JSON") };
+            let parse = |s: &str| -> Vec<Value> {
+                serde_json::from_str(s).expect("shipped data is valid JSON")
+            };
             let activities = parse(ACTIVITIES);
             let exercises = parse(EXERCISES);
             let quantities = parse(QUANTITIES);
-            let zones: Vec<String> = serde_json::from_str(ZONES).expect("shipped zones are valid JSON");
+            let zones: Vec<String> =
+                serde_json::from_str(ZONES).expect("shipped zones are valid JSON");
             Catalog {
                 activity_ids: ids(&activities),
                 exercise_ids: ids(&exercises),
@@ -73,7 +78,10 @@ impl Catalog {
             }
             for l in a["levels"].as_array().into_iter().flatten() {
                 out.push((format!("level-{}", l.as_str().unwrap_or_default()), None));
-                out.push((id.clone(), Some(format!("level-{}-hint", l.as_str().unwrap_or_default()))));
+                out.push((
+                    id.clone(),
+                    Some(format!("level-{}-hint", l.as_str().unwrap_or_default())),
+                ));
             }
             for i in a["indoor"].as_array().into_iter().flatten() {
                 out.push((format!("indoor-{}", i.as_str().unwrap_or_default()), None));
@@ -89,16 +97,25 @@ impl Catalog {
             if e["has_criterion"].as_bool() == Some(true) {
                 out.push((id.clone(), Some("criterion".into())));
             }
-            out.push((format!("exercise-group-{}", e["group"].as_str().unwrap_or_default()), None));
+            out.push((
+                format!("exercise-group-{}", e["group"].as_str().unwrap_or_default()),
+                None,
+            ));
             for w in e["works"].as_array().into_iter().flatten() {
                 out.push((format!("muscle-{}", w.as_str().unwrap_or_default()), None));
             }
             for w in e["equipment"].as_array().into_iter().flatten() {
-                out.push((format!("equipment-{}", w.as_str().unwrap_or_default()), None));
+                out.push((
+                    format!("equipment-{}", w.as_str().unwrap_or_default()),
+                    None,
+                ));
             }
         }
         for q in &self.quantities {
-            out.push((format!("quantity-{}", q["id"].as_str().unwrap_or_default()), None));
+            out.push((
+                format!("quantity-{}", q["id"].as_str().unwrap_or_default()),
+                None,
+            ));
         }
         for z in &self.zones {
             out.push((format!("zone-{z}"), None));

@@ -39,8 +39,17 @@ pub enum Kind {
 }
 
 impl Kind {
-    pub const ALL: [Kind; 8] =
-        [Kind::Fact, Kind::Planned, Kind::Done, Kind::Checkin, Kind::Condition, Kind::Revision, Kind::Cycle, Kind::Message];
+    pub const ALL: [Kind; 8] = // fixed: number of kinds listed below
+        [
+            Kind::Fact,
+            Kind::Planned,
+            Kind::Done,
+            Kind::Checkin,
+            Kind::Condition,
+            Kind::Revision,
+            Kind::Cycle,
+            Kind::Message,
+        ];
     pub fn as_str(self) -> &'static str {
         match self {
             Kind::Fact => "facts",
@@ -76,7 +85,15 @@ pub const SETTINGS: &str = "settings";
 pub const SHOWN: &str = "shown";
 
 /// Fields written by the core on every record.
-pub const META_FIELDS: &[&str] = &["person", "created_at", "created_by", "updated_at", "updated_by", "deleted_at", "deleted_by"];
+pub const META_FIELDS: &[&str] = &[
+    "person",
+    "created_at",
+    "created_by",
+    "updated_at",
+    "updated_by",
+    "deleted_at",
+    "deleted_by",
+];
 
 pub struct PersonDoc {
     pub loro: LoroDoc,
@@ -90,10 +107,7 @@ fn map_child(parent: &LoroMap, key: &str) -> Option<LoroMap> {
 }
 
 fn value_of(parent: &LoroMap, key: &str) -> Option<Value> {
-    match parent.get(key) {
-        Some(v) => Some(from_loro(&v.get_deep_value())),
-        None => None,
-    }
+    parent.get(key).map(|v| from_loro(&v.get_deep_value()))
 }
 
 impl PersonDoc {
@@ -118,7 +132,9 @@ impl PersonDoc {
     /// Open from bytes (snapshot or updates).
     pub fn from_bytes(bytes: &[u8], peer: u64) -> Result<PersonDoc> {
         let d = PersonDoc::empty(peer)?;
-        d.loro.import(bytes).map_err(|e| CoreError::Corrupt(e.to_string()))?;
+        d.loro
+            .import(bytes)
+            .map_err(|e| CoreError::Corrupt(e.to_string()))?;
         if d.person().is_empty() {
             return Err(CoreError::Corrupt("no person id".into()));
         }
@@ -129,20 +145,27 @@ impl PersonDoc {
         value_of(&self.loro.get_map(META), key)
     }
     pub fn person(&self) -> String {
-        self.meta("person").and_then(|v| v.as_str().map(String::from)).unwrap_or_default()
+        self.meta("person")
+            .and_then(|v| v.as_str().map(String::from))
+            .unwrap_or_default()
     }
     pub fn generation(&self) -> i64 {
-        self.meta("generation").and_then(|v| v.as_i64()).unwrap_or_default()
+        self.meta("generation")
+            .and_then(|v| v.as_i64())
+            .unwrap_or_default()
     }
     pub fn format(&self) -> i64 {
-        self.meta("format").and_then(|v| v.as_i64()).unwrap_or_default()
+        self.meta("format")
+            .and_then(|v| v.as_i64())
+            .unwrap_or_default()
     }
 
     /// Write the pending changes as one commit, with author, device, action and date.
     pub fn commit(&self, ctx: &Ctx, action: &str) {
         let m = json!({"action": action, "by": ctx.author.as_str(), "device": ctx.device, "at": ctx.stamp()});
         self.loro.set_next_commit_message(&m.to_string());
-        self.loro.set_next_commit_timestamp(ctx.now.and_utc().timestamp());
+        self.loro
+            .set_next_commit_timestamp(ctx.now.and_utc().timestamp());
         self.loro.commit();
     }
 
@@ -160,7 +183,8 @@ impl PersonDoc {
 
     /// Exists and is not marked deleted.
     pub fn live(&self, kind: Kind, id: &str) -> bool {
-        self.record(kind, id).is_some_and(|r| value_of(&r, "deleted_at").is_none_or(|v| v.is_null()))
+        self.record(kind, id)
+            .is_some_and(|r| value_of(&r, "deleted_at").is_none_or(|v| v.is_null()))
     }
 
     pub fn ids(&self, kind: Kind) -> Vec<String> {
@@ -173,12 +197,15 @@ impl PersonDoc {
 
     /// One field of a record (plain value).
     pub fn field(&self, kind: Kind, id: &str, name: &str) -> Option<Value> {
-        self.record(kind, id).and_then(|r| value_of(&r, name)).filter(|v| !v.is_null())
+        self.record(kind, id)
+            .and_then(|r| value_of(&r, name))
+            .filter(|v| !v.is_null())
     }
 
     /// A record as JSON, exactly as stored (edit maps included).
     pub fn get(&self, kind: Kind, id: &str) -> Option<Value> {
-        self.record(kind, id).map(|r| from_loro(&r.get_deep_value()))
+        self.record(kind, id)
+            .map(|r| from_loro(&r.get_deep_value()))
     }
 
     /// A record as JSON, with concurrent-value fields shown as their current value
@@ -191,16 +218,16 @@ impl PersonDoc {
             if *k != kind {
                 continue;
             }
-            let heads = self.mv_heads(kind, id, f);
+            let values = self.mv_values(kind, id, f);
             o.remove(&edits_name(f));
-            match heads.len() {
+            match values.len() {
                 0 => {}
                 1 => {
-                    o.insert((*f).into(), heads[0].1.clone());
+                    o.insert((*f).into(), values[0].clone());
                 }
                 _ => {
                     o.insert((*f).into(), Value::Null);
-                    conflicts.push(json!({"field": f, "values": heads.iter().map(|h| &h.1).collect::<Vec<_>>()}));
+                    conflicts.push(json!({"field": f, "values": values}));
                 }
             }
         }
@@ -239,7 +266,14 @@ impl PersonDoc {
     }
 
     /// Create a record. `fields` must not contain meta fields.
-    pub fn create_record(&self, kind: Kind, id: &str, fields: &Map<String, Value>, ctx: &Ctx, edit_id: &mut dyn FnMut() -> String) -> Result<()> {
+    pub fn create_record(
+        &self,
+        kind: Kind,
+        id: &str,
+        fields: &Map<String, Value>,
+        ctx: &Ctx,
+        edit_id: &mut dyn FnMut() -> String,
+    ) -> Result<()> {
         let r = self.root(kind).insert_container(id, LoroMap::new())?;
         r.insert("person", self.person())?;
         r.insert("created_at", ctx.stamp())?;
@@ -249,17 +283,36 @@ impl PersonDoc {
     }
 
     /// Change fields of a record; `null` removes a field.
-    pub fn update_record(&self, kind: Kind, id: &str, fields: &Map<String, Value>, ctx: &Ctx, edit_id: &mut dyn FnMut() -> String) -> Result<()> {
-        let r = self.record(kind, id).ok_or_else(|| CoreError::refused("refused-not-found"))?;
+    pub fn update_record(
+        &self,
+        kind: Kind,
+        id: &str,
+        fields: &Map<String, Value>,
+        ctx: &Ctx,
+        edit_id: &mut dyn FnMut() -> String,
+    ) -> Result<()> {
+        let r = self
+            .record(kind, id)
+            .ok_or_else(|| CoreError::refused("refused-not-found"))?;
         self.stamp(&r, ctx)?;
         self.write_fields(kind, &r, fields, ctx, edit_id)
     }
 
-    fn write_fields(&self, kind: Kind, r: &LoroMap, fields: &Map<String, Value>, ctx: &Ctx, edit_id: &mut dyn FnMut() -> String) -> Result<()> {
+    fn write_fields(
+        &self,
+        kind: Kind,
+        r: &LoroMap,
+        fields: &Map<String, Value>,
+        ctx: &Ctx,
+        edit_id: &mut dyn FnMut() -> String,
+    ) -> Result<()> {
         for (k, v) in fields {
             if is_mv(kind, k) {
                 let edits = r.ensure_mergeable_map(&edits_name(k))?;
-                let heads: Vec<Value> = mv_heads_of(&edits).into_iter().map(|(id, _)| Value::String(id)).collect();
+                let heads: Vec<Value> = mv_heads_of(&edits)
+                    .into_iter()
+                    .map(|(id, _)| Value::String(id))
+                    .collect();
                 if heads.len() == 1 && mv_heads_of(&edits)[0].1 == *v {
                     continue;
                 }
@@ -298,14 +351,41 @@ impl PersonDoc {
 
     /// Current values of a concurrent-value field: (edit id, value), sorted.
     pub fn mv_heads(&self, kind: Kind, id: &str, field: &str) -> Vec<(String, Value)> {
-        self.record(kind, id).and_then(|r| map_child(&r, &edits_name(field))).map(|e| mv_heads_of(&e)).unwrap_or_default()
+        self.record(kind, id)
+            .and_then(|r| map_child(&r, &edits_name(field)))
+            .map(|e| mv_heads_of(&e))
+            .unwrap_or_default()
+    }
+
+    /// The distinct current values of a concurrent-value field (the same value chosen twice is one value).
+    pub fn mv_values(&self, kind: Kind, id: &str, field: &str) -> Vec<Value> {
+        let mut v: Vec<Value> = vec![];
+        for (_, x) in self.mv_heads(kind, id, field) {
+            if !v.contains(&x) {
+                v.push(x);
+            }
+        }
+        v
     }
 
     /// Replace all current values by one (the person chose).
-    pub fn mv_resolve(&self, kind: Kind, id: &str, field: &str, value: &Value, ctx: &Ctx, edit_id: String) -> Result<()> {
-        let r = self.record(kind, id).ok_or_else(|| CoreError::refused("refused-not-found"))?;
+    pub fn mv_resolve(
+        &self,
+        kind: Kind,
+        id: &str,
+        field: &str,
+        value: &Value,
+        ctx: &Ctx,
+        edit_id: String,
+    ) -> Result<()> {
+        let r = self
+            .record(kind, id)
+            .ok_or_else(|| CoreError::refused("refused-not-found"))?;
         let edits = r.ensure_mergeable_map(&edits_name(field))?;
-        let heads: Vec<Value> = mv_heads_of(&edits).into_iter().map(|(id, _)| Value::String(id)).collect();
+        let heads: Vec<Value> = mv_heads_of(&edits)
+            .into_iter()
+            .map(|(id, _)| Value::String(id))
+            .collect();
         let e = json!({"value": value, "supersedes": heads, "at": ctx.stamp(), "by": ctx.author.as_str()});
         edits.insert(&edit_id, to_loro(&e))?;
         self.stamp(&r, ctx)
@@ -373,8 +453,11 @@ fn mv_heads_of(edits: &LoroMap) -> Vec<(String, Value)> {
         .flat_map(|(_, e)| e["supersedes"].as_array().cloned().unwrap_or_default())
         .filter_map(|v| v.as_str().map(String::from))
         .collect();
-    let mut heads: Vec<(String, Value)> =
-        all.into_iter().filter(|(id, _)| !superseded.contains(id)).map(|(id, e)| (id, e["value"].clone())).collect();
+    let mut heads: Vec<(String, Value)> = all
+        .into_iter()
+        .filter(|(id, _)| !superseded.contains(id))
+        .map(|(id, e)| (id, e["value"].clone()))
+        .collect();
     heads.sort_by(|a, b| a.0.cmp(&b.0));
     heads
 }

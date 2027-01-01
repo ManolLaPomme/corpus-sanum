@@ -291,11 +291,13 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "loro",
+ "proc-macro2",
  "rand 0.10.5",
  "rand_chacha 0.10.1",
  "serde",
  "serde_json",
  "sha2",
+ "syn 2.0.119",
  "tempfile",
  "thiserror 2.0.30",
  "toml",

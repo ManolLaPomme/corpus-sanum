@@ -11,7 +11,12 @@ use std::time::Instant;
 fn rss_kib(key: &str) -> u64 {
     std::fs::read_to_string("/proc/self/status")
         .ok()
-        .and_then(|s| s.lines().find(|l| l.starts_with(key)).and_then(|l| l.split_whitespace().nth(1)).and_then(|v| v.parse().ok()))
+        .and_then(|s| {
+            s.lines()
+                .find(|l| l.starts_with(key))
+                .and_then(|l| l.split_whitespace().nth(1))
+                .and_then(|v| v.parse().ok())
+        })
         .unwrap_or_default()
 }
 
@@ -28,7 +33,11 @@ fn main() {
     let before = rss_kib("VmRSS:");
     let (mut open, mut note) = (vec![], vec![]);
     let day = NaiveDate::from_ymd_opt(2027, 1, 1).expect("day");
-    let c = Ctx::new(day.and_hms_opt(19, 0, 0).expect("time"), Author::Person, "writer");
+    let c = Ctx::new(
+        day.and_hms_opt(19, 0, 0).expect("time"),
+        Author::Person,
+        "writer",
+    );
     let mut after_open = 0;
     for i in 0..runs {
         let t = Instant::now();

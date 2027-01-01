@@ -1,0 +1,8 @@
+# The core never reads the system clock nor uses the network: "now" is an input.
+disallowed-methods = [
+    { path = "std::time::SystemTime::now", reason = "the core takes the date as an input" },
+    { path = "std::time::Instant::now", reason = "the core takes the date as an input" },
+    { path = "std::net::TcpStream::connect", reason = "the core has no network access" },
+    { path = "std::net::UdpSocket::bind", reason = "the core has no network access" },
+    { path = "std::net::TcpListener::bind", reason = "the core has no network access" },
+]

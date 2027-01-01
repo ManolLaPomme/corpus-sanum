@@ -13,7 +13,12 @@ fn fifty_kills_leave_fifty_readable_files() {
     let (mut readable, mut mid_write, mut writes) = (0, 0, 0u64);
     for k in 0..50 {
         let dir = root.path().join(format!("p{k}"));
-        let mut child = Command::new(exe).arg(&dir).arg("2027-01-04").stdout(Stdio::piped()).spawn().unwrap();
+        let mut child = Command::new(exe)
+            .arg(&dir)
+            .arg("2027-01-04")
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
         let mut out = BufReader::new(child.stdout.take().unwrap());
         let mut line = String::new();
         out.read_line(&mut line).unwrap();
@@ -27,11 +32,17 @@ fn fifty_kills_leave_fifty_readable_files() {
         if dir.join("person.loro.tmp").exists() || !dir.join("person.loro").exists() {
             mid_write += 1;
         }
-        let s = corpus_core::Store::open(&dir).unwrap_or_else(|e| panic!("file {k} unreadable: {e}"));
+        let s =
+            corpus_core::Store::open(&dir).unwrap_or_else(|e| panic!("file {k} unreadable: {e}"));
         assert!(!s.doc.person().is_empty());
         readable += 1;
     }
-    println!("50 kills: {readable} readable files, {mid_write} killed in the middle of a write, {writes} writes in total");
+    println!(
+        "50 kills: {readable} readable files, {mid_write} killed in the middle of a write, {writes} writes in total"
+    );
     assert_eq!(readable, 50);
-    assert!(mid_write > 0, "no kill landed during a write: the test proves nothing");
+    assert!(
+        mid_write > 0,
+        "no kill landed during a write: the test proves nothing"
+    );
 }

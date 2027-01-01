@@ -90,14 +90,21 @@ pub fn safe_write(path: &Path, bytes: &[u8], check: impl Fn(&[u8]) -> bool) -> R
 
 /// Read the first readable version among current, `.tmp`, `.prev`.
 pub fn safe_read(path: &Path, check: impl Fn(&[u8]) -> bool) -> Result<Vec<u8>> {
-    for p in [path.to_path_buf(), with_ext(path, ".tmp"), with_ext(path, ".prev")] {
+    for p in [
+        path.to_path_buf(),
+        with_ext(path, ".tmp"),
+        with_ext(path, ".prev"),
+    ] {
         if let Ok(b) = fs::read(&p)
             && check(&b)
         {
             return Ok(b);
         }
     }
-    Err(CoreError::Corrupt(format!("no readable version of {}", path.display())))
+    Err(CoreError::Corrupt(format!(
+        "no readable version of {}",
+        path.display()
+    )))
 }
 
 fn readable(b: &[u8]) -> bool {
@@ -107,7 +114,12 @@ fn readable(b: &[u8]) -> bool {
 impl Store {
     /// A new person on a new device. Returns the store; call the `person.welcome`
     /// action next to get the one-time notices.
-    pub fn create(dir: Option<&Path>, ctx: &Ctx, device_name: &str, mut ids: IdGen) -> Result<Store> {
+    pub fn create(
+        dir: Option<&Path>,
+        ctx: &Ctx,
+        device_name: &str,
+        mut ids: IdGen,
+    ) -> Result<Store> {
         if let Some(d) = dir {
             fs::create_dir_all(d)?;
             if d.join(FILE).exists() {
@@ -116,8 +128,20 @@ impl Store {
         }
         let person = ids.id();
         let doc = PersonDoc::create(&person, 1, ids.peer(), ctx)?;
-        let local = Local { device: ctx.device.clone(), device_name: device_name.into(), backup_dirs: vec![], peers: Default::default() };
-        let mut s = Store { dir: dir.map(Path::to_path_buf), doc, local, ids, checks: Box::new(NoEngine), reset_person: None };
+        let local = Local {
+            device: ctx.device.clone(),
+            device_name: device_name.into(),
+            backup_dirs: vec![],
+            peers: Default::default(),
+        };
+        let mut s = Store {
+            dir: dir.map(Path::to_path_buf),
+            doc,
+            local,
+            ids,
+            checks: Box::new(NoEngine),
+            reset_person: None,
+        };
         s.save_local()?;
         s.register_self(ctx)?;
         Ok(s)
@@ -125,13 +149,31 @@ impl Store {
 
     /// A device joining with a copy of the person's file, made by [`crate::sync::invite`] on a device
     /// that already has it.
-    pub fn join(dir: Option<&Path>, bytes: &[u8], ctx: &Ctx, device_name: &str, mut ids: IdGen) -> Result<Store> {
+    pub fn join(
+        dir: Option<&Path>,
+        bytes: &[u8],
+        ctx: &Ctx,
+        device_name: &str,
+        mut ids: IdGen,
+    ) -> Result<Store> {
         if let Some(d) = dir {
             fs::create_dir_all(d)?;
         }
         let doc = PersonDoc::from_bytes(bytes, ids.peer())?;
-        let local = Local { device: ctx.device.clone(), device_name: device_name.into(), backup_dirs: vec![], peers: Default::default() };
-        let mut s = Store { dir: dir.map(Path::to_path_buf), doc, local, ids, checks: Box::new(NoEngine), reset_person: None };
+        let local = Local {
+            device: ctx.device.clone(),
+            device_name: device_name.into(),
+            backup_dirs: vec![],
+            peers: Default::default(),
+        };
+        let mut s = Store {
+            dir: dir.map(Path::to_path_buf),
+            doc,
+            local,
+            ids,
+            checks: Box::new(NoEngine),
+            reset_person: None,
+        };
         s.save_local()?;
         if !s.active_devices().contains(&ctx.device) {
             s.register_self(ctx)?;
@@ -142,7 +184,13 @@ impl Store {
     }
 
     fn register_self(&mut self, ctx: &Ctx) -> Result<()> {
-        let r = self.execute(ctx, &Request::new("device.register", json!({"device": ctx.device, "name": self.local.device_name})))?;
+        let r = self.execute(
+            ctx,
+            &Request::new(
+                "device.register",
+                json!({"device": ctx.device, "name": self.local.device_name}),
+            ),
+        )?;
         debug_assert!(r.is_done(), "device registration: {r:?}");
         Ok(())
     }
@@ -155,7 +203,14 @@ impl Store {
         let local: Local = serde_json::from_slice(&fs::read(dir.join(LOCAL))?)?;
         let bytes = safe_read(&dir.join(FILE), readable)?;
         let doc = PersonDoc::from_bytes(&bytes, ids.peer())?;
-        let mut s = Store { dir: Some(dir.to_path_buf()), doc, local, ids, checks: Box::new(NoEngine), reset_person: None };
+        let mut s = Store {
+            dir: Some(dir.to_path_buf()),
+            doc,
+            local,
+            ids,
+            checks: Box::new(NoEngine),
+            reset_person: None,
+        };
         s.upgrade_format(&bytes)?;
         Ok(s)
     }
@@ -176,7 +231,11 @@ impl Store {
         // Format steps, one per version. 0 -> 1: the format number itself.
         let meta = self.doc.loro.get_map(crate::doc::META);
         meta.insert("format", crate::FORMAT_VERSION)?;
-        let ctx = Ctx::new(chrono::NaiveDateTime::default(), crate::Author::App, &self.local.device);
+        let ctx = Ctx::new(
+            chrono::NaiveDateTime::default(),
+            crate::Author::App,
+            &self.local.device,
+        );
         self.doc.commit(&ctx, "format.upgrade");
         self.save()
     }
@@ -198,7 +257,11 @@ impl Store {
 
     pub fn save_local(&self) -> Result<()> {
         if let Some(d) = &self.dir {
-            safe_write(&d.join(LOCAL), &serde_json::to_vec_pretty(&self.local)?, |b| serde_json::from_slice::<Local>(b).is_ok())?;
+            safe_write(
+                &d.join(LOCAL),
+                &serde_json::to_vec_pretty(&self.local)?,
+                |b| serde_json::from_slice::<Local>(b).is_ok(),
+            )?;
         }
         Ok(())
     }
@@ -234,7 +297,11 @@ impl Store {
                 if keep {
                     continue;
                 }
-                if p.is_dir() { fs::remove_dir_all(&p)? } else { fs::remove_file(&p)? }
+                if p.is_dir() {
+                    fs::remove_dir_all(&p)?
+                } else {
+                    fs::remove_file(&p)?
+                }
             }
         }
         Ok(())
@@ -245,7 +312,16 @@ impl Store {
         let Some(d) = &self.dir else { return Ok(None) };
         let w = d.join(WATCH_DIR);
         fs::create_dir_all(&w)?;
-        let name: String = activity_id.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).collect();
+        let name: String = activity_id
+            .chars()
+            .map(|c| {
+                if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                    c
+                } else {
+                    '_'
+                }
+            })
+            .collect();
         let p = w.join(format!("{name}.fit"));
         safe_write(&p, bytes, |_| true)?;
         Ok(Some(p))

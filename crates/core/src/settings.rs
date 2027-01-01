@@ -45,9 +45,9 @@ pub struct Setting {
     pub value: Value,
     pub unit: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub possible: Option<[f64; 2]>,
+    pub possible: Option<(f64, f64)>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub advised: Option<[f64; 2]>,
+    pub advised: Option<(f64, f64)>,
     /// Allowed values for a text setting.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub choices: Vec<String>,
@@ -95,7 +95,9 @@ fn toml_to_json(v: &toml::Value) -> Value {
 impl SettingsCatalog {
     pub fn shipped() -> &'static SettingsCatalog {
         static C: OnceLock<SettingsCatalog> = OnceLock::new();
-        C.get_or_init(|| SettingsCatalog::parse(CATALOG, TUNED).expect("shipped settings are valid"))
+        C.get_or_init(|| {
+            SettingsCatalog::parse(CATALOG, TUNED).expect("shipped settings are valid")
+        })
     }
 
     pub fn parse(catalog: &str, tuned: &str) -> std::result::Result<SettingsCatalog, String> {
@@ -110,7 +112,11 @@ impl SettingsCatalog {
         let c = SettingsCatalog {
             items: file.setting,
             index,
-            tuned: tuned_file.values.iter().map(|(k, v)| (k.clone(), toml_to_json(v))).collect(),
+            tuned: tuned_file
+                .values
+                .iter()
+                .map(|(k, v)| (k.clone(), toml_to_json(v)))
+                .collect(),
         };
         for s in &c.items {
             if let Err(m) = c.check(&s.key, &s.value) {
@@ -132,13 +138,17 @@ impl SettingsCatalog {
     /// Check a value for a setting. `Err` = impossible (refused);
     /// `Ok(warnings)` = accepted, maybe after a warning.
     pub fn check(&self, key: &str, v: &Value) -> std::result::Result<Vec<Msg>, Msg> {
-        let s = self.find(key).ok_or_else(|| Msg::new("refused-setting-unknown").text("key", key))?;
+        let s = self
+            .find(key)
+            .ok_or_else(|| Msg::new("refused-setting-unknown").text("key", key))?;
         let label = Msg::new(&s.label_id());
         let type_ok = match s.kind {
             SettingKind::Integer => v.is_i64(),
             SettingKind::Number => v.is_number(),
             SettingKind::Bool => v.is_boolean(),
-            SettingKind::Text => v.as_str().is_some_and(|t| s.choices.is_empty() || s.choices.iter().any(|c| c == t)),
+            SettingKind::Text => v
+                .as_str()
+                .is_some_and(|t| s.choices.is_empty() || s.choices.iter().any(|c| c == t)),
         };
         if !type_ok {
             return Err(Msg::new("refused-setting-type").msg("setting", label));
@@ -146,7 +156,7 @@ impl SettingsCatalog {
         let mut warnings = vec![];
         if let Some(x) = v.as_f64() {
             let unit = Msg::new(&format!("unit-{}", s.unit.replace('_', "-")));
-            if let Some([lo, hi]) = s.possible
+            if let Some((lo, hi)) = s.possible
                 && (x < lo || x > hi)
             {
                 return Err(Msg::new("refused-setting-out-of-range")
@@ -155,7 +165,7 @@ impl SettingsCatalog {
                     .num("max", hi)
                     .msg("unit", unit));
             }
-            if let Some([lo, hi]) = s.advised
+            if let Some((lo, hi)) = s.advised
                 && (x < lo || x > hi)
             {
                 warnings.push(
@@ -177,13 +187,14 @@ impl SettingsCatalog {
     pub fn resolve(&self, person: &BTreeMap<String, Value>) -> Resolved {
         let mut values = BTreeMap::new();
         for s in &self.items {
-            let (v, layer) = if let Some(v) = person.get(&s.key).filter(|v| self.check(&s.key, v).is_ok()) {
-                (v.clone(), Layer::Person)
-            } else if let Some(v) = self.tuned.get(&s.key) {
-                (v.clone(), Layer::Tuned)
-            } else {
-                (s.value.clone(), Layer::Shipped)
-            };
+            let (v, layer) =
+                if let Some(v) = person.get(&s.key).filter(|v| self.check(&s.key, v).is_ok()) {
+                    (v.clone(), Layer::Person)
+                } else if let Some(v) = self.tuned.get(&s.key) {
+                    (v.clone(), Layer::Tuned)
+                } else {
+                    (s.value.clone(), Layer::Shipped)
+                };
             values.insert(s.key.clone(), (v, layer));
         }
         Resolved { values }
@@ -216,7 +227,8 @@ impl Resolved {
     }
     pub fn i64(&self, key: &str) -> i64 {
         let v = self.get(key);
-        v.as_i64().unwrap_or_else(|| v.as_f64().unwrap_or_default().round() as i64)
+        v.as_i64()
+            .unwrap_or_else(|| v.as_f64().unwrap_or_default().round() as i64)
     }
     pub fn usize(&self, key: &str) -> usize {
         self.i64(key).max(0) as usize
@@ -237,6 +249,9 @@ impl Resolved {
             h.update(b"\n");
         }
         let d = h.finalize();
-        d.iter().take(crate::schema::VERSION_BYTES).map(|b| format!("{b:02x}")).collect()
+        d.iter()
+            .take(crate::schema::VERSION_BYTES)
+            .map(|b| format!("{b:02x}"))
+            .collect()
     }
 }

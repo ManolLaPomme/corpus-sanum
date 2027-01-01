@@ -24,17 +24,12 @@ use serde_json::json;
 
 pub const REQUESTS: &str = "purge_requests";
 
-fn hex(b: &[u8]) -> String {
-    b.iter().map(|x| format!("{x:02x}")).collect()
-}
-
-fn unhex(s: &str) -> Option<Vec<u8>> {
-    (0..s.len()).step_by(2).map(|i| s.get(i..i + 2).and_then(|h| u8::from_str_radix(h, 16).ok())).collect() // fixed: hexadecimal
-}
+use crate::hex::{decode as unhex, encode as hex};
 
 /// Record a request to erase these records for real (ids only).
 pub fn request(doc: &PersonDoc, ctx: &Ctx, req_id: &str, kind: Kind, ids: &[String]) -> Result<()> {
-    let v = json!({"kind": kind.as_str(), "ids": ids, "at": ctx.stamp(), "by": ctx.author.as_str()});
+    let v =
+        json!({"kind": kind.as_str(), "ids": ids, "at": ctx.stamp(), "by": ctx.author.as_str()});
     doc.loro.get_map(REQUESTS).insert(req_id, to_loro(&v))?;
     Ok(())
 }
@@ -71,9 +66,20 @@ fn rounds(doc: &PersonDoc) -> Vec<Round> {
         .flatten()
         .map(|(id, r)| Round {
             id: id.clone(),
-            point: r["point"].as_str().and_then(unhex).and_then(|b| Frontiers::decode(&b).ok()),
-            covers: r["covers"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(String::from)).collect(),
-            acks: r["acks"].as_object().map(|o| o.keys().cloned().collect()).unwrap_or_default(),
+            point: r["point"]
+                .as_str()
+                .and_then(unhex)
+                .and_then(|b| Frontiers::decode(&b).ok()),
+            covers: r["covers"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|x| x.as_str().map(String::from))
+                .collect(),
+            acks: r["acks"]
+                .as_object()
+                .map(|o| o.keys().cloned().collect())
+                .unwrap_or_default(),
             ok: r["ok"].as_bool(),
         })
         .collect();
@@ -90,7 +96,10 @@ fn uncovered(doc: &PersonDoc, rs: &[Round]) -> Vec<String> {
     let mut v: Vec<String> = doc
         .simple_root(REQUESTS)
         .keys()
-        .filter(|r| !rs.iter().any(|x| x.ok == Some(true) && x.covers.contains(r)))
+        .filter(|r| {
+            !rs.iter()
+                .any(|x| x.ok == Some(true) && x.covers.contains(r))
+        })
         .cloned()
         .collect();
     v.sort();
@@ -111,10 +120,16 @@ pub fn step(store: &mut Store, ctx: &Ctx) -> Result<bool> {
     loop {
         let rs = rounds(&store.doc);
         // 2-3: ack every point we have.
-        let to_ack: Vec<String> = rs.iter().filter(|r| r.point.is_some() && !r.acks.contains(&me)).map(|r| r.id.clone()).collect();
+        let to_ack: Vec<String> = rs
+            .iter()
+            .filter(|r| r.point.is_some() && !r.acks.contains(&me))
+            .map(|r| r.id.clone())
+            .collect();
         if !to_ack.is_empty() {
             for id in to_ack {
-                round_map(&store.doc, &id)?.ensure_mergeable_map("acks")?.insert(&me, ctx.stamp())?;
+                round_map(&store.doc, &id)?
+                    .ensure_mergeable_map("acks")?
+                    .insert(&me, ctx.stamp())?;
             }
             store.doc.commit(ctx, "purge.ack");
             changed = true;
@@ -122,7 +137,10 @@ pub fn step(store: &mut Store, ctx: &Ctx) -> Result<bool> {
         }
         // 4: trim at the newest complete point, unless reached or known ineffective.
         let complete = rs.iter().rev().find(|r| {
-            r.point.is_some() && r.ok != Some(false) && active.iter().all(|d| r.acks.contains(d)) && !tried.contains(&r.id)
+            r.point.is_some()
+                && r.ok != Some(false)
+                && active.iter().all(|d| r.acks.contains(d))
+                && !tried.contains(&r.id)
         });
         if let Some(r) = complete {
             let point = r.point.clone().unwrap_or_default();
@@ -172,9 +190,14 @@ fn reached(doc: &PersonDoc, point: &Frontiers) -> bool {
     if root.is_empty() {
         return false;
     }
-    match (doc.loro.frontiers_to_vv(point), doc.loro.frontiers_to_vv(&root)) {
+    match (
+        doc.loro.frontiers_to_vv(point),
+        doc.loro.frontiers_to_vv(&root),
+    ) {
         (None, _) => true,
-        (Some(p), Some(r)) => r.partial_cmp(&p).is_some_and(|o| o != std::cmp::Ordering::Less),
+        (Some(p), Some(r)) => r
+            .partial_cmp(&p)
+            .is_some_and(|o| o != std::cmp::Ordering::Less),
         _ => false,
     }
 }
@@ -189,7 +212,12 @@ fn trim(store: &mut Store, point: &Frontiers) -> Result<bool> {
 }
 
 /// Remove erased records from a copy of the file (backup, format copy) and drop its history.
-pub fn scrub_copy(bytes: &[u8], erased: &[(Kind, String)], peer: u64, ctx: &Ctx) -> Result<Vec<u8>> {
+pub fn scrub_copy(
+    bytes: &[u8],
+    erased: &[(Kind, String)],
+    peer: u64,
+    ctx: &Ctx,
+) -> Result<Vec<u8>> {
     let doc = PersonDoc::from_bytes(bytes, peer)?;
     for (k, id) in erased {
         if doc.exists(*k, id) {
@@ -197,13 +225,17 @@ pub fn scrub_copy(bytes: &[u8], erased: &[(Kind, String)], peer: u64, ctx: &Ctx)
         }
     }
     // One commit so the version has a single head, then keep only the state.
-    doc.loro.get_map(crate::doc::META).insert("scrubbed_at", ctx.stamp())?;
+    doc.loro
+        .get_map(crate::doc::META)
+        .insert("scrubbed_at", ctx.stamp())?;
     doc.commit(ctx, "purge.scrub");
     let f = doc.loro.oplog_frontiers();
     let out = doc.loro.export(ExportMode::shallow_snapshot(&f))?;
     let check = PersonDoc::from_bytes(&out, peer)?;
     if check.loro.shallow_since_frontiers() != f {
-        return Err(CoreError::Corrupt("copy history could not be trimmed".into()));
+        return Err(CoreError::Corrupt(
+            "copy history could not be trimmed".into(),
+        ));
     }
     Ok(out)
 }
@@ -211,7 +243,11 @@ pub fn scrub_copy(bytes: &[u8], erased: &[(Kind, String)], peer: u64, ctx: &Ctx)
 /// After an effective trim: the previous version and the copies still hold the history.
 fn clean_copies(store: &mut Store) -> Result<()> {
     let erased = erased(&store.doc);
-    let ctx = Ctx::new(chrono::NaiveDateTime::default(), crate::Author::App, &store.local.device);
+    let ctx = Ctx::new(
+        chrono::NaiveDateTime::default(),
+        crate::Author::App,
+        &store.local.device,
+    );
     if let Some(dir) = store.dir.clone() {
         // The file was just written from the trimmed document; its previous version was not.
         store.save()?;
@@ -221,7 +257,11 @@ fn clean_copies(store: &mut Store) -> Result<()> {
         }
         for e in std::fs::read_dir(&dir)?.flatten() {
             let p = e.path();
-            let name = p.file_name().and_then(|n| n.to_str()).unwrap_or_default().to_string();
+            let name = p
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or_default()
+                .to_string();
             if name.starts_with("person.format-") && name.ends_with(".loro") {
                 let b = std::fs::read(&p)?;
                 let clean = scrub_copy(&b, &erased, store.ids.peer(), &ctx)?;
@@ -242,12 +282,19 @@ fn clean_copies(store: &mut Store) -> Result<()> {
 /// Facts linked by replacement to `id` (the whole history of one thing).
 pub fn fact_chain(doc: &PersonDoc, id: &str) -> Vec<String> {
     let mut links: Vec<(String, Option<String>)> = vec![];
-    doc.each_field(Kind::Fact, "replaces", |fid, r| links.push((fid.to_string(), r.and_then(|v| v.as_str().map(String::from)))));
+    doc.each_field(Kind::Fact, "replaces", |fid, r| {
+        links.push((
+            fid.to_string(),
+            r.and_then(|v| v.as_str().map(String::from)),
+        ))
+    });
     let mut set = vec![id.to_string()];
     loop {
         let before = set.len();
         for (f, r) in &links {
-            let linked = r.as_ref().is_some_and(|r| set.contains(r) || set.contains(f));
+            let linked = r
+                .as_ref()
+                .is_some_and(|r| set.contains(r) || set.contains(f));
             if linked {
                 for x in [Some(f.clone()), r.clone()].into_iter().flatten() {
                     if !set.contains(&x) && doc.exists(Kind::Fact, &x) {
@@ -268,4 +315,3 @@ pub fn pending(doc: &PersonDoc) -> bool {
     let rs = rounds(doc);
     !uncovered(doc, &rs).is_empty()
 }
-

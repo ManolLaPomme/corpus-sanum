@@ -8,7 +8,10 @@ use corpus_core::{Author, Ctx, Store};
 use serde_json::Value;
 
 pub fn at(day: &str) -> NaiveDateTime {
-    NaiveDate::parse_from_str(day, "%Y-%m-%d").unwrap().and_hms_opt(9, 0, 0).unwrap()
+    NaiveDate::parse_from_str(day, "%Y-%m-%d")
+        .unwrap()
+        .and_hms_opt(9, 0, 0)
+        .unwrap()
 }
 
 pub fn ctx(day: &str, device: &str) -> Ctx {
@@ -25,7 +28,8 @@ pub fn run(s: &mut Store, c: &Ctx, action: &str, args: Value) -> Value {
     let r = match r {
         Response::NeedsConfirmation { .. } => {
             let keys = r.warning_keys();
-            s.execute(c, &Request::new(action, args).confirmed(&keys)).unwrap()
+            s.execute(c, &Request::new(action, args).confirmed(&keys))
+                .unwrap()
         }
         r => r,
     };

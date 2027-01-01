@@ -5,35 +5,102 @@ use super::*;
 use crate::schema::{Ty, opt, req};
 use crate::settings::SettingsCatalog;
 
-const KIND: Ty = Ty::Enum("kind", &["facts", "planned", "done", "checkins", "conditions", "revisions", "cycles", "messages"]);
+const KIND: Ty = Ty::Enum(
+    "kind",
+    &[
+        "facts",
+        "planned",
+        "done",
+        "checkins",
+        "conditions",
+        "revisions",
+        "cycles",
+        "messages",
+    ],
+);
 const PATH: Ty = Ty::Text(crate::schema::Lim::No);
 
 pub fn register(v: &mut Vec<ActionSpec>) {
-    v.push(spec("data.show", ActionKind::Read, vec![opt("kind", KIND), opt("id", Ty::Id), opt("include_deleted", Ty::Bool)], &[], show));
-    v.push(spec("settings.list", ActionKind::Read, vec![], &[], settings_list));
-    v.push(spec("conflict.list", ActionKind::Read, vec![], &[], conflict_list));
-    v.push(spec("data.export", ActionKind::Read, vec![opt("path", PATH)], &[], export));
-    v.push(spec("data.import", ActionKind::Write, vec![req("export", Ty::Json)], &[], import));
-    v.push(spec("backup.run", ActionKind::Read, vec![req("folder", PATH)], &[], backup));
-    v.push(spec("data.wipe_all", ActionKind::Write, vec![], &[], wipe_all));
+    v.push(spec(
+        "data.show",
+        ActionKind::Read,
+        vec![
+            opt("kind", KIND),
+            opt("id", Ty::Id),
+            opt("include_deleted", Ty::Bool),
+        ],
+        &[],
+        show,
+    ));
+    v.push(spec(
+        "settings.list",
+        ActionKind::Read,
+        vec![],
+        &[],
+        settings_list,
+    ));
+    v.push(spec(
+        "conflict.list",
+        ActionKind::Read,
+        vec![],
+        &[],
+        conflict_list,
+    ));
+    v.push(spec(
+        "data.export",
+        ActionKind::Read,
+        vec![opt("path", PATH)],
+        &[],
+        export,
+    ));
+    v.push(spec(
+        "data.import",
+        ActionKind::Write,
+        vec![req("export", Ty::Json)],
+        &[],
+        import,
+    ));
+    v.push(spec(
+        "backup.run",
+        ActionKind::Read,
+        vec![req("folder", PATH)],
+        &[],
+        backup,
+    ));
+    v.push(spec(
+        "data.wipe_all",
+        ActionKind::Write,
+        vec![],
+        &[],
+        wipe_all,
+    ));
     v.push(spec(
         "record.restore",
         ActionKind::Write,
-        vec![req("kind", KIND), req("id", Ty::Id), req("record", Ty::Json)],
+        vec![
+            req("kind", KIND),
+            req("id", Ty::Id),
+            req("record", Ty::Json),
+        ],
         &[Author::Migration],
         restore,
     ));
 }
 
 fn show(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
-    let deleted = a.get("include_deleted").and_then(Value::as_bool).unwrap_or(false);
+    let deleted = a
+        .get("include_deleted")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
     let doc = x.doc();
     let kinds: Vec<Kind> = match s(a, "kind").and_then(Kind::parse) {
         Some(k) => vec![k],
         None => Kind::ALL.to_vec(),
     };
     if let (Some(id), [k]) = (s(a, "id"), kinds.as_slice()) {
-        return doc.view(*k, id).ok_or_else(|| Stop::Refused(Msg::new("refused-not-found").text("id", id)));
+        return doc
+            .view(*k, id)
+            .ok_or_else(|| Stop::Refused(Msg::new("refused-not-found").text("id", id)));
     }
     let mut out = Map::new();
     for k in kinds {
@@ -76,7 +143,9 @@ fn export(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
     let e = crate::export::export(x.doc(), x.ctx);
     if let Some(p) = s(a, "path") {
         let bytes = serde_json::to_vec_pretty(&e).map_err(CoreError::from)?;
-        crate::store::safe_write(std::path::Path::new(p), &bytes, |b| serde_json::from_slice::<Value>(b).is_ok())?;
+        crate::store::safe_write(std::path::Path::new(p), &bytes, |b| {
+            serde_json::from_slice::<Value>(b).is_ok()
+        })?;
         let prev = std::path::PathBuf::from(format!("{p}.prev"));
         if prev.exists() {
             std::fs::remove_file(prev).map_err(CoreError::from)?;
@@ -100,7 +169,9 @@ fn import(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
     let person = doc.person();
     x.store.doc = doc;
     let v = json!({"name": x.store.local.device_name, "added_at": x.ctx.stamp()});
-    x.store.doc.set_simple(crate::doc::DEVICES, &x.store.local.device.clone(), &v)?;
+    x.store
+        .doc
+        .set_simple(crate::doc::DEVICES, &x.store.local.device.clone(), &v)?;
     x.store.doc.commit(x.ctx, "data.import");
     x.replaced = true;
     Ok(json!({ "person": person }))
@@ -122,7 +193,9 @@ fn wipe_all(x: &mut Exec, _: &Map<String, Value>) -> Result<Value, Stop> {
     let doc = PersonDoc::create(&person, generation, peer, x.ctx)?;
     x.store.doc = doc;
     let v = json!({"name": x.store.local.device_name, "added_at": x.ctx.stamp()});
-    x.store.doc.set_simple(crate::doc::DEVICES, &x.store.local.device.clone(), &v)?;
+    x.store
+        .doc
+        .set_simple(crate::doc::DEVICES, &x.store.local.device.clone(), &v)?;
     x.store.doc.commit(x.ctx, "data.wipe_all");
     x.store.local.backup_dirs.clear();
     x.store.save_local()?;

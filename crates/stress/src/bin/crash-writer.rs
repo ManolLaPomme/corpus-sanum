@@ -12,8 +12,15 @@ use std::path::Path;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let (dir, day) = (Path::new(&args[1]), NaiveDate::parse_from_str(&args[2], "%Y-%m-%d").expect("day"));
-    let c = Ctx::new(day.and_hms_opt(8, 0, 0).expect("time"), Author::Person, "writer");
+    let (dir, day) = (
+        Path::new(&args[1]),
+        NaiveDate::parse_from_str(&args[2], "%Y-%m-%d").expect("day"),
+    );
+    let c = Ctx::new(
+        day.and_hms_opt(8, 0, 0).expect("time"),
+        Author::Person,
+        "writer",
+    );
     let mut s = if dir.join(corpus_core::store::FILE).exists() {
         Store::open(dir).expect("open")
     } else {
@@ -24,9 +31,19 @@ fn main() {
     loop {
         i += 1;
         let text = format!("note {i} {}", "x".repeat((i % 97) as usize));
-        let r = s.execute(&c, &Request::new("note.add", json!({"text": text}))).expect("write");
+        let r = s
+            .execute(&c, &Request::new("note.add", json!({"text": text})))
+            .expect("write");
         assert!(r.is_done());
-        let r = s.execute(&c, &Request::new("done.record", json!({"day": day.to_string(), "minutes": 30, "remark": text}))).expect("write");
+        let r = s
+            .execute(
+                &c,
+                &Request::new(
+                    "done.record",
+                    json!({"day": day.to_string(), "minutes": 30, "remark": text}),
+                ),
+            )
+            .expect("write");
         assert!(r.is_done());
         println!("{i}");
         let _ = std::io::stdout().flush();

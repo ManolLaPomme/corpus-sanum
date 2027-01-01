@@ -72,10 +72,18 @@ pub struct Field {
 }
 
 pub const fn opt(name: &'static str, ty: Ty) -> Field {
-    Field { name, ty, required: false }
+    Field {
+        name,
+        ty,
+        required: false,
+    }
 }
 pub const fn req(name: &'static str, ty: Ty) -> Field {
-    Field { name, ty, required: true }
+    Field {
+        name,
+        ty,
+        required: true,
+    }
 }
 
 pub const SCORE: Ty = Ty::Int(Lim::Fixed(0.0), Lim::Fixed(SCORE_MAX));
@@ -100,7 +108,12 @@ pub fn field_label(name: &str) -> String {
 
 /// Validate request fields. Unknown fields, wrong types and values outside
 /// the possible range are impossible: refused with a message.
-pub fn validate(fields: &[Field], args: &Map<String, Value>, s: &Resolved, l: &dyn Lookup) -> Result<Map<String, Value>, Msg> {
+pub fn validate(
+    fields: &[Field],
+    args: &Map<String, Value>,
+    s: &Resolved,
+    l: &dyn Lookup,
+) -> Result<Map<String, Value>, Msg> {
     for k in args.keys() {
         if !fields.iter().any(|f| f.name == k) {
             return Err(Msg::new("refused-field-unknown").text("name", k));
@@ -154,7 +167,10 @@ pub fn check(name: &str, ty: &Ty, v: &Value, s: &Resolved, l: &dyn Lookup) -> Re
     let bad = || refuse("refused-field-type", name);
     match ty {
         Ty::Int(lo, hi) => {
-            let x = v.as_i64().or_else(|| v.as_f64().filter(|f| f.fract() == 0.0).map(|f| f as i64)).ok_or_else(bad)?;
+            let x = v
+                .as_i64()
+                .or_else(|| v.as_f64().filter(|f| f.fract() == 0.0).map(|f| f as i64))
+                .ok_or_else(bad)?;
             range(name, x as f64, lo, hi, s)?;
             Ok(json!(x))
         }
@@ -181,19 +197,35 @@ pub fn check(name: &str, ty: &Ty, v: &Value, s: &Resolved, l: &dyn Lookup) -> Re
         }
         Ty::Enum(_, values) => {
             let t = v.as_str().ok_or_else(bad)?;
-            if values.contains(&t) { Ok(v.clone()) } else { Err(refuse("refused-field-value", name).text("value", t)) }
+            if values.contains(&t) {
+                Ok(v.clone())
+            } else {
+                Err(refuse("refused-field-value", name).text("value", t))
+            }
         }
         Ty::Activity => {
             let t = v.as_str().ok_or_else(bad)?;
-            if Catalog::get().is_activity(t) { Ok(v.clone()) } else { Err(refuse("refused-field-value", name).text("value", t)) }
+            if Catalog::get().is_activity(t) {
+                Ok(v.clone())
+            } else {
+                Err(refuse("refused-field-value", name).text("value", t))
+            }
         }
         Ty::Zone => {
             let t = v.as_str().ok_or_else(bad)?;
-            if Catalog::get().is_zone(t) { Ok(v.clone()) } else { Err(refuse("refused-field-value", name).text("value", t)) }
+            if Catalog::get().is_zone(t) {
+                Ok(v.clone())
+            } else {
+                Err(refuse("refused-field-value", name).text("value", t))
+            }
         }
         Ty::Ref(kind) => {
             let t = v.as_str().ok_or_else(bad)?;
-            if l.exists(*kind, t) { Ok(v.clone()) } else { Err(refuse("refused-not-found", name).text("id", t)) }
+            if l.exists(*kind, t) {
+                Ok(v.clone())
+            } else {
+                Err(refuse("refused-not-found", name).text("id", t))
+            }
         }
         Ty::Id => v.as_str().map(|_| v.clone()).ok_or_else(bad),
         Ty::List(inner, max) => {
@@ -203,7 +235,10 @@ pub fn check(name: &str, ty: &Ty, v: &Value, s: &Resolved, l: &dyn Lookup) -> Re
             {
                 return Err(refuse("refused-field-too-many", name).num("max", m));
             }
-            a.iter().map(|x| check(name, inner, x, s, l)).collect::<Result<Vec<_>, _>>().map(Value::Array)
+            a.iter()
+                .map(|x| check(name, inner, x, s, l))
+                .collect::<Result<Vec<_>, _>>()
+                .map(Value::Array)
         }
         Ty::Obj(fields) => {
             let o = v.as_object().ok_or_else(bad)?;
@@ -219,7 +254,11 @@ pub fn check(name: &str, ty: &Ty, v: &Value, s: &Resolved, l: &dyn Lookup) -> Re
                 text_len(name, o["text"].as_str().unwrap_or_default(), max, s)?;
                 Ok(v.clone())
             }
-            Value::Object(o) if o.len() == 1 && o.get("msg").is_some_and(|m| serde_json::from_value::<Msg>(m.clone()).is_ok()) => {
+            Value::Object(o)
+                if o.len() == 1
+                    && o.get("msg")
+                        .is_some_and(|m| serde_json::from_value::<Msg>(m.clone()).is_ok()) =>
+            {
                 Ok(v.clone())
             }
             _ => Err(bad()),
@@ -293,7 +332,9 @@ fn describe_ty(ty: &Ty, s: &Resolved) -> Value {
             }
             d
         }
-        Ty::Obj(fields) => json!({"type": "object", "fields": fields.iter().map(|f| describe(f, s)).collect::<Vec<_>>()}),
+        Ty::Obj(fields) => {
+            json!({"type": "object", "fields": fields.iter().map(|f| describe(f, s)).collect::<Vec<_>>()})
+        }
         Ty::Json => json!({"type": "json"}),
     }
 }

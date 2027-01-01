@@ -12,6 +12,7 @@ pub mod ctx;
 pub mod doc;
 pub mod error;
 pub mod export;
+pub mod hex;
 pub mod ids;
 pub mod json;
 pub mod msg;

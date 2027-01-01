@@ -27,12 +27,19 @@ pub fn import(v: &Value, peer: u64, ctx: &Ctx) -> Result<PersonDoc> {
     if v["kind"] != EXPORT_KIND {
         return Err(CoreError::refused("refused-import-not-an-export"));
     }
-    if v["format"].as_i64().is_none_or(|f| f > crate::FORMAT_VERSION) {
+    if v["format"]
+        .as_i64()
+        .is_none_or(|f| f > crate::FORMAT_VERSION)
+    {
         return Err(CoreError::refused("refused-format-newer"));
     }
     let data = &v["data"];
     let doc = PersonDoc::empty(peer)?;
-    for (root, map) in [(META, &data[META]), (SETTINGS, &data[SETTINGS]), (SHOWN, &data[SHOWN])] {
+    for (root, map) in [
+        (META, &data[META]),
+        (SETTINGS, &data[SETTINGS]),
+        (SHOWN, &data[SHOWN]),
+    ] {
         for (k, x) in map.as_object().into_iter().flatten() {
             doc.loro.get_map(root).insert(k, to_loro(x))?;
         }
@@ -42,7 +49,9 @@ pub fn import(v: &Value, peer: u64, ctx: &Ctx) -> Result<PersonDoc> {
     }
     for k in Kind::ALL {
         for (id, rec) in data[k.as_str()].as_object().into_iter().flatten() {
-            let r = rec.as_object().ok_or_else(|| CoreError::refused("refused-import-not-an-export"))?;
+            let r = rec
+                .as_object()
+                .ok_or_else(|| CoreError::refused("refused-import-not-an-export"))?;
             doc.restore_record(k, id, r)?;
         }
     }
@@ -61,7 +70,12 @@ fn diff(path: &str, a: &Value, b: &Value, out: &mut Vec<String>) {
     match (a, b) {
         (Value::Object(x), Value::Object(y)) => {
             for k in x.keys().chain(y.keys().filter(|k| !x.contains_key(*k))) {
-                diff(&format!("{path}/{k}"), x.get(k).unwrap_or(&Value::Null), y.get(k).unwrap_or(&Value::Null), out);
+                diff(
+                    &format!("{path}/{k}"),
+                    x.get(k).unwrap_or(&Value::Null),
+                    y.get(k).unwrap_or(&Value::Null),
+                    out,
+                );
             }
         }
         (Value::Array(x), Value::Array(y)) if x.len() == y.len() => {

@@ -5,43 +5,105 @@ use super::*;
 use crate::schema::{CHECKIN, LONG_TEXT, Lim, SCORE, TITLE, Ty, opt, req};
 use crate::settings::SettingsCatalog;
 
-const KIND: Ty = Ty::Enum("kind", &["facts", "planned", "done", "checkins", "conditions", "revisions", "cycles", "messages"]);
+const KIND: Ty = Ty::Enum(
+    "kind",
+    &[
+        "facts",
+        "planned",
+        "done",
+        "checkins",
+        "conditions",
+        "revisions",
+        "cycles",
+        "messages",
+    ],
+);
 const WORDING: Ty = Ty::Wording(Lim::Set("limits.title_chars"));
-static ZONE_SCORE: [Field; 3] = [opt("health", Ty::Ref(Kind::Fact)), opt("zone", Ty::Zone), req("score", SCORE)];
-static ZONE_SCORE_TY: Ty = Ty::Obj(&ZONE_SCORE);
+static ZONE_SCORE: &[Field] = &[
+    opt("health", Ty::Ref(Kind::Fact)),
+    opt("zone", Ty::Zone),
+    req("score", SCORE),
+];
+static ZONE_SCORE_TY: Ty = Ty::Obj(ZONE_SCORE);
 const APP: &[Author] = &[Author::App, Author::Migration];
 
 pub fn register(v: &mut Vec<ActionSpec>) {
-    v.push(spec("person.welcome", ActionKind::Write, vec![], &[], welcome));
+    v.push(spec(
+        "person.welcome",
+        ActionKind::Write,
+        vec![],
+        &[],
+        welcome,
+    ));
     v.push(spec(
         "checkin.record",
         ActionKind::Write,
         vec![
             req("date", Ty::Date),
-            opt("kind", Ty::Enum("checkin-kind", &["how_are_you", "first_conversation", "discovery", "session_review", "question", "milestone"])),
+            opt(
+                "kind",
+                Ty::Enum(
+                    "checkin-kind",
+                    &[
+                        "how_are_you",
+                        "first_conversation",
+                        "discovery",
+                        "session_review",
+                        "question",
+                        "milestone",
+                    ],
+                ),
+            ),
             opt("form", CHECKIN),
             opt("sleep", CHECKIN),
             opt("mood", CHECKIN),
             opt("fatigue", CHECKIN),
             opt("general_pain", SCORE),
             opt("word", LONG_TEXT),
-            opt("zones", Ty::List(&ZONE_SCORE_TY, Lim::Set("limits.list_items_max"))),
+            opt(
+                "zones",
+                Ty::List(&ZONE_SCORE_TY, Lim::Set("limits.list_items_max")),
+            ),
             opt("title", WORDING),
             opt("questions", Ty::Json),
             opt("answers", Ty::Json),
-            opt("state", Ty::Enum("checkin-state", &["pending", "answered", "cancelled"])),
+            opt(
+                "state",
+                Ty::Enum("checkin-state", &["pending", "answered", "cancelled"]),
+            ),
             opt("done", Ty::Ref(Kind::Done)),
             opt("extra", Ty::Json),
         ],
         &[],
         checkin_record,
     ));
-    v.push(spec("condition.open", ActionKind::Write, vec![req("name", TITLE), req("start", Ty::Date), opt("detail", LONG_TEXT)], APP, condition_open));
-    v.push(spec("condition.close", ActionKind::Write, vec![req("id", Ty::Ref(Kind::Condition)), req("end", Ty::Date)], APP, condition_close));
+    v.push(spec(
+        "condition.open",
+        ActionKind::Write,
+        vec![
+            req("name", TITLE),
+            req("start", Ty::Date),
+            opt("detail", LONG_TEXT),
+        ],
+        APP,
+        condition_open,
+    ));
+    v.push(spec(
+        "condition.close",
+        ActionKind::Write,
+        vec![req("id", Ty::Ref(Kind::Condition)), req("end", Ty::Date)],
+        APP,
+        condition_close,
+    ));
     v.push(spec(
         "revision.add",
         ActionKind::Write,
-        vec![req("reason", Ty::Wording(Lim::Set("limits.text_chars"))), opt("changes", Ty::Json), opt("raised", Ty::Bool), opt("by", TITLE)],
+        vec![
+            req("reason", Ty::Wording(Lim::Set("limits.text_chars"))),
+            opt("changes", Ty::Json),
+            opt("raised", Ty::Bool),
+            opt("by", TITLE),
+        ],
         APP,
         simple_add_revision,
     ));
@@ -54,7 +116,13 @@ pub fn register(v: &mut Vec<ActionSpec>) {
             req("start", Ty::Date),
             req("end", Ty::Date),
             opt("text", Ty::Wording(Lim::Set("limits.text_chars"))),
-            opt("sort", Ty::Enum("cycle-sort", &["warm_up", "progression", "taper", "recovery"])),
+            opt(
+                "sort",
+                Ty::Enum(
+                    "cycle-sort",
+                    &["warm_up", "progression", "taper", "recovery"],
+                ),
+            ),
         ],
         APP,
         simple_add_cycle,
@@ -64,33 +132,103 @@ pub fn register(v: &mut Vec<ActionSpec>) {
         ActionKind::Write,
         vec![
             req("from", Ty::Enum("message-from", &["person", "coach"])),
-            opt("kind", Ty::Enum("message-kind", &["message", "word", "analysis", "review", "proposal"])),
+            opt(
+                "kind",
+                Ty::Enum(
+                    "message-kind",
+                    &["message", "word", "analysis", "review", "proposal"],
+                ),
+            ),
             req("text", Ty::Wording(Lim::Set("limits.text_chars"))),
             opt("data", Ty::Json),
             opt("done", Ty::Ref(Kind::Done)),
-            opt("proposal_state", Ty::Enum("proposal-state", &["pending", "accepted", "refused", "expired"])),
+            opt(
+                "proposal_state",
+                Ty::Enum(
+                    "proposal-state",
+                    &["pending", "accepted", "refused", "expired"],
+                ),
+            ),
             opt("answer", LONG_TEXT),
             opt("answered_at", TITLE),
         ],
         &[],
         simple_add_message,
     ));
-    v.push(spec("setting.set", ActionKind::Write, vec![req("key", Ty::Id), req("value", Ty::Json)], &[], setting_set));
-    v.push(spec("setting.reset", ActionKind::Write, vec![req("key", Ty::Id)], &[], setting_reset));
-    v.push(spec("conflict.keep_fact", ActionKind::Write, vec![req("keep", Ty::Ref(Kind::Fact))], &[], keep_fact));
+    v.push(spec(
+        "setting.set",
+        ActionKind::Write,
+        vec![req("key", Ty::Id), req("value", Ty::Json)],
+        &[],
+        setting_set,
+    ));
+    v.push(spec(
+        "setting.reset",
+        ActionKind::Write,
+        vec![req("key", Ty::Id)],
+        &[],
+        setting_reset,
+    ));
+    v.push(spec(
+        "conflict.keep_fact",
+        ActionKind::Write,
+        vec![req("keep", Ty::Ref(Kind::Fact))],
+        &[],
+        keep_fact,
+    ));
     v.push(spec(
         "conflict.choose_value",
         ActionKind::Write,
-        vec![req("planned", Ty::Ref(Kind::Planned)), req("field", Ty::Enum("mv-field", &["day", "time"])), req("value", Ty::Json)],
+        vec![
+            req("planned", Ty::Ref(Kind::Planned)),
+            req("field", Ty::Enum("mv-field", &["day", "time"])),
+            req("value", Ty::Json),
+        ],
         &[],
         choose_value,
     ));
-    v.push(spec("item.delete", ActionKind::Write, vec![req("kind", KIND), req("id", Ty::Id)], &[], item_delete));
-    v.push(spec("item.restore", ActionKind::Write, vec![req("kind", KIND), req("id", Ty::Id)], &[], item_restore));
-    v.push(spec("item.erase", ActionKind::Write, vec![req("kind", KIND), req("id", Ty::Id)], &[], item_erase));
-    v.push(spec("data.erase_due", ActionKind::Write, vec![], &[], erase_due));
-    v.push(spec("device.register", ActionKind::Write, vec![req("device", TITLE), opt("name", TITLE)], &[], device_register));
-    v.push(spec("device.remove", ActionKind::Write, vec![req("device", TITLE)], &[], device_remove));
+    v.push(spec(
+        "item.delete",
+        ActionKind::Write,
+        vec![req("kind", KIND), req("id", Ty::Id)],
+        &[],
+        item_delete,
+    ));
+    v.push(spec(
+        "item.restore",
+        ActionKind::Write,
+        vec![req("kind", KIND), req("id", Ty::Id)],
+        &[],
+        item_restore,
+    ));
+    v.push(spec(
+        "item.erase",
+        ActionKind::Write,
+        vec![req("kind", KIND), req("id", Ty::Id)],
+        &[],
+        item_erase,
+    ));
+    v.push(spec(
+        "data.erase_due",
+        ActionKind::Write,
+        vec![],
+        &[],
+        erase_due,
+    ));
+    v.push(spec(
+        "device.register",
+        ActionKind::Write,
+        vec![req("device", TITLE), opt("name", TITLE)],
+        &[],
+        device_register,
+    ));
+    v.push(spec(
+        "device.remove",
+        ActionKind::Write,
+        vec![req("device", TITLE)],
+        &[],
+        device_remove,
+    ));
 }
 
 fn welcome(x: &mut Exec, _: &Map<String, Value>) -> Result<Value, Stop> {
@@ -104,8 +242,15 @@ fn checkin_record(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
         return Err(refuse("refused-checkin-in-future"));
     }
     let alert = x.settings.f64("checkin.pain_alert_from");
-    let high = a.get("general_pain").and_then(Value::as_f64).is_some_and(|p| p >= alert)
-        || a.get("zones").and_then(Value::as_array).into_iter().flatten().any(|z| z["score"].as_f64().is_some_and(|p| p >= alert));
+    let high = a
+        .get("general_pain")
+        .and_then(Value::as_f64)
+        .is_some_and(|p| p >= alert)
+        || a.get("zones")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .any(|z| z["score"].as_f64().is_some_and(|p| p >= alert));
     x.gate()?;
     if high {
         x.notice_once("notice-consult", Msg::new("notice-consult"))?;
@@ -161,33 +306,59 @@ fn simple_add_message(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Sto
 fn setting_set(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
     let key = s(a, "key").unwrap_or_default().to_string();
     let v = a.get("value").cloned().unwrap_or_default();
-    let warnings = SettingsCatalog::shipped().check(&key, &v).map_err(Stop::Refused)?;
+    let warnings = SettingsCatalog::shipped()
+        .check(&key, &v)
+        .map_err(Stop::Refused)?;
     for (i, w) in warnings.into_iter().enumerate() {
-        let k = if w.id == "warn-setting-safety" { "setting-safety".to_string() } else { format!("setting-outside-advised-{i}") };
+        let k = if w.id == "warn-setting-safety" {
+            "setting-safety".to_string()
+        } else {
+            format!("setting-outside-advised-{i}")
+        };
         x.warn(&k, w);
     }
     x.gate()?;
-    x.store.doc.set_simple(crate::doc::SETTINGS, &key, &json!({"value": v, "at": x.ctx.stamp(), "by": x.ctx.author.as_str()}))?;
+    x.store.doc.set_simple(
+        crate::doc::SETTINGS,
+        &key,
+        &json!({"value": v, "at": x.ctx.stamp(), "by": x.ctx.author.as_str()}),
+    )?;
     Ok(json!({ "key": key, "value": v }))
 }
 
 fn setting_reset(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
     let key = s(a, "key").unwrap_or_default().to_string();
     if SettingsCatalog::shipped().find(&key).is_none() {
-        return Err(Stop::Refused(Msg::new("refused-setting-unknown").text("key", &key)));
+        return Err(Stop::Refused(
+            Msg::new("refused-setting-unknown").text("key", &key),
+        ));
     }
     x.gate()?;
-    x.store.doc.set_simple(crate::doc::SETTINGS, &key, &Value::Null)?;
+    x.store
+        .doc
+        .set_simple(crate::doc::SETTINGS, &key, &Value::Null)?;
     Ok(json!({ "key": key }))
 }
 
 fn keep_fact(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
     let keep = s(a, "keep").unwrap_or_default().to_string();
     let list = crate::conflicts::list(x.doc());
-    let Some(c) = list.iter().find(|c| c["kind"] == "fact" && c["candidates"].as_array().is_some_and(|v| v.iter().any(|i| i == keep.as_str()))) else {
+    let Some(c) = list.iter().find(|c| {
+        c["kind"] == "fact"
+            && c["candidates"]
+                .as_array()
+                .is_some_and(|v| v.iter().any(|i| i == keep.as_str()))
+    }) else {
         return Err(refuse("refused-no-conflict"));
     };
-    let others: Vec<String> = c["candidates"].as_array().into_iter().flatten().filter_map(|i| i.as_str()).filter(|i| *i != keep).map(String::from).collect();
+    let others: Vec<String> = c["candidates"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|i| i.as_str())
+        .filter(|i| *i != keep)
+        .map(String::from)
+        .collect();
     x.gate()?;
     for o in &others {
         let mut f = Map::new();
@@ -253,7 +424,11 @@ fn item_restore(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
 
 /// Remove records for real and ask every device to drop them from history.
 pub(crate) fn erase_now(x: &mut Exec, k: Kind, id: &str) -> Result<Vec<String>, Stop> {
-    let ids = if k == Kind::Fact { crate::purge::fact_chain(x.doc(), id) } else { vec![id.to_string()] };
+    let ids = if k == Kind::Fact {
+        crate::purge::fact_chain(x.doc(), id)
+    } else {
+        vec![id.to_string()]
+    };
     for i in &ids {
         x.store.doc.remove_record(k, i)?;
     }
@@ -279,7 +454,10 @@ fn erase_due(x: &mut Exec, _: &Map<String, Value>) -> Result<Value, Stop> {
     let mut due: Vec<(Kind, String)> = vec![];
     for k in Kind::ALL {
         x.doc().each_field(k, "deleted_at", |id, v| {
-            if let Some(t) = v.as_ref().and_then(Value::as_str).and_then(|t| chrono::NaiveDateTime::parse_from_str(t, "%Y-%m-%dT%H:%M:%S").ok())
+            if let Some(t) = v
+                .as_ref()
+                .and_then(Value::as_str)
+                .and_then(|t| chrono::NaiveDateTime::parse_from_str(t, "%Y-%m-%dT%H:%M:%S").ok())
                 && t <= limit
             {
                 due.push((k, id.to_string()));
@@ -299,7 +477,8 @@ fn erase_due(x: &mut Exec, _: &Map<String, Value>) -> Result<Value, Stop> {
 fn device_register(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
     let d = s(a, "device").unwrap_or_default().to_string();
     x.gate()?;
-    let v = json!({"name": a.get("name").cloned().unwrap_or(Value::Null), "added_at": x.ctx.stamp()});
+    let v =
+        json!({"name": a.get("name").cloned().unwrap_or(Value::Null), "added_at": x.ctx.stamp()});
     x.store.doc.set_simple(crate::doc::DEVICES, &d, &v)?;
     Ok(json!({ "device": d }))
 }
@@ -314,7 +493,13 @@ fn device_remove(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
         return Err(refuse("refused-last-device"));
     }
     x.gate()?;
-    let mut v = x.store.doc.simple_root(crate::doc::DEVICES).get(&d).cloned().unwrap_or(json!({}));
+    let mut v = x
+        .store
+        .doc
+        .simple_root(crate::doc::DEVICES)
+        .get(&d)
+        .cloned()
+        .unwrap_or(json!({}));
     v["removed_at"] = json!(x.ctx.stamp());
     x.store.doc.set_simple(crate::doc::DEVICES, &d, &v)?;
     Ok(json!({ "device": d }))

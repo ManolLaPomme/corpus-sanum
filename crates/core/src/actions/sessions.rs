@@ -5,18 +5,36 @@ use crate::checks::SessionChange;
 use crate::schema::{LONG_TEXT, Lim, MINUTES, SCORE, TITLE, Ty, opt, req};
 
 pub const PLACE: Ty = Ty::Enum("place", &["outdoor", "indoor"]);
-pub const ROLE: Ty = Ty::Enum("role", &["long", "key", "easy", "alternating", "race", "strength", "recovery", "other"]);
+pub const ROLE: Ty = Ty::Enum(
+    "role",
+    &[
+        "long",
+        "key",
+        "easy",
+        "alternating",
+        "race",
+        "strength",
+        "recovery",
+        "other",
+    ],
+);
 pub const KEY_KIND: Ty = Ty::Enum("key-kind", &["short", "hills", "long", "specific"]);
 pub const CAUSE: Ty = Ty::Enum("cause", &["fatigue", "time", "health", "unexpected"]);
 const WORDING: Ty = Ty::Wording(Lim::Set("limits.title_chars"));
 const REASON: Ty = Ty::Wording(Lim::Set("limits.text_chars"));
-const TEMP: Ty = Ty::Num(Lim::Set("limits.weather_temp_min_c"), Lim::Set("limits.weather_temp_max_c"));
+const TEMP: Ty = Ty::Num(
+    Lim::Set("limits.weather_temp_min_c"),
+    Lim::Set("limits.weather_temp_max_c"),
+);
 const SPEED: Ty = Ty::Num(Lim::Fixed(0.0), Lim::Set("limits.weather_wind_max_kmh"));
 
-static WEATHER: [Field; 9] = [
+static WEATHER: &[Field] = &[
     opt("temperature_c", TEMP),
     opt("feels_like_c", TEMP),
-    opt("rain_mm", Ty::Num(Lim::Fixed(0.0), Lim::Set("limits.weather_rain_max_mm"))),
+    opt(
+        "rain_mm",
+        Ty::Num(Lim::Fixed(0.0), Lim::Set("limits.weather_rain_max_mm")),
+    ),
     opt("wind_kmh", SPEED),
     opt("gusts_kmh", SPEED),
     opt("sky", TITLE),
@@ -29,7 +47,10 @@ fn planned_fields(all_optional: bool) -> Vec<Field> {
     let mut f = vec![
         req("day", Ty::Date),
         opt("time", Ty::Time),
-        opt("position", Ty::Int(Lim::Fixed(0.0), Lim::Set("limits.sessions_per_day_max"))),
+        opt(
+            "position",
+            Ty::Int(Lim::Fixed(0.0), Lim::Set("limits.sessions_per_day_max")),
+        ),
         opt("activity", Ty::Activity),
         opt("title", WORDING),
         opt("reason", REASON),
@@ -66,7 +87,7 @@ fn done_fields(all_optional: bool) -> Vec<Field> {
         opt("measures", Ty::Json),
         opt("detail", Ty::Json),
         opt("watch_activity", TITLE),
-        opt("weather", Ty::Obj(&WEATHER)),
+        opt("weather", Ty::Obj(WEATHER)),
         opt("extra", Ty::Json),
     ];
     if all_optional {
@@ -78,16 +99,52 @@ fn done_fields(all_optional: bool) -> Vec<Field> {
 }
 
 pub fn register(v: &mut Vec<ActionSpec>) {
-    v.push(spec("planned.add", ActionKind::Write, planned_fields(false), &[], planned_add));
+    v.push(spec(
+        "planned.add",
+        ActionKind::Write,
+        planned_fields(false),
+        &[],
+        planned_add,
+    ));
     let mut edit = vec![req("id", Ty::Ref(Kind::Planned))];
     edit.extend(planned_fields(true));
-    v.push(spec("planned.change", ActionKind::Write, edit, &[], planned_change));
-    v.push(spec("planned.cancel", ActionKind::Write, vec![req("id", Ty::Ref(Kind::Planned))], &[], planned_cancel));
-    v.push(spec("planned.uncancel", ActionKind::Write, vec![req("id", Ty::Ref(Kind::Planned))], &[], planned_uncancel));
-    v.push(spec("done.record", ActionKind::Write, done_fields(false), &[], done_record));
+    v.push(spec(
+        "planned.change",
+        ActionKind::Write,
+        edit,
+        &[],
+        planned_change,
+    ));
+    v.push(spec(
+        "planned.cancel",
+        ActionKind::Write,
+        vec![req("id", Ty::Ref(Kind::Planned))],
+        &[],
+        planned_cancel,
+    ));
+    v.push(spec(
+        "planned.uncancel",
+        ActionKind::Write,
+        vec![req("id", Ty::Ref(Kind::Planned))],
+        &[],
+        planned_uncancel,
+    ));
+    v.push(spec(
+        "done.record",
+        ActionKind::Write,
+        done_fields(false),
+        &[],
+        done_record,
+    ));
     let mut edit = vec![req("id", Ty::Ref(Kind::Done))];
     edit.extend(done_fields(true));
-    v.push(spec("done.change", ActionKind::Write, edit, &[], done_change));
+    v.push(spec(
+        "done.change",
+        ActionKind::Write,
+        edit,
+        &[],
+        done_change,
+    ));
 }
 
 /// Check a session tree: at most N elements, at most D levels.
@@ -119,13 +176,22 @@ fn check_content(x: &Exec, c: &Value) -> Result<(), Stop> {
     let mut n = 0;
     walk(c, 1, &mut n, x.settings.usize("limits.content_depth_max"))?;
     if n > x.settings.usize("limits.content_items_max") {
-        return Err(Stop::Refused(Msg::new("refused-content-too-long").num("max", x.settings.f64("limits.content_items_max"))));
+        return Err(Stop::Refused(
+            Msg::new("refused-content-too-long")
+                .num("max", x.settings.f64("limits.content_items_max")),
+        ));
     }
     Ok(())
 }
 
 /// Impossible: a past day; two sessions at the same time on the same day.
-fn check_slot(x: &Exec, id: Option<&str>, day: &str, time: Option<&str>, day_changed: bool) -> Result<(), Stop> {
+fn check_slot(
+    x: &Exec,
+    id: Option<&str>,
+    day: &str,
+    time: Option<&str>,
+    day_changed: bool,
+) -> Result<(), Stop> {
     if day_changed && date_of(&json!(day)).is_some_and(|d| d < x.today()) {
         return Err(refuse("refused-day-in-past"));
     }
@@ -134,10 +200,18 @@ fn check_slot(x: &Exec, id: Option<&str>, day: &str, time: Option<&str>, day_cha
     let (day, time) = (json!(day), json!(time));
     let mut clash = false;
     doc.each_field(Kind::Planned, "state", |other, state| {
-        if clash || Some(other) == id || state.as_ref().is_some_and(|s| s == "cancelled") || !doc.live(Kind::Planned, other) {
+        if clash
+            || Some(other) == id
+            || state.as_ref().is_some_and(|s| s == "cancelled")
+            || !doc.live(Kind::Planned, other)
+        {
             return;
         }
-        let same = |f: &str, v: &Value| doc.mv_heads(Kind::Planned, other, f).iter().any(|h| h.1 == *v);
+        let same = |f: &str, v: &Value| {
+            doc.mv_heads(Kind::Planned, other, f)
+                .iter()
+                .any(|h| h.1 == *v)
+        };
         clash = same("time", &time) && same("day", &day);
     });
     if clash {
@@ -157,7 +231,13 @@ fn planned_add(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
     f.insert("frozen".into(), json!(!by_plan));
     f.insert("on_demand".into(), json!(!by_plan));
     f.insert("settings_version".into(), json!(x.settings.version()));
-    let w = x.checks().session_change(x.doc(), &SessionChange { id: None, session: &Value::Object(f.clone()) });
+    let w = x.checks().session_change(
+        x.doc(),
+        &SessionChange {
+            id: None,
+            session: &Value::Object(f.clone()),
+        },
+    );
     x.warn_all(w);
     x.gate()?;
     let id = x.new_id();
@@ -183,7 +263,13 @@ fn planned_change(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
     if let Some(c) = changes.get("content") {
         check_content(x, c)?;
     }
-    let w = x.checks().session_change(x.doc(), &SessionChange { id: Some(&id), session: &after });
+    let w = x.checks().session_change(
+        x.doc(),
+        &SessionChange {
+            id: Some(&id),
+            session: &after,
+        },
+    );
     x.warn_all(w);
     x.gate()?;
     let mut f = changes;
@@ -222,17 +308,32 @@ fn check_done(x: &mut Exec, id: Option<&str>, r: &Map<String, Value>) -> Result<
     if day.is_some_and(|d| d > today) {
         return Err(refuse("refused-done-in-future"));
     }
-    if r.get("cause").is_some_and(|c| !c.is_null()) && r.get("done").and_then(Value::as_bool) != Some(false) {
+    if r.get("cause").is_some_and(|c| !c.is_null())
+        && r.get("done").and_then(Value::as_bool) != Some(false)
+    {
         return Err(refuse("refused-cause-when-done"));
     }
     let planned = r.get("planned").and_then(Value::as_str).map(String::from);
-    let watch = r.get("watch_activity").and_then(Value::as_str).map(String::from);
+    let watch = r
+        .get("watch_activity")
+        .and_then(Value::as_str)
+        .map(String::from);
     let mut clash: Option<&'static str> = None;
     // Only the two fields that must stay unique are read.
-    for (field, value, msg) in [("planned", &planned, "refused-planned-already-noted"), ("watch_activity", &watch, "refused-watch-activity-already-noted")] {
+    for (field, value, msg) in [
+        ("planned", &planned, "refused-planned-already-noted"),
+        (
+            "watch_activity",
+            &watch,
+            "refused-watch-activity-already-noted",
+        ),
+    ] {
         let Some(value) = value else { continue };
         x.doc().each_field(Kind::Done, field, |other, v| {
-            if Some(other) != id && v.as_ref().and_then(Value::as_str) == Some(value.as_str()) && x.doc().live(Kind::Done, other) {
+            if Some(other) != id
+                && v.as_ref().and_then(Value::as_str) == Some(value.as_str())
+                && x.doc().live(Kind::Done, other)
+            {
                 clash = Some(msg);
             }
         });

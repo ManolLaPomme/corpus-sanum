@@ -16,29 +16,78 @@ use std::path::Path;
 // ---- identifiers of the previous application -> new identifiers
 
 const ACTIVITY: &[(&str, &str)] = &[
-    ("renforcement", "strength"), ("escalade", "climbing"), ("natation", "swimming"), ("trail", "trail"),
-    ("ski-alpin", "alpine_skiing"), ("course", "running"), ("velo", "cycling"), ("marche", "walking"),
+    ("renforcement", "strength"),
+    ("escalade", "climbing"),
+    ("natation", "swimming"),
+    ("trail", "trail"),
+    ("ski-alpin", "alpine_skiing"),
+    ("course", "running"),
+    ("velo", "cycling"),
+    ("marche", "walking"),
 ];
 const ZONE: &[(&str, &str)] = &[
-    ("cou", "neck"), ("épaule", "shoulder"), ("coude", "elbow"), ("poignet", "wrist"), ("doigts", "fingers"),
-    ("haut du dos", "upper_back"), ("bas du dos", "lower_back"), ("hanche", "hip"), ("avant de la cuisse", "front_thigh"),
-    ("arrière de la cuisse", "back_thigh"), ("genou", "knee"), ("mollet", "calf"), ("tendon d'achille", "achilles"),
-    ("tendon d'Achille", "achilles"), ("cheville", "ankle"), ("pied", "foot"), ("ailleurs", "elsewhere"),
+    ("cou", "neck"),
+    ("épaule", "shoulder"),
+    ("coude", "elbow"),
+    ("poignet", "wrist"),
+    ("doigts", "fingers"),
+    ("haut du dos", "upper_back"),
+    ("bas du dos", "lower_back"),
+    ("hanche", "hip"),
+    ("avant de la cuisse", "front_thigh"),
+    ("arrière de la cuisse", "back_thigh"),
+    ("genou", "knee"),
+    ("mollet", "calf"),
+    ("tendon d'achille", "achilles"),
+    ("tendon d'Achille", "achilles"),
+    ("cheville", "ankle"),
+    ("pied", "foot"),
+    ("ailleurs", "elsewhere"),
 ];
 const QUANTITY: &[(&str, &str)] = &[
-    ("denivele", "elevation"), ("intensite", "intensity"), ("ressenti", "perceived_effort"), ("frequence-cardiaque", "heart_rate"),
-    ("allure", "pace"), ("vitesse", "speed"), ("puissance", "power"), ("cadence", "cadence"), ("repos", "rest"), ("charge", "load"),
-    ("cotation", "grade"), ("duree", "duration"), ("distance", "distance"), ("repetitions", "repetitions"), ("tenue", "hold"),
+    ("denivele", "elevation"),
+    ("intensite", "intensity"),
+    ("ressenti", "perceived_effort"),
+    ("frequence-cardiaque", "heart_rate"),
+    ("allure", "pace"),
+    ("vitesse", "speed"),
+    ("puissance", "power"),
+    ("cadence", "cadence"),
+    ("repos", "rest"),
+    ("charge", "load"),
+    ("cotation", "grade"),
+    ("duree", "duration"),
+    ("distance", "distance"),
+    ("repetitions", "repetitions"),
+    ("tenue", "hold"),
     ("repos-suite", "rest_before_next"),
 ];
 const INTENSITY: &[(&str, &str)] = &[
-    ("Léger", "light"), ("Appuyé", "firm"), ("Dur", "hard"), ("Maximal", "max"), ("Facile", "easy"), ("Appliqué", "steady"),
-    ("À la limite", "limit"), ("Modéré", "moderate"), ("Soutenu", "sustained"),
+    ("Léger", "light"),
+    ("Appuyé", "firm"),
+    ("Dur", "hard"),
+    ("Maximal", "max"),
+    ("Facile", "easy"),
+    ("Appliqué", "steady"),
+    ("À la limite", "limit"),
+    ("Modéré", "moderate"),
+    ("Soutenu", "sustained"),
 ];
 const RUBRIC: &[(&str, &str)] = &[
-    ("identite", "identity"), ("activite", "activity"), ("objectif", "goal"), ("disponibilite", "availability"), ("fond", "commute"),
-    ("sante", "health"), ("moyen", "means"), ("a-la-demande", "period"), ("note", "note"), ("vie", "lifestyle"),
-    ("preference", "preference"), ("consigne", "instruction"), ("suivi", "followup"), ("questionnaire", "questionnaire"),
+    ("identite", "identity"),
+    ("activite", "activity"),
+    ("objectif", "goal"),
+    ("disponibilite", "availability"),
+    ("fond", "commute"),
+    ("sante", "health"),
+    ("moyen", "means"),
+    ("a-la-demande", "period"),
+    ("note", "note"),
+    ("vie", "lifestyle"),
+    ("preference", "preference"),
+    ("consigne", "instruction"),
+    ("suivi", "followup"),
+    ("questionnaire", "questionnaire"),
 ];
 
 fn map(table: &'static [(&'static str, &'static str)], v: &str) -> Option<&'static str> {
@@ -56,7 +105,10 @@ enum Conv {
 }
 
 /// Convert an object: known keys are renamed and converted; anything that does not fit goes to `extra`.
-fn convert(src: &Map<String, Value>, spec: &[(&str, &str, Conv)]) -> (Map<String, Value>, Map<String, Value>) {
+fn convert(
+    src: &Map<String, Value>,
+    spec: &[(&str, &str, Conv)],
+) -> (Map<String, Value>, Map<String, Value>) {
     let (mut out, mut extra) = (Map::new(), Map::new());
     for (k, v) in src {
         if v.is_null() {
@@ -91,42 +143,184 @@ fn value(v: &Value, c: &Conv) -> Option<Value> {
             }
             Some(Value::Object(o))
         }
-        Conv::List(inner) => v.as_array()?.iter().map(|x| value(x, inner)).collect::<Option<Vec<_>>>().map(Value::Array),
+        Conv::List(inner) => v
+            .as_array()?
+            .iter()
+            .map(|x| value(x, inner))
+            .collect::<Option<Vec<_>>>()
+            .map(Value::Array),
     }
 }
 
 const S: Conv = Conv::Same;
-const INTENTION: Conv = Conv::Table(&[("progresser", "progress"), ("garder", "maintain"), ("entretenir", "maintain"), ("plaisir", "pleasure")]);
-const LEVEL: Conv = Conv::Table(&[("Débutant", "beginner"), ("Régulier", "regular"), ("Confirmé", "confirmed")]);
+const INTENTION: Conv = Conv::Table(&[
+    ("progresser", "progress"),
+    ("garder", "maintain"),
+    ("entretenir", "maintain"),
+    ("plaisir", "pleasure"),
+]);
+const LEVEL: Conv = Conv::Table(&[
+    ("Débutant", "beginner"),
+    ("Régulier", "regular"),
+    ("Confirmé", "confirmed"),
+]);
 const SET_BY: Conv = Conv::Table(&[("personne", "person"), ("coach", "coach"), ("appli", "app")]);
-const SLOT: Conv = Conv::Obj(&[("jour", "day", S), ("debut", "start", S), ("fin", "end", S), ("gout", "taste", Conv::Table(&[("aime", "like"), ("possible", "possible"), ("dernier-recours", "last_resort")]))]);
+const SLOT: Conv = Conv::Obj(&[
+    ("jour", "day", S),
+    ("debut", "start", S),
+    ("fin", "end", S),
+    (
+        "gout",
+        "taste",
+        Conv::Table(&[
+            ("aime", "like"),
+            ("possible", "possible"),
+            ("dernier-recours", "last_resort"),
+        ]),
+    ),
+]);
 
 fn rubric_spec(rubric: &str) -> Option<&'static [(&'static str, &'static str, Conv)]> {
     Some(match rubric {
-        "identity" => &[("annee_naissance", "birth_year", S), ("naissance", "birth_date", S), ("sexe", "sex", Conv::Table(&[("femme", "female"), ("F", "female"), ("homme", "male"), ("H", "male"), ("autre", "other")])), ("prenom", "first_name", S)],
+        "identity" => &[
+            ("annee_naissance", "birth_year", S),
+            ("naissance", "birth_date", S),
+            (
+                "sexe",
+                "sex",
+                Conv::Table(&[
+                    ("femme", "female"),
+                    ("F", "female"),
+                    ("homme", "male"),
+                    ("H", "male"),
+                    ("autre", "other"),
+                ]),
+            ),
+            ("prenom", "first_name", S),
+        ],
         "activity" => &[
-            ("activite", "activity", Conv::Table(ACTIVITY)), ("intention", "intention", INTENTION), ("priorite", "rank", S), ("niveau", "level", LEVEL),
-            ("cotation", "grade", S), ("duree_utile_min", "useful_minutes", S), ("couleur", "color", S), ("pratiques", "practices", S),
-            ("depart", "start", Conv::Obj(&[("au", "as_of", S), ("seances", "sessions_per_week", S), ("duree_habituelle", "usual_minutes", S),
-                ("seances_dures", "hard_per_week", S), ("arret", "stopped_since", S), ("plus_longue", "longest_minutes", S),
-                ("sans_marcher", "continuous_minutes", S), ("continu_m", "continuous_m", S), ("doigts_sensibles", "sensitive_fingers", S)])),
+            ("activite", "activity", Conv::Table(ACTIVITY)),
+            ("intention", "intention", INTENTION),
+            ("priorite", "rank", S),
+            ("niveau", "level", LEVEL),
+            ("cotation", "grade", S),
+            ("duree_utile_min", "useful_minutes", S),
+            ("couleur", "color", S),
+            ("pratiques", "practices", S),
+            (
+                "depart",
+                "start",
+                Conv::Obj(&[
+                    ("au", "as_of", S),
+                    ("seances", "sessions_per_week", S),
+                    ("duree_habituelle", "usual_minutes", S),
+                    ("seances_dures", "hard_per_week", S),
+                    ("arret", "stopped_since", S),
+                    ("plus_longue", "longest_minutes", S),
+                    ("sans_marcher", "continuous_minutes", S),
+                    ("continu_m", "continuous_m", S),
+                    ("doigts_sensibles", "sensitive_fingers", S),
+                ]),
+            ),
         ],
         "goal" => &[
-            ("intitule", "title", S), ("echeance", "deadline", S), ("precision", "precision", Conv::Table(&[("jour", "day"), ("mois", "month"), ("annee", "year"), ("aucune", "none")])),
-            ("activite", "activity", Conv::Table(ACTIVITY)), ("importance", "importance", Conv::Table(&[("principal", "main"), ("secondaire", "secondary")])),
-            ("statut", "status", Conv::Table(&[("en-cours", "ongoing"), ("atteint", "achieved"), ("abandonne", "abandoned")])), ("epreuve", "is_race", S),
-            ("distance_km", "distance_km", S), ("denivele_m", "elevation_m", S), ("temps_min", "target_minutes", S), ("echeance_fixee_par", "deadline_set_by", SET_BY),
-            ("cible", "target", S), ("cotation", "grade", S),
+            ("intitule", "title", S),
+            ("echeance", "deadline", S),
+            (
+                "precision",
+                "precision",
+                Conv::Table(&[
+                    ("jour", "day"),
+                    ("mois", "month"),
+                    ("annee", "year"),
+                    ("aucune", "none"),
+                ]),
+            ),
+            ("activite", "activity", Conv::Table(ACTIVITY)),
+            (
+                "importance",
+                "importance",
+                Conv::Table(&[("principal", "main"), ("secondaire", "secondary")]),
+            ),
+            (
+                "statut",
+                "status",
+                Conv::Table(&[
+                    ("en-cours", "ongoing"),
+                    ("atteint", "achieved"),
+                    ("abandonne", "abandoned"),
+                ]),
+            ),
+            ("epreuve", "is_race", S),
+            ("distance_km", "distance_km", S),
+            ("denivele_m", "elevation_m", S),
+            ("temps_min", "target_minutes", S),
+            ("echeance_fixee_par", "deadline_set_by", SET_BY),
+            ("cible", "target", S),
+            ("cotation", "grade", S),
         ],
-        "availability" => &[("jours", "days", S), ("creneaux", "slots", Conv::List(&SLOT)), ("seances_max", "max_sessions", S)],
-        "commute" => &[("activite", "activity", Conv::Table(ACTIVITY)), ("jours", "days", S), ("duree_min", "minutes", S), ("intitule", "title", S), ("ressenti", "feeling", S)],
+        "availability" => &[
+            ("jours", "days", S),
+            ("creneaux", "slots", Conv::List(&SLOT)),
+            ("seances_max", "max_sessions", S),
+        ],
+        "commute" => &[
+            ("activite", "activity", Conv::Table(ACTIVITY)),
+            ("jours", "days", S),
+            ("duree_min", "minutes", S),
+            ("intitule", "title", S),
+            ("ressenti", "feeling", S),
+        ],
         "health" => &[
-            ("genre", "kind", Conv::Table(&[("gene", "discomfort"), ("blessure", "injury"), ("etat", "condition")])), ("zone", "zone", Conv::Table(ZONE)),
-            ("cote", "side", Conv::Table(&[("gauche", "left"), ("droite", "right"), ("les-deux", "both"), ("deux", "both")])),
-            ("etat", "state", Conv::Table(&[("active", "active"), ("surveillee", "watched")])), ("intitule", "title", S), ("consignes", "instructions", S),
+            (
+                "genre",
+                "kind",
+                Conv::Table(&[
+                    ("gene", "discomfort"),
+                    ("blessure", "injury"),
+                    ("etat", "condition"),
+                ]),
+            ),
+            ("zone", "zone", Conv::Table(ZONE)),
+            (
+                "cote",
+                "side",
+                Conv::Table(&[
+                    ("gauche", "left"),
+                    ("droite", "right"),
+                    ("les-deux", "both"),
+                    ("deux", "both"),
+                ]),
+            ),
+            (
+                "etat",
+                "state",
+                Conv::Table(&[("active", "active"), ("surveillee", "watched")]),
+            ),
+            ("intitule", "title", S),
+            ("consignes", "instructions", S),
         ],
-        "means" => &[("genre", "kind", Conv::Table(&[("materiel", "equipment"), ("montre", "watch"), ("lieu", "place")])), ("intitule", "title", S), ("marque", "brand", S), ("charge_kg", "load_kg", S), ("reliee", "linked", S)],
-        "period" => &[("nom", "name", S), ("activite", "activity", Conv::Table(ACTIVITY)), ("du", "from", S), ("au", "to", S)],
+        "means" => &[
+            (
+                "genre",
+                "kind",
+                Conv::Table(&[
+                    ("materiel", "equipment"),
+                    ("montre", "watch"),
+                    ("lieu", "place"),
+                ]),
+            ),
+            ("intitule", "title", S),
+            ("marque", "brand", S),
+            ("charge_kg", "load_kg", S),
+            ("reliee", "linked", S),
+        ],
+        "period" => &[
+            ("nom", "name", S),
+            ("activite", "activity", Conv::Table(ACTIVITY)),
+            ("du", "from", S),
+            ("au", "to", S),
+        ],
         _ => return None,
     })
 }
@@ -260,7 +454,13 @@ impl Writer<'_> {
     fn restore(&mut self, kind: Kind, id: &str, rec: Map<String, Value>) -> Result<(), String> {
         let r = self
             .store
-            .execute(self.ctx, &Request::new("record.restore", json!({"kind": kind.as_str(), "id": id, "record": rec})))
+            .execute(
+                self.ctx,
+                &Request::new(
+                    "record.restore",
+                    json!({"kind": kind.as_str(), "id": id, "record": rec}),
+                ),
+            )
             .map_err(|e| e.to_string())?;
         match r {
             Response::Done { .. } => Ok(()),
@@ -276,7 +476,12 @@ impl Writer<'_> {
 }
 
 fn user_rows<'a>(t: Option<&'a Table>, user: &'a str) -> Vec<Row<'a>> {
-    t.map(|t| t.rows().filter(|r| r.get("user_id") == Some(user)).collect()).unwrap_or_default()
+    t.map(|t| {
+        t.rows()
+            .filter(|r| r.get("user_id") == Some(user))
+            .collect()
+    })
+    .unwrap_or_default()
 }
 
 fn text_of(v: Option<&str>) -> Option<Value> {
@@ -298,22 +503,47 @@ fn put(rec: &mut Map<String, Value>, k: &str, v: Option<Value>) {
 }
 
 /// Migrate every person of the dump into `out/<legacy id>/`.
-pub fn migrate(tables: &BTreeMap<String, Table>, out: &Path, now: NaiveDateTime, device: &str, seed: Option<u64>) -> Result<Report, String> {
+pub fn migrate(
+    tables: &BTreeMap<String, Table>,
+    out: &Path,
+    now: NaiveDateTime,
+    device: &str,
+    seed: Option<u64>,
+) -> Result<Report, String> {
     let mut report = Report::default();
     for (name, t) in tables {
-        let why = NOT_TAKEN.iter().find(|(n, _)| n == name).map(|(_, w)| w.to_string()).unwrap_or_default();
-        report.tables.insert(name.clone(), TableReport { read: t.rows.len(), taken: 0, not_taken_reason: why });
+        let why = NOT_TAKEN
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, w)| w.to_string())
+            .unwrap_or_default();
+        report.tables.insert(
+            name.clone(),
+            TableReport {
+                read: t.rows.len(),
+                taken: 0,
+                not_taken_reason: why,
+            },
+        );
     }
     // Shared knowledge: compared with the shipped data, never copied into a person's file.
     let cat = corpus_core::catalog::Catalog::get();
     for (table, conv, known) in [
-        ("exercices", None, &(|id: &str| cat.is_exercise(id)) as &dyn Fn(&str) -> bool),
+        (
+            "exercices",
+            None,
+            &(|id: &str| cat.is_exercise(id)) as &dyn Fn(&str) -> bool,
+        ),
         ("grandeurs", Some(QUANTITY), &|id: &str| cat.is_quantity(id)),
         ("activites", Some(ACTIVITY), &|id: &str| cat.is_activity(id)),
     ] {
         let missing: Vec<String> = tables
             .get(table)
-            .map(|t| t.rows().filter_map(|r| r.get("id").map(String::from)).collect::<Vec<_>>())
+            .map(|t| {
+                t.rows()
+                    .filter_map(|r| r.get("id").map(String::from))
+                    .collect::<Vec<_>>()
+            })
             .unwrap_or_default()
             .into_iter()
             .filter(|id| !known(conv.and_then(|c| map(c, id)).unwrap_or(id)))
@@ -322,13 +552,25 @@ pub fn migrate(tables: &BTreeMap<String, Table>, out: &Path, now: NaiveDateTime,
             report.knowledge_missing.insert(table.into(), missing);
         }
     }
-    let users: Vec<Row> = tables.get("users").map(|t| t.rows().collect()).unwrap_or_default();
+    let users: Vec<Row> = tables
+        .get("users")
+        .map(|t| t.rows().collect())
+        .unwrap_or_default();
     for (i, u) in users.iter().enumerate() {
         let legacy = u.get("id").unwrap_or_default().to_string();
         let ctx = Ctx::new(now, Author::Migration, device);
-        let ids = seed.map(|s| IdGen::seeded(s + i as u64)).unwrap_or_else(IdGen::from_os);
+        let ids = seed
+            .map(|s| IdGen::seeded(s + i as u64))
+            .unwrap_or_else(IdGen::from_os);
         let store = Store::create(None, &ctx, "", ids).map_err(|e| e.to_string())?;
-        let mut w = Writer { store, ctx: &ctx, report: PersonReport { legacy_id: legacy.clone(), ..Default::default() } };
+        let mut w = Writer {
+            store,
+            ctx: &ctx,
+            report: PersonReport {
+                legacy_id: legacy.clone(),
+                ..Default::default()
+            },
+        };
         migrate_person(tables, u, &mut w)?;
         // Write the file, then reopen it and count what is really there.
         let folder = out.join(&legacy);
@@ -337,12 +579,19 @@ pub fn migrate(tables: &BTreeMap<String, Table>, out: &Path, now: NaiveDateTime,
         w.store.save_local().map_err(|e| e.to_string())?;
         w.store.save().map_err(|e| e.to_string())?;
         for f in user_rows(tables.get("fichiers_montre"), &legacy) {
-            w.store.put_watch_file(f.get("ref_externe").unwrap_or_default(), &f.bytea("contenu")).map_err(|e| e.to_string())?;
+            w.store
+                .put_watch_file(
+                    f.get("ref_externe").unwrap_or_default(),
+                    &f.bytea("contenu"),
+                )
+                .map_err(|e| e.to_string())?;
             w.report.watch_files += 1;
         }
         let back = Store::open(&folder).map_err(|e| e.to_string())?;
         for k in Kind::ALL {
-            w.report.written.insert(k.as_str().into(), back.doc.count(k));
+            w.report
+                .written
+                .insert(k.as_str().into(), back.doc.count(k));
         }
         w.report.person = back.doc.person();
         w.report.folder = folder.display().to_string();
@@ -361,7 +610,11 @@ pub fn migrate(tables: &BTreeMap<String, Table>, out: &Path, now: NaiveDateTime,
         t.taken = report.people.iter().map(|p| p.watch_files).sum();
     }
     if let Some(t) = report.tables.get_mut("meteo_reglages") {
-        t.taken = report.people.iter().map(|p| p.taken.get("meteo_reglages").copied().unwrap_or_default()).sum();
+        t.taken = report
+            .people
+            .iter()
+            .map(|p| p.taken.get("meteo_reglages").copied().unwrap_or_default())
+            .sum();
     }
     Ok(report)
 }
@@ -369,7 +622,14 @@ pub fn migrate(tables: &BTreeMap<String, Table>, out: &Path, now: NaiveDateTime,
 fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> Result<(), String> {
     let user = u.get("id").unwrap_or_default().to_string();
     let rows = |t: &str| user_rows(tables.get(t), &user);
-    for (t, _) in TAKEN.iter().chain([("a_faire", Kind::Fact), ("meteo_reglages", Kind::Fact), ("fichiers_montre", Kind::Fact)].iter()) {
+    for (t, _) in TAKEN.iter().chain(
+        [
+            ("a_faire", Kind::Fact),
+            ("meteo_reglages", Kind::Fact),
+            ("fichiers_montre", Kind::Fact),
+        ]
+        .iter(),
+    ) {
         w.report.read.insert(t.to_string(), rows(t).len());
     }
     // New ids for every old row that others point to.
@@ -380,14 +640,19 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
             new_ids.insert((t, r.get("id").unwrap_or_default().to_string()), id);
         }
     }
-    let nid = |t: &'static str, old: Option<&str>| old.and_then(|o| new_ids.get(&(t, o.to_string())).cloned());
+    let nid = |t: &'static str, old: Option<&str>| {
+        old.and_then(|o| new_ids.get(&(t, o.to_string())).cloned())
+    };
 
     // Profile facts, with their history.
     let mut first_name_done = false;
     for r in rows("faits") {
         let old_rubric = r.get("rubrique").unwrap_or_default();
         let rubric = map(RUBRIC, old_rubric).unwrap_or("note");
-        let src = r.json("contenu").and_then(|v| v.as_object().cloned()).unwrap_or_default();
+        let src = r
+            .json("contenu")
+            .and_then(|v| v.as_object().cloned())
+            .unwrap_or_default();
         let mut rec = Map::new();
         let (mut content, mut extra) = match rubric_spec(rubric) {
             Some(spec) => convert(&src, spec),
@@ -398,7 +663,8 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
             content = Map::new();
             extra.insert("content".into(), Value::Object(src));
         }
-        if rubric == "identity" && !first_name_done
+        if rubric == "identity"
+            && !first_name_done
             && let Some(n) = u.get("display_name")
         {
             content.insert("first_name".into(), json!(n));
@@ -408,16 +674,61 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
         rec.insert("content".into(), Value::Object(content));
         put(&mut rec, "text", r.get("texte").map(|t| json!(t)));
         put(&mut rec, "basis", r.get("appui").map(|t| json!(t)));
-        put(&mut rec, "said_by", r.get("auteur").map(|a| json!(if a == "personne" { "person" } else { a })));
-        put(&mut rec, "nature", r.get("nature").and_then(|n| map(&[("declare", "declared"), ("mesure", "measured"), ("observe", "observed"), ("decide", "decided"), ("convenu", "agreed")], n)).map(|n| json!(n)));
+        put(
+            &mut rec,
+            "said_by",
+            r.get("auteur")
+                .map(|a| json!(if a == "personne" { "person" } else { a })),
+        );
+        put(
+            &mut rec,
+            "nature",
+            r.get("nature")
+                .and_then(|n| {
+                    map(
+                        &[
+                            ("declare", "declared"),
+                            ("mesure", "measured"),
+                            ("observe", "observed"),
+                            ("decide", "decided"),
+                            ("convenu", "agreed"),
+                        ],
+                        n,
+                    )
+                })
+                .map(|n| json!(n)),
+        );
         put(&mut rec, "since", r.date("created_at").map(|d| json!(d)));
-        put(&mut rec, "replaces", nid("faits", r.get("remplace")).map(|i| json!(i)));
+        put(
+            &mut rec,
+            "replaces",
+            nid("faits", r.get("remplace")).map(|i| json!(i)),
+        );
         if let Some(c) = r.stamp("clos_le") {
             rec.insert("closed_at".into(), json!(c));
-            rec.insert("close_reason".into(), json!(if r.get("remplace").is_some() || rows("faits").iter().any(|o| o.get("remplace") == r.get("id")) { "replaced" } else { "closed" }));
+            rec.insert(
+                "close_reason".into(),
+                json!(if r.get("remplace").is_some()
+                    || rows("faits")
+                        .iter()
+                        .any(|o| o.get("remplace") == r.get("id"))
+                {
+                    "replaced"
+                } else {
+                    "closed"
+                }),
+            );
         }
-        put(&mut rec, "close_note", r.get("clos_raison").map(|t| json!(t)));
-        meta(&mut rec, r.stamp("created_at"), r.stamp("clos_le").or(r.stamp("created_at")));
+        put(
+            &mut rec,
+            "close_note",
+            r.get("clos_raison").map(|t| json!(t)),
+        );
+        meta(
+            &mut rec,
+            r.stamp("created_at"),
+            r.stamp("clos_le").or(r.stamp("created_at")),
+        );
         w.extra(&mut rec, extra);
         let id = nid("faits", r.get("id")).unwrap_or_default();
         w.restore(Kind::Fact, &id, rec)?;
@@ -443,28 +754,70 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
         let at = r.stamp("updated_at");
         rec.insert("day_edits".into(), edit(json!(r.date("jour")), &at));
         if let Some(h) = r.get("heure") {
-            rec.insert("time_edits".into(), edit(json!(h.chars().take(5).collect::<String>()), &at)); // fixed: "HH:MM"
+            rec.insert(
+                "time_edits".into(),
+                edit(json!(h.chars().take(5).collect::<String>()), &at),
+            ); // fixed: "HH:MM"
         }
         put(&mut rec, "position", r.int("position").map(|v| json!(v)));
-        match r.get("activite_id") {
-            Some(a) => match map(ACTIVITY, a) {
+        if let Some(a) = r.get("activite_id") {
+            match map(ACTIVITY, a) {
                 Some(n) => put(&mut rec, "activity", Some(json!(n))),
                 None => put(&mut extra, "activity", Some(json!(a))),
-            },
-            None => {}
+            }
         }
         put(&mut rec, "title", text_of(r.get("titre")));
         put(&mut rec, "reason", text_of(r.get("raison")));
-        put(&mut rec, "minutes", r.int("duree_prevue_min").map(|v| json!(v)));
-        put(&mut rec, "difficulty", r.int("difficulte_attendue").map(|v| json!(v)));
+        put(
+            &mut rec,
+            "minutes",
+            r.int("duree_prevue_min").map(|v| json!(v)),
+        );
+        put(
+            &mut rec,
+            "difficulty",
+            r.int("difficulte_attendue").map(|v| json!(v)),
+        );
         put(&mut rec, "content", r.json("contenu").map(|c| content(&c)));
-        rec.insert("state".into(), json!(if r.get("etat") == Some("annulee") { "cancelled" } else { "planned" }));
-        put(&mut rec, "place", r.get("lieu").and_then(|l| map(&[("dehors", "outdoor"), ("dedans", "indoor")], l)).map(|v| json!(v)));
-        rec.insert("on_demand".into(), json!(r.bool("a_la_demande").unwrap_or(false)));
+        rec.insert(
+            "state".into(),
+            json!(if r.get("etat") == Some("annulee") {
+                "cancelled"
+            } else {
+                "planned"
+            }),
+        );
+        put(
+            &mut rec,
+            "place",
+            r.get("lieu")
+                .and_then(|l| map(&[("dehors", "outdoor"), ("dedans", "indoor")], l))
+                .map(|v| json!(v)),
+        );
+        rec.insert(
+            "on_demand".into(),
+            json!(r.bool("a_la_demande").unwrap_or(false)),
+        );
         rec.insert("frozen".into(), json!(r.bool("fixe").unwrap_or(false)));
-        rec.insert("optional".into(), json!(r.bool("optionnelle").unwrap_or(false)));
+        rec.insert(
+            "optional".into(),
+            json!(r.bool("optionnelle").unwrap_or(false)),
+        );
         if let Some(role) = r.get("role") {
-            match map(&[("longue", "long"), ("cle", "key"), ("clé", "key"), ("facile", "easy"), ("alternance", "alternating"), ("epreuve", "race"), ("épreuve", "race"), ("renforcement", "strength"), ("recuperation", "recovery")], role) {
+            match map(
+                &[
+                    ("longue", "long"),
+                    ("cle", "key"),
+                    ("clé", "key"),
+                    ("facile", "easy"),
+                    ("alternance", "alternating"),
+                    ("epreuve", "race"),
+                    ("épreuve", "race"),
+                    ("renforcement", "strength"),
+                    ("recuperation", "recovery"),
+                ],
+                role,
+            ) {
                 Some(n) => put(&mut rec, "role", Some(json!(n))),
                 None => {
                     rec.insert("role".into(), json!("other"));
@@ -475,7 +828,11 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
         put(&mut extra, "before", r.json("avant"));
         meta(&mut rec, r.stamp("created_at"), r.stamp("updated_at"));
         w.extra(&mut rec, extra);
-        w.restore(Kind::Planned, &nid("seances", r.get("id")).unwrap_or_default(), rec)?;
+        w.restore(
+            Kind::Planned,
+            &nid("seances", r.get("id")).unwrap_or_default(),
+            rec,
+        )?;
         *w.report.taken.entry("seances".into()).or_default() += 1;
     }
 
@@ -484,7 +841,11 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
         let mut rec = Map::new();
         let mut extra = Map::new();
         put(&mut rec, "day", r.date("jour").map(|d| json!(d)));
-        put(&mut rec, "planned", nid("seances", r.get("seance_id")).map(|v| json!(v)));
+        put(
+            &mut rec,
+            "planned",
+            nid("seances", r.get("seance_id")).map(|v| json!(v)),
+        );
         if let Some(a) = r.get("activite_id") {
             match map(ACTIVITY, a) {
                 Some(n) => put(&mut rec, "activity", Some(json!(n))),
@@ -499,13 +860,46 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
         put(&mut rec, "remark", r.get("remarque").map(|v| json!(v)));
         put(&mut rec, "measures", r.json("mesures"));
         put(&mut rec, "detail", r.json("detail"));
-        put(&mut rec, "watch_activity", r.get("ref_externe").map(|v| json!(v)));
-        put(&mut rec, "cause", r.get("cause").and_then(|c| map(&[("fatigue", "fatigue"), ("temps", "time"), ("sante", "health"), ("santé", "health"), ("imprevu", "unexpected"), ("imprévu", "unexpected")], c)).map(|v| json!(v)));
+        put(
+            &mut rec,
+            "watch_activity",
+            r.get("ref_externe").map(|v| json!(v)),
+        );
+        put(
+            &mut rec,
+            "cause",
+            r.get("cause")
+                .and_then(|c| {
+                    map(
+                        &[
+                            ("fatigue", "fatigue"),
+                            ("temps", "time"),
+                            ("sante", "health"),
+                            ("santé", "health"),
+                            ("imprevu", "unexpected"),
+                            ("imprévu", "unexpected"),
+                        ],
+                        c,
+                    )
+                })
+                .map(|v| json!(v)),
+        );
         if let (Some(c), None) = (r.get("cause"), rec.get("cause")) {
             extra.insert("cause".into(), json!(c));
         }
         if let Some(m) = r.json("meteo").and_then(|m| m.as_object().cloned()) {
-            let (wv, wx) = convert(&m, &[("ciel", "sky", S), ("heure", "at", S), ("lieu", "place", S), ("nuit", "night", S), ("pluie_mm", "rain_mm", S), ("rafales", "gusts_kmh", S), ("vent", "wind_kmh", S)]);
+            let (wv, wx) = convert(
+                &m,
+                &[
+                    ("ciel", "sky", S),
+                    ("heure", "at", S),
+                    ("lieu", "place", S),
+                    ("nuit", "night", S),
+                    ("pluie_mm", "rain_mm", S),
+                    ("rafales", "gusts_kmh", S),
+                    ("vent", "wind_kmh", S),
+                ],
+            );
             let mut wv = wv;
             if !wx.is_empty() {
                 wv.insert("extra".into(), Value::Object(wx));
@@ -514,7 +908,11 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
         }
         meta(&mut rec, r.stamp("created_at"), r.stamp("updated_at"));
         w.extra(&mut rec, extra);
-        w.restore(Kind::Done, &nid("realises", r.get("id")).unwrap_or_default(), rec)?;
+        w.restore(
+            Kind::Done,
+            &nid("realises", r.get("id")).unwrap_or_default(),
+            rec,
+        )?;
         *w.report.taken.entry("realises".into()).or_default() += 1;
     }
 
@@ -523,13 +921,34 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
         let mut rec = Map::new();
         let mut extra = Map::new();
         put(&mut rec, "date", r.date("pour_le").map(|d| json!(d)));
-        put(&mut rec, "kind", r.get("genre").and_then(|g| map(&[("premiere-conversation", "first_conversation"), ("decouverte", "discovery"), ("bilan-seance", "session_review"), ("nouvelles", "how_are_you"), ("question", "question"), ("point-etape", "milestone")], g)).map(|v| json!(v)));
+        put(
+            &mut rec,
+            "kind",
+            r.get("genre")
+                .and_then(|g| {
+                    map(
+                        &[
+                            ("premiere-conversation", "first_conversation"),
+                            ("decouverte", "discovery"),
+                            ("bilan-seance", "session_review"),
+                            ("nouvelles", "how_are_you"),
+                            ("question", "question"),
+                            ("point-etape", "milestone"),
+                        ],
+                        g,
+                    )
+                })
+                .map(|v| json!(v)),
+        );
         put(&mut rec, "title", text_of(r.get("titre")));
         put(&mut rec, "questions", r.json("questions"));
         if let Some(a) = r.json("reponses").and_then(|v| v.as_object().cloned()) {
             let mut ans = Map::new();
             for (k, v) in a {
-                let nk = match k.strip_prefix("zone-").and_then(|old| nid("faits", Some(old))) {
+                let nk = match k
+                    .strip_prefix("zone-")
+                    .and_then(|old| nid("faits", Some(old)))
+                {
                     Some(n) => format!("zone-{n}"),
                     None => k,
                 };
@@ -537,19 +956,51 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
             }
             rec.insert("answers".into(), Value::Object(ans));
         }
-        put(&mut rec, "state", r.get("etat").and_then(|e| map(&[("en-attente", "pending"), ("repondue", "answered"), ("annulee", "cancelled")], e)).map(|v| json!(v)));
-        put(&mut rec, "done", nid("realises", r.get("realise_id")).map(|v| json!(v)));
+        put(
+            &mut rec,
+            "state",
+            r.get("etat")
+                .and_then(|e| {
+                    map(
+                        &[
+                            ("en-attente", "pending"),
+                            ("repondue", "answered"),
+                            ("annulee", "cancelled"),
+                        ],
+                        e,
+                    )
+                })
+                .map(|v| json!(v)),
+        );
+        put(
+            &mut rec,
+            "done",
+            nid("realises", r.get("realise_id")).map(|v| json!(v)),
+        );
         put(&mut extra, "reason", r.get("raison").map(|v| json!(v)));
         put(&mut extra, "author", r.get("auteur").map(|v| json!(v)));
-        put(&mut extra, "answered_at", r.stamp("repondu_le").map(|v| json!(v)));
+        put(
+            &mut extra,
+            "answered_at",
+            r.stamp("repondu_le").map(|v| json!(v)),
+        );
         put(&mut extra, "draft", r.json("brouillon"));
-        put(&mut extra, "details", r.json("precisions").filter(|v| v.as_object().is_some_and(|o| !o.is_empty())));
+        put(
+            &mut extra,
+            "details",
+            r.json("precisions")
+                .filter(|v| v.as_object().is_some_and(|o| !o.is_empty())),
+        );
         if r.bool("remise") == Some(true) {
             extra.insert("postponed".into(), json!(true));
         }
         meta(&mut rec, r.stamp("created_at"), r.stamp("repondu_le"));
         w.extra(&mut rec, extra);
-        w.restore(Kind::Checkin, &nid("demandes", r.get("id")).unwrap_or_default(), rec)?;
+        w.restore(
+            Kind::Checkin,
+            &nid("demandes", r.get("id")).unwrap_or_default(),
+            rec,
+        )?;
         *w.report.taken.entry("demandes".into()).or_default() += 1;
     }
 
@@ -559,7 +1010,11 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
         put(&mut rec, "start", r.date("debut").map(|v| json!(v)));
         put(&mut rec, "end", r.date("fin").map(|v| json!(v)));
         put(&mut rec, "detail", r.get("detail").map(|v| json!(v)));
-        meta(&mut rec, r.date("debut").map(|d| format!("{d}T00:00:00")), None);
+        meta(
+            &mut rec,
+            r.date("debut").map(|d| format!("{d}T00:00:00")),
+            None,
+        );
         let id = w.store.ids.id();
         w.restore(Kind::Condition, &id, rec)?;
         *w.report.taken.entry("conditions".into()).or_default() += 1;
@@ -571,7 +1026,10 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
         put(&mut rec, "reason", text_of(r.get("raison")));
         let mut changes = r.json("changements").unwrap_or(json!([]));
         for c in changes.as_array_mut().into_iter().flatten() {
-            if let Some(n) = nid("seances", c["seance"].as_i64().map(|i| i.to_string()).as_deref()) {
+            if let Some(n) = nid(
+                "seances",
+                c["seance"].as_i64().map(|i| i.to_string()).as_deref(),
+            ) {
                 c["planned"] = json!(n);
             }
         }
@@ -590,7 +1048,23 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
         put(&mut rec, "start", r.date("debut").map(|v| json!(v)));
         put(&mut rec, "end", r.date("fin").map(|v| json!(v)));
         put(&mut rec, "text", text_of(r.get("texte")));
-        put(&mut rec, "sort", r.get("sorte").and_then(|s| map(&[("mise-en-route", "warm_up"), ("progression", "progression"), ("affutage", "taper"), ("recuperation", "recovery")], s)).map(|v| json!(v)));
+        put(
+            &mut rec,
+            "sort",
+            r.get("sorte")
+                .and_then(|s| {
+                    map(
+                        &[
+                            ("mise-en-route", "warm_up"),
+                            ("progression", "progression"),
+                            ("affutage", "taper"),
+                            ("recuperation", "recovery"),
+                        ],
+                        s,
+                    )
+                })
+                .map(|v| json!(v)),
+        );
         meta(&mut rec, r.stamp("created_at"), r.stamp("updated_at"));
         let id = w.store.ids.id();
         w.restore(Kind::Cycle, &id, rec)?;
@@ -599,14 +1073,65 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
 
     for r in rows("fil") {
         let mut rec = Map::new();
-        put(&mut rec, "from", r.get("auteur").map(|a| json!(if a == "personne" { "person" } else { a })));
-        put(&mut rec, "kind", r.get("genre").and_then(|g| map(&[("message", "message"), ("mot", "word"), ("analyse", "analysis"), ("bilan-etape", "review"), ("proposition", "proposal")], g)).map(|v| json!(v)));
+        put(
+            &mut rec,
+            "from",
+            r.get("auteur")
+                .map(|a| json!(if a == "personne" { "person" } else { a })),
+        );
+        put(
+            &mut rec,
+            "kind",
+            r.get("genre")
+                .and_then(|g| {
+                    map(
+                        &[
+                            ("message", "message"),
+                            ("mot", "word"),
+                            ("analyse", "analysis"),
+                            ("bilan-etape", "review"),
+                            ("proposition", "proposal"),
+                        ],
+                        g,
+                    )
+                })
+                .map(|v| json!(v)),
+        );
         put(&mut rec, "text", text_of(r.get("texte")));
-        put(&mut rec, "data", r.json("donnees").filter(|v| v.as_object().is_some_and(|o| !o.is_empty())));
-        put(&mut rec, "done", nid("realises", r.get("realise_id")).map(|v| json!(v)));
-        put(&mut rec, "proposal_state", r.get("etat").and_then(|e| map(&[("en-attente", "pending"), ("acceptee", "accepted"), ("refusee", "refused"), ("perimee", "expired")], e)).map(|v| json!(v)));
+        put(
+            &mut rec,
+            "data",
+            r.json("donnees")
+                .filter(|v| v.as_object().is_some_and(|o| !o.is_empty())),
+        );
+        put(
+            &mut rec,
+            "done",
+            nid("realises", r.get("realise_id")).map(|v| json!(v)),
+        );
+        put(
+            &mut rec,
+            "proposal_state",
+            r.get("etat")
+                .and_then(|e| {
+                    map(
+                        &[
+                            ("en-attente", "pending"),
+                            ("acceptee", "accepted"),
+                            ("refusee", "refused"),
+                            ("perimee", "expired"),
+                        ],
+                        e,
+                    )
+                })
+                .map(|v| json!(v)),
+        );
         put(&mut rec, "answer", r.get("reponse").map(|v| json!(v)));
-        put(&mut rec, "answered_at", r.stamp("repondu_le").map(|v| json!(v)));
+        put(
+            &mut rec,
+            "answered_at",
+            r.stamp("repondu_le").map(|v| json!(v)),
+        );
         meta(&mut rec, r.stamp("created_at"), None);
         let id = w.store.ids.id();
         w.restore(Kind::Message, &id, rec)?;
@@ -617,11 +1142,32 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
     for r in rows("meteo_reglages") {
         let mut content = Map::new();
         put(&mut content, "city", r.get("ville").map(|v| json!(v)));
-        put(&mut content, "postal_code", r.get("ville_cp").map(|v| json!(v)));
-        put(&mut content, "latitude", r.get("ville_lat").and_then(|v| v.parse::<f64>().ok()).map(|v| json!(v)));
-        put(&mut content, "longitude", r.get("ville_lon").and_then(|v| v.parse::<f64>().ok()).map(|v| json!(v)));
+        put(
+            &mut content,
+            "postal_code",
+            r.get("ville_cp").map(|v| json!(v)),
+        );
+        put(
+            &mut content,
+            "latitude",
+            r.get("ville_lat")
+                .and_then(|v| v.parse::<f64>().ok())
+                .map(|v| json!(v)),
+        );
+        put(
+            &mut content,
+            "longitude",
+            r.get("ville_lon")
+                .and_then(|v| v.parse::<f64>().ok())
+                .map(|v| json!(v)),
+        );
         let mut extra = Map::new();
-        put(&mut extra, "thresholds", r.json("seuils").filter(|v| v.as_object().is_some_and(|o| !o.is_empty())));
+        put(
+            &mut extra,
+            "thresholds",
+            r.json("seuils")
+                .filter(|v| v.as_object().is_some_and(|o| !o.is_empty())),
+        );
         let dismissed = r.array("ecartes");
         if !dismissed.is_empty() {
             extra.insert("dismissed".into(), json!(dismissed));
@@ -631,9 +1177,25 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
             extra.insert("announced".into(), json!(announced));
         }
         if r.bool("position") == Some(true) {
-            put(&mut extra, "position_latitude", r.get("position_lat").and_then(|v| v.parse::<f64>().ok()).map(|v| json!(v)));
-            put(&mut extra, "position_longitude", r.get("position_lon").and_then(|v| v.parse::<f64>().ok()).map(|v| json!(v)));
-            put(&mut extra, "position_at", r.stamp("position_le").map(|v| json!(v)));
+            put(
+                &mut extra,
+                "position_latitude",
+                r.get("position_lat")
+                    .and_then(|v| v.parse::<f64>().ok())
+                    .map(|v| json!(v)),
+            );
+            put(
+                &mut extra,
+                "position_longitude",
+                r.get("position_lon")
+                    .and_then(|v| v.parse::<f64>().ok())
+                    .map(|v| json!(v)),
+            );
+            put(
+                &mut extra,
+                "position_at",
+                r.stamp("position_le").map(|v| json!(v)),
+            );
         }
         let mut rec = Map::new();
         rec.insert("rubric".into(), json!("location"));
@@ -647,8 +1209,17 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
     }
 
     // The date the follow-up started (first event) is kept in the file's meta data.
-    if let Some(first) = rows("a_faire").iter().filter_map(|r| r.stamp("quand")).min() {
-        w.store.doc.loro.get_map(corpus_core::doc::META).insert("followup_since", first.as_str()).map_err(|e| e.to_string())?;
+    if let Some(first) = rows("a_faire")
+        .iter()
+        .filter_map(|r| r.stamp("quand"))
+        .min()
+    {
+        w.store
+            .doc
+            .loro
+            .get_map(corpus_core::doc::META)
+            .insert("followup_since", first.as_str())
+            .map_err(|e| e.to_string())?;
         w.store.doc.commit(w.ctx, "migration.followup_since");
     }
     Ok(())

@@ -14,7 +14,10 @@ pub fn to_loro(v: &Value) -> LoroValue {
         Value::String(s) => LoroValue::String(s.as_str().into()),
         Value::Array(a) => LoroValue::List(a.iter().map(to_loro).collect::<Vec<_>>().into()),
         Value::Object(o) => LoroValue::Map(
-            o.iter().map(|(k, v)| (k.clone(), to_loro(v))).collect::<std::collections::HashMap<_, _>>().into(),
+            o.iter()
+                .map(|(k, v)| (k.clone(), to_loro(v)))
+                .collect::<std::collections::HashMap<_, _>>()
+                .into(),
         ),
     }
 }
@@ -24,9 +27,13 @@ pub fn from_loro(v: &LoroValue) -> Value {
         LoroValue::Null => Value::Null,
         LoroValue::Bool(b) => Value::Bool(*b),
         LoroValue::I64(i) => Value::Number((*i).into()),
-        LoroValue::Double(d) => Number::from_f64(*d).map(Value::Number).unwrap_or(Value::Null),
+        LoroValue::Double(d) => Number::from_f64(*d)
+            .map(Value::Number)
+            .unwrap_or(Value::Null),
         LoroValue::String(s) => Value::String(s.to_string()),
-        LoroValue::Binary(b) => Value::Array(b.iter().map(|x| Value::Number((*x).into())).collect()),
+        LoroValue::Binary(b) => {
+            Value::Array(b.iter().map(|x| Value::Number((*x).into())).collect())
+        }
         LoroValue::List(l) => Value::Array(l.iter().map(from_loro).collect()),
         LoroValue::Map(m) => {
             // Sorted keys: the same data always gives the same JSON text.

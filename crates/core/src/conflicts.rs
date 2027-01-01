@@ -13,15 +13,22 @@ pub fn list(doc: &PersonDoc) -> Vec<Value> {
     let mut by_single: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let singles = single_rubrics();
     doc.each(Kind::Fact, |id, f| {
-        let open = f.get("closed_at").is_none_or(Value::is_null) && f.get("deleted_at").is_none_or(Value::is_null);
+        let open = f.get("closed_at").is_none_or(Value::is_null)
+            && f.get("deleted_at").is_none_or(Value::is_null);
         if !open {
             return;
         }
         if let Some(r) = f["replaces"].as_str() {
-            by_replaced.entry(r.to_string()).or_default().push(id.to_string());
+            by_replaced
+                .entry(r.to_string())
+                .or_default()
+                .push(id.to_string());
         }
         if let Some(rb) = f["rubric"].as_str().filter(|r| singles.contains(r)) {
-            by_single.entry(rb.to_string()).or_default().push(id.to_string());
+            by_single
+                .entry(rb.to_string())
+                .or_default()
+                .push(id.to_string());
         }
     });
     let mut seen: Vec<Vec<String>> = vec![];
@@ -43,12 +50,11 @@ pub fn list(doc: &PersonDoc) -> Vec<Value> {
             if *k != Kind::Planned {
                 continue;
             }
-            let heads = doc.mv_heads(Kind::Planned, &id, field);
-            if heads.len() > 1 {
-                out.push(json!({"kind": "value", "planned": id, "field": field, "values": heads.iter().map(|h| &h.1).collect::<Vec<_>>()}));
+            let values = doc.mv_values(Kind::Planned, &id, field);
+            if values.len() > 1 {
+                out.push(json!({"kind": "value", "planned": id, "field": field, "values": values}));
             }
         }
     }
     out
 }
-

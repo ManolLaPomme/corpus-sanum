@@ -21,8 +21,14 @@ pub enum Author {
 }
 
 impl Author {
-    pub const ALL: [Author; 5] =
-        [Author::Person, Author::AiApproved, Author::Connector, Author::Migration, Author::App];
+    pub const ALL: [Author; 5] = // fixed: number of authors listed below
+        [
+            Author::Person,
+            Author::AiApproved,
+            Author::Connector,
+            Author::Migration,
+            Author::App,
+        ];
     pub fn as_str(self) -> &'static str {
         match self {
             Author::Person => "person",
@@ -48,7 +54,11 @@ pub struct Ctx {
 
 impl Ctx {
     pub fn new(now: NaiveDateTime, author: Author, device: &str) -> Self {
-        Ctx { now, author, device: device.to_string() }
+        Ctx {
+            now,
+            author,
+            device: device.to_string(),
+        }
     }
     pub fn today(&self) -> NaiveDate {
         self.now.date()

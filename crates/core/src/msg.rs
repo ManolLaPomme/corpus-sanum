@@ -28,7 +28,10 @@ pub enum Arg {
 
 impl Msg {
     pub fn new(id: &str) -> Self {
-        Msg { id: id.to_string(), args: BTreeMap::new() }
+        Msg {
+            id: id.to_string(),
+            args: BTreeMap::new(),
+        }
     }
     pub fn num(mut self, k: &str, v: f64) -> Self {
         self.args.insert(k.into(), Arg::Num(v));

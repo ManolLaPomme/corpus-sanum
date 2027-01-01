@@ -3,6 +3,11 @@
 
 use std::collections::BTreeMap;
 
+/// After `\\` plus a first octal digit, or after `\\x`: at most this many more digits.
+const ESCAPE_MORE_DIGITS: usize = 2; // fixed: PostgreSQL COPY escapes (\\NNN, \\xHH)
+const OCTAL: u32 = 8; // fixed: octal
+const HEX: u32 = 16; // fixed: hexadecimal
+
 pub struct Table {
     pub name: String,
     pub columns: Vec<String>,
@@ -26,7 +31,10 @@ pub struct Row<'a> {
 
 impl<'a> Row<'a> {
     pub fn get(&self, col: &str) -> Option<&'a str> {
-        self.t.col(col).and_then(|i| self.r.get(i)).and_then(|v| v.as_deref())
+        self.t
+            .col(col)
+            .and_then(|i| self.r.get(i))
+            .and_then(|v| v.as_deref())
     }
     pub fn int(&self, col: &str) -> Option<i64> {
         self.get(col).and_then(|v| v.parse().ok())
@@ -42,7 +50,7 @@ impl<'a> Row<'a> {
         self.get(col).map(stamp)
     }
     pub fn date(&self, col: &str) -> Option<String> {
-        self.get(col).map(|v| v.chars().take(10).collect())
+        self.get(col).map(|v| v.chars().take(10).collect()) // fixed: length of "YYYY-MM-DD"
     }
     pub fn array(&self, col: &str) -> Vec<String> {
         self.get(col).map(array).unwrap_or_default()
@@ -68,7 +76,7 @@ fn unescape(f: &str) -> Option<String> {
     while i < b.len() {
         if b[i] == b'\\' && i + 1 < b.len() {
             let c = b[i + 1];
-            i += 2;
+            i += 2; // fixed: a backslash and its letter
             match c {
                 b'n' => out.push(b'\n'),
                 b't' => out.push(b'\t'),
@@ -79,18 +87,18 @@ fn unescape(f: &str) -> Option<String> {
                 b'0'..=b'7' => {
                     let mut n = (c - b'0') as u32;
                     let mut k = 0;
-                    while k < 2 && i < b.len() && (b'0'..=b'7').contains(&b[i]) {
-                        n = n * 8 + (b[i] - b'0') as u32; // fixed: octal
+                    while k < ESCAPE_MORE_DIGITS && i < b.len() && (b'0'..=b'7').contains(&b[i]) {
+                        n = n * OCTAL + (b[i] - b'0') as u32;
                         i += 1;
                         k += 1;
                     }
                     out.push(n as u8);
                 }
                 b'x' => {
-                    let mut n = 0u32;
+                    let mut n = 0;
                     let mut k = 0;
-                    while k < 2 && i < b.len() && b[i].is_ascii_hexdigit() {
-                        n = n * 16 + (b[i] as char).to_digit(16).unwrap_or_default(); // fixed: hexadecimal
+                    while k < ESCAPE_MORE_DIGITS && i < b.len() && b[i].is_ascii_hexdigit() {
+                        n = n * HEX + (b[i] as char).to_digit(HEX).unwrap_or_default();
                         i += 1;
                         k += 1;
                     }
@@ -110,25 +118,52 @@ pub fn parse(text: &str) -> Result<BTreeMap<String, Table>, String> {
     let mut tables = BTreeMap::new();
     let mut lines = text.split('\n').enumerate();
     while let Some((n, line)) = lines.next() {
-        let Some(rest) = line.strip_prefix("COPY ") else { continue };
-        let open = rest.find('(').ok_or(format!("line {}: no column list", n + 1))?;
-        let close = rest.find(')').ok_or(format!("line {}: no column list", n + 1))?;
-        let name = rest[..open].trim().trim_start_matches("public.").trim_matches('"').to_string();
-        let columns: Vec<String> = rest[open + 1..close].split(',').map(|c| c.trim().trim_matches('"').to_string()).collect();
+        let Some(rest) = line.strip_prefix("COPY ") else {
+            continue;
+        };
+        let open = rest
+            .find('(')
+            .ok_or(format!("line {}: no column list", n + 1))?;
+        let close = rest
+            .find(')')
+            .ok_or(format!("line {}: no column list", n + 1))?;
+        let name = rest[..open]
+            .trim()
+            .trim_start_matches("public.")
+            .trim_matches('"')
+            .to_string();
+        let columns: Vec<String> = rest[open + 1..close]
+            .split(',')
+            .map(|c| c.trim().trim_matches('"').to_string())
+            .collect();
         let mut rows = vec![];
         loop {
-            let (m, l) = lines.next().ok_or(format!("line {}: COPY block not closed", n + 1))?;
+            let (m, l) = lines
+                .next()
+                .ok_or(format!("line {}: COPY block not closed", n + 1))?;
             let l = l.strip_suffix('\r').unwrap_or(l);
             if l == "\\." {
                 break;
             }
             let fields: Vec<Option<String>> = l.split('\t').map(unescape).collect();
             if fields.len() != columns.len() {
-                return Err(format!("line {}: {} fields for {} columns", m + 1, fields.len(), columns.len()));
+                return Err(format!(
+                    "line {}: {} fields for {} columns",
+                    m + 1,
+                    fields.len(),
+                    columns.len()
+                ));
             }
             rows.push(fields);
         }
-        tables.insert(name.clone(), Table { name, columns, rows });
+        tables.insert(
+            name.clone(),
+            Table {
+                name,
+                columns,
+                rows,
+            },
+        );
     }
     Ok(tables)
 }
@@ -165,6 +200,5 @@ pub fn array(s: &str) -> Vec<String> {
 
 /// `bytea` in hex form: `\x0a1b...`.
 pub fn bytea(s: &str) -> Vec<u8> {
-    let h = s.strip_prefix("\\x").unwrap_or(s);
-    (0..h.len()).step_by(2).filter_map(|i| h.get(i..i + 2).and_then(|x| u8::from_str_radix(x, 16).ok())).collect() // fixed: hexadecimal
+    corpus_core::hex::decode(s.strip_prefix("\\x").unwrap_or(s)).unwrap_or_default()
 }

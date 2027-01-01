@@ -47,15 +47,20 @@ impl Memoizable for IcuNumber {
     type Error = String;
     fn construct(lang: LanguageIdentifier, _: ()) -> Result<Self, String> {
         let loc: icu_locale::Locale = lang.to_string().parse().map_err(|e| format!("{e:?}"))?;
-        icu_decimal::DecimalFormatter::try_new(loc.into(), Default::default()).map(IcuNumber).map_err(|e| format!("{e:?}"))
+        icu_decimal::DecimalFormatter::try_new(loc.into(), Default::default())
+            .map(IcuNumber)
+            .map_err(|e| format!("{e:?}"))
     }
 }
 
 fn format_value(v: &FluentValue, m: &intl_memoizer::IntlLangMemoizer) -> Option<String> {
-    let FluentValue::Number(n) = v else { return None };
+    let FluentValue::Number(n) = v else {
+        return None;
+    };
     let text = format!("{}", round_display(n.value));
     let d = fixed_decimal::Decimal::try_from_str(&text).ok()?;
-    m.with_try_get::<IcuNumber, _, _>((), |f| f.0.format(&d).to_string()).ok()
+    m.with_try_get::<IcuNumber, _, _>((), |f| f.0.format(&d).to_string())
+        .ok()
 }
 
 /// Numbers are shown with at most two decimals.
@@ -113,8 +118,10 @@ fn load_bundle(dir: &Path, folder: &str, tag: &str, transform: bool) -> Result<B
     }
     for f in ftl_files(&dir.join(folder)) {
         let text = std::fs::read_to_string(&f).map_err(|e| format!("{}: {e}", f.display()))?;
-        let res = FluentResource::try_new(text).map_err(|(_, e)| format!("{}: {e:?}", f.display()))?;
-        b.add_resource(res).map_err(|e| format!("{}: {e:?}", f.display()))?;
+        let res =
+            FluentResource::try_new(text).map_err(|(_, e)| format!("{}: {e:?}", f.display()))?;
+        b.add_resource(res)
+            .map_err(|e| format!("{}: {e:?}", f.display()))?;
     }
     Ok(b)
 }
@@ -127,18 +134,27 @@ impl I18n {
             bundles.push(load_bundle(dir, fallback, fallback, true)?);
             (PSEUDO.to_string(), fallback.to_string())
         } else {
-            let folder = folder_for(dir, lang).ok_or_else(|| format!("no language folder for {lang}"))?;
+            let folder =
+                folder_for(dir, lang).ok_or_else(|| format!("no language folder for {lang}"))?;
             bundles.push(load_bundle(dir, &folder, lang, false)?);
             if folder != fallback {
                 bundles.push(load_bundle(dir, fallback, fallback, false)?);
             }
             (lang.to_string(), lang.to_string())
         };
-        let date_fmt = date_tag
-            .parse::<icu_locale::Locale>()
+        let date_fmt = date_tag.parse::<icu_locale::Locale>().ok().and_then(|l| {
+            icu_datetime::DateTimeFormatter::try_new(
+                l.into(),
+                icu_datetime::fieldsets::YMD::medium(),
+            )
             .ok()
-            .and_then(|l| icu_datetime::DateTimeFormatter::try_new(l.into(), icu_datetime::fieldsets::YMD::medium()).ok());
-        Ok(I18n { bundles, lang: tag, app_name: app_name.into(), date_fmt })
+        });
+        Ok(I18n {
+            bundles,
+            lang: tag,
+            app_name: app_name.into(),
+            date_fmt,
+        })
     }
 
     /// Reading direction of the language (from Unicode data).
@@ -183,20 +199,32 @@ impl I18n {
             args.set(k.clone(), value);
         }
         let mut errors = vec![];
-        bundle.format_pattern(pattern, Some(&args), &mut errors).to_string()
+        bundle
+            .format_pattern(pattern, Some(&args), &mut errors)
+            .to_string()
     }
 
     /// A date in the language's medium format.
     pub fn date(&self, d: chrono::NaiveDate) -> String {
-        let text = match (&self.date_fmt, icu_calendar::Date::try_new_iso(d.year(), d.month() as u8, d.day() as u8)) {
+        let text = match (
+            &self.date_fmt,
+            icu_calendar::Date::try_new_iso(d.year(), d.month() as u8, d.day() as u8),
+        ) {
             (Some(f), Ok(date)) => f.format(&date).to_string(),
             _ => d.to_string(),
         };
-        if self.lang == PSEUDO { pseudo(&text).into_owned() } else { text }
+        if self.lang == PSEUDO {
+            pseudo(&text).into_owned()
+        } else {
+            text
+        }
     }
 }
 
-fn find<'a>(bundles: &'a [Bundle], id: &str) -> Option<(&'a Bundle, &'a fluent_syntax::ast::Pattern<&'a str>)> {
+fn find<'a>(
+    bundles: &'a [Bundle],
+    id: &str,
+) -> Option<(&'a Bundle, &'a fluent_syntax::ast::Pattern<&'a str>)> {
     let (msg_id, attr) = match id.split_once('.') {
         Some((m, a)) => (m, Some(a)),
         None => (id, None),

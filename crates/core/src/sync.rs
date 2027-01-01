@@ -56,11 +56,13 @@ fn vv_of(doc: &PersonDoc) -> Vec<u8> {
 pub fn packet_for(store: &Store, peer_version: Option<&[u8]>) -> Result<Packet> {
     let doc = &store.doc;
     let data = match peer_version.and_then(|b| VersionVector::decode(b).ok()) {
-        Some(vv) if doc.person() != String::new() => match doc.loro.export(ExportMode::updates(&vv)) {
-            Ok(d) => d,
-            // The peer is behind our trimmed history: send the whole state.
-            Err(_) => doc.loro.export(ExportMode::Snapshot)?,
-        },
+        Some(vv) if doc.person() != String::new() => {
+            match doc.loro.export(ExportMode::updates(&vv)) {
+                Ok(d) => d,
+                // The peer is behind our trimmed history: send the whole state.
+                Err(_) => doc.loro.export(ExportMode::Snapshot)?,
+            }
+        }
         _ if doc.person().is_empty() => vec![],
         _ => doc.loro.export(ExportMode::Snapshot)?,
     };
@@ -78,7 +80,11 @@ impl Store {
     /// The person this device belongs to (kept even while its file is empty after a reset).
     pub fn local_person(&self) -> String {
         let p = self.doc.person();
-        if p.is_empty() { self.reset_person.clone().unwrap_or_default() } else { p }
+        if p.is_empty() {
+            self.reset_person.clone().unwrap_or_default()
+        } else {
+            p
+        }
     }
 }
 
@@ -112,7 +118,11 @@ pub fn receive(store: &mut Store, ctx: &Ctx, p: &Packet) -> Result<Outcome> {
             let msg = e.to_string();
             if msg.contains("trimmed") || msg.contains("shallow") {
                 // An active device only sends such changes in a late or repeated packet.
-                return Ok(if store.active_devices().contains(&p.from) { Outcome::Resend } else { Outcome::SenderMustRejoin });
+                return Ok(if store.active_devices().contains(&p.from) {
+                    Outcome::Resend
+                } else {
+                    Outcome::SenderMustRejoin
+                });
             }
             return Err(CoreError::Loro(msg));
         }
@@ -125,7 +135,13 @@ pub fn receive(store: &mut Store, ctx: &Ctx, p: &Packet) -> Result<Outcome> {
     if blank {
         store.reset_person = None;
         if !store.active_devices().contains(&store.local.device) {
-            let r = store.execute(ctx, &crate::actions::Request::new("device.register", json!({"device": store.local.device, "name": store.local.device_name})))?;
+            let r = store.execute(
+                ctx,
+                &crate::actions::Request::new(
+                    "device.register",
+                    json!({"device": store.local.device, "name": store.local.device_name}),
+                ),
+            )?;
             debug_assert!(r.is_done());
         }
         changed = true;
@@ -140,7 +156,10 @@ pub fn receive(store: &mut Store, ctx: &Ctx, p: &Packet) -> Result<Outcome> {
 /// Pair a new device: register it first (so no deletion round forgets it),
 /// then give it a copy of the file to pass to [`Store::join`].
 pub fn invite(store: &mut Store, ctx: &Ctx, device: &str, name: &str) -> Result<Vec<u8>> {
-    let r = store.execute(ctx, &crate::actions::Request::new("device.register", json!({"device": device, "name": name})))?;
+    let r = store.execute(
+        ctx,
+        &crate::actions::Request::new("device.register", json!({"device": device, "name": name})),
+    )?;
     if let crate::actions::Response::Refused { msg } = r {
         return Err(CoreError::Refused(msg));
     }
@@ -157,7 +176,13 @@ pub fn rejoin(store: &mut Store, ctx: &Ctx, copy: &[u8]) -> Result<()> {
         return Err(CoreError::WrongPerson);
     }
     store.reset_person = None;
-    let r = store.execute(ctx, &crate::actions::Request::new("device.register", json!({"device": store.local.device, "name": store.local.device_name})))?;
+    let r = store.execute(
+        ctx,
+        &crate::actions::Request::new(
+            "device.register",
+            json!({"device": store.local.device, "name": store.local.device_name}),
+        ),
+    )?;
     debug_assert!(r.is_done());
     Ok(())
 }

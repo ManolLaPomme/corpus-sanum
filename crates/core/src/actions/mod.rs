@@ -79,7 +79,10 @@ pub struct Warning {
 
 impl Warning {
     pub fn new(key: &str, msg: Msg) -> Self {
-        Warning { key: key.into(), msg }
+        Warning {
+            key: key.into(),
+            msg,
+        }
     }
 }
 
@@ -95,7 +98,11 @@ pub struct Request {
 
 impl Request {
     pub fn new(action: &str, args: Value) -> Self {
-        Request { action: action.into(), args: args.as_object().cloned().unwrap_or_default(), confirm: vec![] }
+        Request {
+            action: action.into(),
+            args: args.as_object().cloned().unwrap_or_default(),
+            confirm: vec![],
+        }
     }
     pub fn confirmed(mut self, keys: &[String]) -> Self {
         self.confirm.extend(keys.iter().cloned());
@@ -120,7 +127,9 @@ impl Response {
     }
     pub fn warning_keys(&self) -> Vec<String> {
         match self {
-            Response::NeedsConfirmation { warnings } => warnings.iter().map(|w| w.key.clone()).collect(),
+            Response::NeedsConfirmation { warnings } => {
+                warnings.iter().map(|w| w.key.clone()).collect()
+            }
             _ => vec![],
         }
     }
@@ -202,24 +211,47 @@ impl<'a> Exec<'a> {
     }
     /// Stop here if a warning has not been confirmed. Call before writing.
     pub fn gate(&mut self) -> Result<(), Stop> {
-        let open: Vec<Warning> = self.warnings.iter().filter(|w| !self.confirm.contains(&w.key)).cloned().collect();
-        if open.is_empty() { Ok(()) } else { Err(Stop::Confirm(open)) }
+        let open: Vec<Warning> = self
+            .warnings
+            .iter()
+            .filter(|w| !self.confirm.contains(&w.key))
+            .cloned()
+            .collect();
+        if open.is_empty() {
+            Ok(())
+        } else {
+            Err(Stop::Confirm(open))
+        }
     }
     /// A notice given only once in the person's life (e.g. "nothing here is medical").
     pub fn notice_once(&mut self, key: &str, msg: Msg) -> Result<(), Stop> {
         if self.store.doc.simple_root(SHOWN).contains_key(key) {
             return Ok(());
         }
-        self.store.doc.set_simple(SHOWN, key, &json!({"at": self.ctx.stamp(), "by": self.ctx.author.as_str()}))?;
+        self.store.doc.set_simple(
+            SHOWN,
+            key,
+            &json!({"at": self.ctx.stamp(), "by": self.ctx.author.as_str()}),
+        )?;
         self.notices.push(msg);
         Ok(())
     }
-    pub fn create(&mut self, kind: Kind, id: &str, fields: &Map<String, Value>) -> Result<(), Stop> {
+    pub fn create(
+        &mut self,
+        kind: Kind,
+        id: &str,
+        fields: &Map<String, Value>,
+    ) -> Result<(), Stop> {
         let Store { doc, ids, .. } = &mut *self.store;
         doc.create_record(kind, id, fields, self.ctx, &mut || ids.id())?;
         Ok(())
     }
-    pub fn update(&mut self, kind: Kind, id: &str, fields: &Map<String, Value>) -> Result<(), Stop> {
+    pub fn update(
+        &mut self,
+        kind: Kind,
+        id: &str,
+        fields: &Map<String, Value>,
+    ) -> Result<(), Stop> {
         let Store { doc, ids, .. } = &mut *self.store;
         doc.update_record(kind, id, fields, self.ctx, &mut || ids.id())?;
         Ok(())
@@ -260,17 +292,30 @@ pub fn find(id: &str) -> Option<&'static ActionSpec> {
 /// Run a request against a store. Nothing is written unless the answer is `Done`.
 pub fn execute(store: &mut Store, ctx: &Ctx, req: &Request) -> Result<Response, CoreError> {
     let Some(spec) = find(&req.action) else {
-        return Ok(Response::Refused { msg: Msg::new("refused-action-unknown").text("action", &req.action) });
+        return Ok(Response::Refused {
+            msg: Msg::new("refused-action-unknown").text("action", &req.action),
+        });
     };
     if !spec.authors.is_empty() && !spec.authors.contains(&ctx.author) {
-        return Ok(Response::Refused { msg: Msg::new("refused-author").with_ref("action", &spec.label_id()) });
+        return Ok(Response::Refused {
+            msg: Msg::new("refused-author").with_ref("action", &spec.label_id()),
+        });
     }
     let settings = SettingsCatalog::shipped().resolve(&store.doc.person_settings());
     let args = match schema::validate(&spec.fields, &req.args, &settings, &DocLookup(&store.doc)) {
         Ok(a) => a,
         Err(m) => return Ok(Response::Refused { msg: m }),
     };
-    let mut x = Exec { store, ctx, action: &spec.id, settings, confirm: &req.confirm, warnings: vec![], notices: vec![], replaced: false };
+    let mut x = Exec {
+        store,
+        ctx,
+        action: &spec.id,
+        settings,
+        confirm: &req.confirm,
+        warnings: vec![],
+        notices: vec![],
+        replaced: false,
+    };
     let out = (spec.run)(&mut x, &args);
     let (notices, replaced) = (std::mem::take(&mut x.notices), x.replaced);
     match out {
@@ -286,7 +331,11 @@ pub fn execute(store: &mut Store, ctx: &Ctx, req: &Request) -> Result<Response, 
         }
         Err(stop) => {
             // Nothing may stay half-written: actions only write after their checks.
-            debug_assert!(store.doc.loro.get_pending_txn_len() == 0, "action {} wrote before stopping", spec.id);
+            debug_assert!(
+                store.doc.loro.get_pending_txn_len() == 0,
+                "action {} wrote before stopping",
+                spec.id
+            );
             match stop {
                 Stop::Refused(msg) => Ok(Response::Refused { msg }),
                 Stop::Confirm(warnings) => Ok(Response::NeedsConfirmation { warnings }),
@@ -313,14 +362,31 @@ pub(crate) fn date(a: &Map<String, Value>, k: &str) -> Option<chrono::NaiveDate>
 }
 
 pub(crate) fn date_of(v: &Value) -> Option<chrono::NaiveDate> {
-    v.as_str().and_then(|t| chrono::NaiveDate::parse_from_str(t, "%Y-%m-%d").ok())
+    v.as_str()
+        .and_then(|t| chrono::NaiveDate::parse_from_str(t, "%Y-%m-%d").ok())
 }
 
 /// Fields without the given names.
 pub(crate) fn without(a: &Map<String, Value>, names: &[&str]) -> Map<String, Value> {
-    a.iter().filter(|(k, _)| !names.contains(&k.as_str())).map(|(k, v)| (k.clone(), v.clone())).collect()
+    a.iter()
+        .filter(|(k, _)| !names.contains(&k.as_str()))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect()
 }
 
-pub(crate) fn spec(id: &str, kind: ActionKind, fields: Vec<Field>, authors: &'static [Author], run: RunFn) -> ActionSpec {
-    ActionSpec { id: id.into(), kind, fields, authors, run, rubric: None }
+pub(crate) fn spec(
+    id: &str,
+    kind: ActionKind,
+    fields: Vec<Field>,
+    authors: &'static [Author],
+    run: RunFn,
+) -> ActionSpec {
+    ActionSpec {
+        id: id.into(),
+        kind,
+        fields,
+        authors,
+        run,
+        rubric: None,
+    }
 }

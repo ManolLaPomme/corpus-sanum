@@ -11,7 +11,7 @@ const SESSIONS_WEEK: Ty = Ty::Num(Lim::Fixed(0.0), Lim::Set("limits.sessions_per
 pub const INTENTION: Ty = Ty::Enum("intention", &["progress", "maintain", "pleasure"]);
 pub const LEVEL: Ty = Ty::Enum("level", &["beginner", "regular", "confirmed"]);
 
-static START: [Field; 10] = [
+static START: &[Field] = &[
     opt("as_of", Ty::Date),
     opt("sessions_per_week", SESSIONS_WEEK),
     opt("usual_minutes", MINUTES),
@@ -19,19 +19,37 @@ static START: [Field; 10] = [
     opt("stopped_since", Ty::Date),
     opt("longest_minutes", MINUTES),
     opt("continuous_minutes", MINUTES),
-    opt("continuous_m", Ty::Int(Lim::Fixed(0.0), Lim::Set("limits.distance_m_max"))),
-    opt("since", Ty::Enum("practice-since", &["not_yet", "under_2_months", "months_2_to_6", "months_6_to_12", "over_1_year"])),
+    opt(
+        "continuous_m",
+        Ty::Int(Lim::Fixed(0.0), Lim::Set("limits.distance_m_max")),
+    ),
+    opt(
+        "since",
+        Ty::Enum(
+            "practice-since",
+            &[
+                "not_yet",
+                "under_2_months",
+                "months_2_to_6",
+                "months_6_to_12",
+                "over_1_year",
+            ],
+        ),
+    ),
     opt("sensitive_fingers", Ty::Bool),
 ];
 
-static SLOT: [Field; 4] = [
+static SLOT: &[Field] = &[
     req("day", WEEKDAY),
     req("start", Ty::Time),
     req("end", Ty::Time),
-    opt("taste", Ty::Enum("taste", &["like", "possible", "last_resort"])),
+    opt(
+        "taste",
+        Ty::Enum("taste", &["like", "possible", "last_resort"]),
+    ),
 ];
 static WEEKDAY_TY: Ty = WEEKDAY;
-static SLOT_TY: Ty = Ty::Obj(&SLOT);
+static SLOT_TY: Ty = Ty::Obj(SLOT);
 static TEXT_TY: Ty = TITLE;
 
 /// A rubric of the profile.
@@ -49,7 +67,13 @@ pub static RUBRICS: &[Rubric] = &[
         fields: &[
             opt("first_name", TITLE),
             opt("birth_date", Ty::Date),
-            opt("birth_year", Ty::Int(Lim::Set("limits.birth_year_min"), Lim::Set("limits.birth_year_max"))),
+            opt(
+                "birth_year",
+                Ty::Int(
+                    Lim::Set("limits.birth_year_min"),
+                    Lim::Set("limits.birth_year_max"),
+                ),
+            ),
             opt("sex", Ty::Enum("sex", &["female", "male", "other"])),
         ],
     },
@@ -59,13 +83,25 @@ pub static RUBRICS: &[Rubric] = &[
         fields: &[
             req("activity", Ty::Activity),
             opt("intention", INTENTION),
-            opt("rank", Ty::Int(Lim::Fixed(1.0), Lim::Set("limits.rank_max"))),
+            opt(
+                "rank",
+                Ty::Int(Lim::Fixed(1.0), Lim::Set("limits.rank_max")),
+            ),
             opt("level", LEVEL),
             opt("grade", TITLE),
-            opt("useful_minutes", Ty::Int(Lim::Set("limits.useful_minutes_min"), Lim::Set("limits.useful_minutes_max"))),
+            opt(
+                "useful_minutes",
+                Ty::Int(
+                    Lim::Set("limits.useful_minutes_min"),
+                    Lim::Set("limits.useful_minutes_max"),
+                ),
+            ),
             opt("color", TITLE),
-            opt("practices", Ty::List(&TEXT_TY, Lim::Set("limits.list_items_max"))),
-            opt("start", Ty::Obj(&START)),
+            opt(
+                "practices",
+                Ty::List(&TEXT_TY, Lim::Set("limits.list_items_max")),
+            ),
+            opt("start", Ty::Obj(START)),
         ],
     },
     Rubric {
@@ -74,15 +110,33 @@ pub static RUBRICS: &[Rubric] = &[
         fields: &[
             req("title", TITLE),
             opt("deadline", Ty::Date),
-            opt("precision", Ty::Enum("precision", &["day", "month", "year", "none"])),
+            opt(
+                "precision",
+                Ty::Enum("precision", &["day", "month", "year", "none"]),
+            ),
             opt("activity", Ty::Activity),
             opt("importance", Ty::Enum("importance", &["main", "secondary"])),
-            opt("status", Ty::Enum("goal-status", &["ongoing", "achieved", "abandoned"])),
+            opt(
+                "status",
+                Ty::Enum("goal-status", &["ongoing", "achieved", "abandoned"]),
+            ),
             opt("is_race", Ty::Bool),
-            opt("distance_km", Ty::Num(Lim::Fixed(0.0), Lim::Set("limits.goal_distance_km_max"))),
-            opt("elevation_m", Ty::Int(Lim::Fixed(0.0), Lim::Set("limits.goal_elevation_m_max"))),
-            opt("target_minutes", Ty::Int(Lim::Fixed(1.0), Lim::Set("limits.goal_time_minutes_max"))),
-            opt("deadline_set_by", Ty::Enum("set-by", &["person", "coach", "app"])),
+            opt(
+                "distance_km",
+                Ty::Num(Lim::Fixed(0.0), Lim::Set("limits.goal_distance_km_max")),
+            ),
+            opt(
+                "elevation_m",
+                Ty::Int(Lim::Fixed(0.0), Lim::Set("limits.goal_elevation_m_max")),
+            ),
+            opt(
+                "target_minutes",
+                Ty::Int(Lim::Fixed(1.0), Lim::Set("limits.goal_time_minutes_max")),
+            ),
+            opt(
+                "deadline_set_by",
+                Ty::Enum("set-by", &["person", "coach", "app"]),
+            ),
             opt("target", TITLE),
             opt("grade", TITLE),
         ],
@@ -91,9 +145,15 @@ pub static RUBRICS: &[Rubric] = &[
         id: "availability",
         single: true,
         fields: &[
-            opt("days", Ty::List(&WEEKDAY_TY, Lim::Fixed(crate::schema::DAYS_IN_WEEK))),
+            opt(
+                "days",
+                Ty::List(&WEEKDAY_TY, Lim::Fixed(crate::schema::DAYS_IN_WEEK)),
+            ),
             opt("slots", Ty::List(&SLOT_TY, Lim::Set("limits.slots_max"))),
-            opt("max_sessions", Ty::Int(Lim::Fixed(0.0), Lim::Set("limits.sessions_per_week_max"))),
+            opt(
+                "max_sessions",
+                Ty::Int(Lim::Fixed(0.0), Lim::Set("limits.sessions_per_week_max")),
+            ),
         ],
     },
     Rubric {
@@ -101,7 +161,10 @@ pub static RUBRICS: &[Rubric] = &[
         single: false,
         fields: &[
             req("activity", Ty::Activity),
-            opt("days", Ty::List(&WEEKDAY_TY, Lim::Fixed(crate::schema::DAYS_IN_WEEK))),
+            opt(
+                "days",
+                Ty::List(&WEEKDAY_TY, Lim::Fixed(crate::schema::DAYS_IN_WEEK)),
+            ),
             opt("minutes", MINUTES),
             opt("title", TITLE),
             opt("feeling", CHECKIN),
@@ -111,11 +174,20 @@ pub static RUBRICS: &[Rubric] = &[
         id: "health",
         single: false,
         fields: &[
-            opt("kind", Ty::Enum("health-kind", &["discomfort", "injury", "condition"])),
+            opt(
+                "kind",
+                Ty::Enum("health-kind", &["discomfort", "injury", "condition"]),
+            ),
             opt("zone", Ty::Zone),
             opt("side", Ty::Enum("side", &["left", "right", "both"])),
             opt("state", Ty::Enum("health-state", &["active", "watched"])),
-            opt("lasting", Ty::Enum("lasting", &["warning_signs", "heart", "diabetes", "kidney", "pregnancy"])),
+            opt(
+                "lasting",
+                Ty::Enum(
+                    "lasting",
+                    &["warning_signs", "heart", "diabetes", "kidney", "pregnancy"],
+                ),
+            ),
             opt("title", TITLE),
             opt("instructions", LONG_TEXT),
         ],
@@ -124,36 +196,83 @@ pub static RUBRICS: &[Rubric] = &[
         id: "means",
         single: false,
         fields: &[
-            opt("kind", Ty::Enum("means-kind", &["equipment", "watch", "place"])),
+            opt(
+                "kind",
+                Ty::Enum("means-kind", &["equipment", "watch", "place"]),
+            ),
             opt("title", TITLE),
             opt("brand", TITLE),
-            opt("load_kg", Ty::Num(Lim::Fixed(0.0), Lim::Set("limits.load_kg_max"))),
+            opt(
+                "load_kg",
+                Ty::Num(Lim::Fixed(0.0), Lim::Set("limits.load_kg_max")),
+            ),
             opt("linked", Ty::Bool),
         ],
     },
     Rubric {
         id: "period",
         single: false,
-        fields: &[req("name", TITLE), opt("activity", Ty::Activity), req("from", Ty::Date), opt("to", Ty::Date)],
+        fields: &[
+            req("name", TITLE),
+            opt("activity", Ty::Activity),
+            req("from", Ty::Date),
+            opt("to", Ty::Date),
+        ],
     },
-    Rubric { id: "note", single: false, fields: &[] },
+    Rubric {
+        id: "note",
+        single: false,
+        fields: &[],
+    },
     Rubric {
         id: "location",
         single: true,
         fields: &[
             opt("city", TITLE),
             opt("postal_code", TITLE),
-            opt("latitude", Ty::Num(Lim::Fixed(-crate::schema::LATITUDE_MAX), Lim::Fixed(crate::schema::LATITUDE_MAX))),
-            opt("longitude", Ty::Num(Lim::Fixed(-crate::schema::LONGITUDE_MAX), Lim::Fixed(crate::schema::LONGITUDE_MAX))),
+            opt(
+                "latitude",
+                Ty::Num(
+                    Lim::Fixed(-crate::schema::LATITUDE_MAX),
+                    Lim::Fixed(crate::schema::LATITUDE_MAX),
+                ),
+            ),
+            opt(
+                "longitude",
+                Ty::Num(
+                    Lim::Fixed(-crate::schema::LONGITUDE_MAX),
+                    Lim::Fixed(crate::schema::LONGITUDE_MAX),
+                ),
+            ),
             opt("timezone", TITLE),
         ],
     },
     // Rubrics kept from earlier data: free content, no screen yet.
-    Rubric { id: "lifestyle", single: false, fields: &[] },
-    Rubric { id: "preference", single: false, fields: &[] },
-    Rubric { id: "instruction", single: false, fields: &[] },
-    Rubric { id: "followup", single: false, fields: &[] },
-    Rubric { id: "questionnaire", single: false, fields: &[] },
+    Rubric {
+        id: "lifestyle",
+        single: false,
+        fields: &[],
+    },
+    Rubric {
+        id: "preference",
+        single: false,
+        fields: &[],
+    },
+    Rubric {
+        id: "instruction",
+        single: false,
+        fields: &[],
+    },
+    Rubric {
+        id: "followup",
+        single: false,
+        fields: &[],
+    },
+    Rubric {
+        id: "questionnaire",
+        single: false,
+        fields: &[],
+    },
 ];
 
 /// Rubrics without typed fields: content is free JSON.
@@ -165,16 +284,29 @@ pub fn rubric(id: &str) -> Option<&'static Rubric> {
     RUBRICS.iter().find(|r| r.id == id)
 }
 
-pub const NATURE: Ty = Ty::Enum("nature", &["declared", "measured", "observed", "decided", "agreed"]);
+pub const NATURE: Ty = Ty::Enum(
+    "nature",
+    &["declared", "measured", "observed", "decided", "agreed"],
+);
 
 fn common() -> Vec<Field> {
-    vec![opt("text", LONG_TEXT), opt("since", Ty::Date), opt("nature", NATURE), opt("basis", LONG_TEXT), opt("extra", Ty::Json)]
+    vec![
+        opt("text", LONG_TEXT),
+        opt("since", Ty::Date),
+        opt("nature", NATURE),
+        opt("basis", LONG_TEXT),
+        opt("extra", Ty::Json),
+    ]
 }
 const COMMON: &[&str] = &["text", "since", "nature", "basis", "extra"];
 
 pub fn register(v: &mut Vec<ActionSpec>) {
     for r in RUBRICS {
-        let mut content: Vec<Field> = if free(r) { vec![opt("content", Ty::Json)] } else { r.fields.to_vec() };
+        let mut content: Vec<Field> = if free(r) {
+            vec![opt("content", Ty::Json)]
+        } else {
+            r.fields.to_vec()
+        };
         if r.id == "note" {
             content.clear();
         }
@@ -188,16 +320,37 @@ pub fn register(v: &mut Vec<ActionSpec>) {
             }
         }
         if r.single {
-            v.push(ActionSpec { id: format!("{}.set", r.id), kind: ActionKind::Write, fields: add, authors: &[], run: run_set, rubric: Some(r.id) });
+            v.push(ActionSpec {
+                id: format!("{}.set", r.id),
+                kind: ActionKind::Write,
+                fields: add,
+                authors: &[],
+                run: run_set,
+                rubric: Some(r.id),
+            });
         } else {
-            v.push(ActionSpec { id: format!("{}.add", r.id), kind: ActionKind::Write, fields: add, authors: &[], run: run_add, rubric: Some(r.id) });
+            v.push(ActionSpec {
+                id: format!("{}.add", r.id),
+                kind: ActionKind::Write,
+                fields: add,
+                authors: &[],
+                run: run_add,
+                rubric: Some(r.id),
+            });
             let mut change = vec![req("id", Ty::Ref(Kind::Fact))];
             change.extend(content.into_iter().map(|mut f| {
                 f.required = false;
                 f
             }));
             change.extend(common());
-            v.push(ActionSpec { id: format!("{}.change", r.id), kind: ActionKind::Write, fields: change, authors: &[], run: run_change, rubric: Some(r.id) });
+            v.push(ActionSpec {
+                id: format!("{}.change", r.id),
+                kind: ActionKind::Write,
+                fields: change,
+                authors: &[],
+                run: run_change,
+                rubric: Some(r.id),
+            });
         }
         v.push(ActionSpec {
             id: format!("{}.close", r.id),
@@ -211,23 +364,37 @@ pub fn register(v: &mut Vec<ActionSpec>) {
 }
 
 fn this_rubric(x: &Exec) -> &'static Rubric {
-    let id = x.action.rsplit_once('.').map(|(r, _)| r).unwrap_or_default();
+    let id = x
+        .action
+        .rsplit_once('.')
+        .map(|(r, _)| r)
+        .unwrap_or_default();
     rubric(id).expect("generated fact action has a rubric")
 }
 
 /// Content object of a fact from the request fields.
 fn content_of(r: &Rubric, a: &Map<String, Value>) -> Map<String, Value> {
     if free(r) {
-        return a.get("content").and_then(Value::as_object).cloned().unwrap_or_default();
+        return a
+            .get("content")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default();
     }
-    without(a, &[&["id"][..], COMMON].concat()).into_iter().filter(|(_, v)| !v.is_null()).collect()
+    without(a, &[&["id"][..], COMMON].concat())
+        .into_iter()
+        .filter(|(_, v)| !v.is_null())
+        .collect()
 }
 
 /// Open facts of a rubric.
 pub fn open_facts(doc: &PersonDoc, rubric: &str) -> Vec<(String, Value)> {
     let mut out = vec![];
     doc.each(Kind::Fact, |id, f| {
-        if f["rubric"] == rubric && f.get("closed_at").is_none_or(Value::is_null) && f.get("deleted_at").is_none_or(Value::is_null) {
+        if f["rubric"] == rubric
+            && f.get("closed_at").is_none_or(Value::is_null)
+            && f.get("deleted_at").is_none_or(Value::is_null)
+        {
             out.push((id.to_string(), f.clone()));
         }
     });
@@ -236,18 +403,27 @@ pub fn open_facts(doc: &PersonDoc, rubric: &str) -> Vec<(String, Value)> {
 }
 
 /// Checks on the content of a fact; warnings and one-time notices.
-fn check_content(x: &mut Exec, r: &Rubric, c: &Map<String, Value>, replacing: Option<&str>) -> Result<(), Stop> {
+fn check_content(
+    x: &mut Exec,
+    r: &Rubric,
+    c: &Map<String, Value>,
+    replacing: Option<&str>,
+) -> Result<(), Stop> {
     let today = x.today();
     match r.id {
         "identity" => {
-            let birth_year = date(c, "birth_date").map(|d| d.year() as i64).or_else(|| c.get("birth_year").and_then(Value::as_i64));
+            let birth_year = date(c, "birth_date")
+                .map(|d| d.year() as i64)
+                .or_else(|| c.get("birth_year").and_then(Value::as_i64));
             if let Some(d) = date(c, "birth_date")
                 && d > today
             {
                 return Err(refuse("refused-birth-in-future"));
             }
             if let Some(y) = birth_year {
-                let age = date(c, "birth_date").map(|d| age_on(d, today)).unwrap_or(today.year() as i64 - y);
+                let age = date(c, "birth_date")
+                    .map(|d| age_on(d, today))
+                    .unwrap_or(today.year() as i64 - y);
                 if age < x.settings.i64("notice.minor_below_years") {
                     x.notice_once("notice-minor", Msg::new("notice-minor"))?;
                 } else if age >= x.settings.i64("notice.senior_from_years") {
@@ -257,30 +433,51 @@ fn check_content(x: &mut Exec, r: &Rubric, c: &Map<String, Value>, replacing: Op
         }
         "activity" => {
             let act = s(c, "activity").unwrap_or_default().to_string();
-            if open_facts(x.doc(), "activity").iter().any(|(id, f)| f["content"]["activity"] == act.as_str() && Some(id.as_str()) != replacing) {
-                x.warn("activity-already-listed", Msg::new("warn-activity-already-listed").with_ref("activity", &format!("activity-{act}")));
+            if open_facts(x.doc(), "activity").iter().any(|(id, f)| {
+                f["content"]["activity"] == act.as_str() && Some(id.as_str()) != replacing
+            }) {
+                x.warn(
+                    "activity-already-listed",
+                    Msg::new("warn-activity-already-listed")
+                        .with_ref("activity", &format!("activity-{act}")),
+                );
             }
         }
         "goal" => {
             if let Some(d) = date(c, "deadline")
                 && d < today
             {
-                x.warn("goal-deadline-past", Msg::new("warn-goal-deadline-past").date("deadline", d));
+                x.warn(
+                    "goal-deadline-past",
+                    Msg::new("warn-goal-deadline-past").date("deadline", d),
+                );
             }
             let w = x.checks().goal_change(x.doc(), &Value::Object(c.clone()));
             x.warn_all(w);
         }
         "availability" => {
             let mut slots: Vec<(i64, String, String)> = vec![];
-            for sl in c.get("slots").and_then(Value::as_array).into_iter().flatten() {
-                let (st, en) = (sl["start"].as_str().unwrap_or_default(), sl["end"].as_str().unwrap_or_default());
+            for sl in c
+                .get("slots")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+            {
+                let (st, en) = (
+                    sl["start"].as_str().unwrap_or_default(),
+                    sl["end"].as_str().unwrap_or_default(),
+                );
                 if en <= st {
                     return Err(refuse("refused-slot-end-before-start"));
                 }
                 slots.push((sl["day"].as_i64().unwrap_or_default(), st.into(), en.into()));
             }
             slots.sort();
-            if slots.windows(2).any(|w| w[0].0 == w[1].0 && w[1].1 < w[0].2) {
+            if slots
+                .iter()
+                .zip(slots.iter().skip(1))
+                .any(|(a, b)| a.0 == b.0 && b.1 < a.2)
+            {
                 return Err(refuse("refused-slots-overlap"));
             }
         }
@@ -294,7 +491,10 @@ fn check_content(x: &mut Exec, r: &Rubric, c: &Map<String, Value>, replacing: Op
         "health" => {
             x.notice_once("notice-consult", Msg::new("notice-consult"))?;
             if c.contains_key("lasting") {
-                x.notice_once("notice-lasting-condition", Msg::new("notice-lasting-condition"))?;
+                x.notice_once(
+                    "notice-lasting-condition",
+                    Msg::new("notice-lasting-condition"),
+                )?;
             }
         }
         _ => {}
@@ -310,12 +510,24 @@ pub fn age_on(birth: chrono::NaiveDate, day: chrono::NaiveDate) -> i64 {
     age
 }
 
-fn fact_fields(x: &Exec, r: &Rubric, content: Map<String, Value>, a: &Map<String, Value>, replaces: Option<&str>) -> Map<String, Value> {
+fn fact_fields(
+    x: &Exec,
+    r: &Rubric,
+    content: Map<String, Value>,
+    a: &Map<String, Value>,
+    replaces: Option<&str>,
+) -> Map<String, Value> {
     let mut f = Map::new();
     f.insert("rubric".into(), json!(r.id));
     f.insert("content".into(), Value::Object(content));
     f.insert("said_by".into(), json!(x.ctx.author.as_str()));
-    f.insert("since".into(), a.get("since").filter(|v| !v.is_null()).cloned().unwrap_or_else(|| json!(x.today().to_string())));
+    f.insert(
+        "since".into(),
+        a.get("since")
+            .filter(|v| !v.is_null())
+            .cloned()
+            .unwrap_or_else(|| json!(x.today().to_string())),
+    );
     for k in ["text", "nature", "basis", "extra"] {
         if let Some(v) = a.get(k).filter(|v| !v.is_null()) {
             f.insert(k.into(), v.clone());
@@ -366,10 +578,14 @@ fn run_set(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
 fn need_open(x: &Exec, id: &str, rubric: &str) -> Result<Value, Stop> {
     let f = x.need(Kind::Fact, id)?;
     if f["rubric"] != rubric {
-        return Err(Stop::Refused(Msg::new("refused-wrong-rubric").text("id", id)));
+        return Err(Stop::Refused(
+            Msg::new("refused-wrong-rubric").text("id", id),
+        ));
     }
     if f.get("closed_at").is_some_and(|v| !v.is_null()) {
-        return Err(Stop::Refused(Msg::new("refused-fact-closed").text("id", id)));
+        return Err(Stop::Refused(
+            Msg::new("refused-fact-closed").text("id", id),
+        ));
     }
     Ok(f)
 }
@@ -396,7 +612,9 @@ fn run_change(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
     // A required field cannot be removed.
     for f in r.fields.iter().filter(|f| f.required) {
         if !c.contains_key(f.name) {
-            return Err(Stop::Refused(Msg::new("refused-field-missing").with_ref("field", &schema::field_label(f.name))));
+            return Err(Stop::Refused(
+                Msg::new("refused-field-missing").with_ref("field", &schema::field_label(f.name)),
+            ));
         }
     }
     check_content(x, r, &c, Some(&old_id))?;

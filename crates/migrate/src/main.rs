@@ -9,17 +9,29 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 const APP: &str = include_str!("../../../app.toml");
+/// People in a fictitious database when not given.
+const FAKE_PEOPLE: usize = 2; // fixed: default of a test command, not a setting of the app
 
 fn arg(args: &[String], name: &str) -> Option<String> {
-    args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned())
+    args.iter()
+        .position(|a| a == name)
+        .and_then(|i| args.get(i + 1).cloned())
 }
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
-    let locales = arg(&args, "--locales").map(PathBuf::from).unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../../locales"));
-    let fallback = corpus_core::settings::SettingsCatalog::shipped().resolve(&Default::default()).text("i18n.fallback_language");
+    let locales = arg(&args, "--locales")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../../locales"));
+    let fallback = corpus_core::settings::SettingsCatalog::shipped()
+        .resolve(&Default::default())
+        .text("i18n.fallback_language");
     let lang = arg(&args, "--lang").unwrap_or_else(|| fallback.clone());
-    let app = APP.parse::<toml::Table>().ok().and_then(|t| t.get("name").and_then(|v| v.as_str().map(String::from))).unwrap_or_default();
+    let app = APP
+        .parse::<toml::Table>()
+        .ok()
+        .and_then(|t| t.get("name").and_then(|v| v.as_str().map(String::from)))
+        .unwrap_or_default();
     let i = match I18n::load(&locales, &lang, &fallback, &app) {
         Ok(i) => i,
         Err(e) => {
@@ -28,19 +40,28 @@ fn main() -> ExitCode {
         }
     };
     let say = |m: Msg| println!("{}", i.render(&m));
-    match (args.get(1).map(String::as_str), args.get(2), args.get(3)) {
+    let mut words = args.iter().skip(1);
+    match (words.next().map(String::as_str), words.next(), words.next()) {
         (Some("fake"), Some(file), _) => {
-            let people = arg(&args, "--people").and_then(|v| v.parse().ok()).unwrap_or(2);
-            let seed = arg(&args, "--seed").and_then(|v| v.parse().ok()).unwrap_or(1);
+            let people = arg(&args, "--people")
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(FAKE_PEOPLE);
+            let seed = arg(&args, "--seed")
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(1);
             let (sql, _) = corpus_migrate::fake::generate(people, seed);
             if let Err(e) = std::fs::write(file, sql) {
                 say(Msg::new("migrate-error").text("detail", &e.to_string()));
                 return ExitCode::from(1);
             }
-            say(Msg::new("migrate-fake-written").text("path", file).num("count", people as f64));
+            say(Msg::new("migrate-fake-written")
+                .text("path", file)
+                .num("count", people as f64));
         }
         (Some("run"), Some(dump), Some(out)) => {
-            let today = arg(&args, "--today").and_then(|d| NaiveDate::parse_from_str(&d, "%Y-%m-%d").ok()).unwrap_or_default();
+            let today = arg(&args, "--today")
+                .and_then(|d| NaiveDate::parse_from_str(&d, "%Y-%m-%d").ok())
+                .unwrap_or_default();
             let device = arg(&args, "--device").unwrap_or_else(|| "migration".into());
             let text = match std::fs::read_to_string(dump) {
                 Ok(t) => t,
@@ -49,8 +70,15 @@ fn main() -> ExitCode {
                     return ExitCode::from(1);
                 }
             };
-            let report = corpus_migrate::dump::parse(&text)
-                .and_then(|t| corpus_migrate::migrate::migrate(&t, Path::new(out), today.and_hms_opt(0, 0, 0).unwrap_or_default(), &device, None));
+            let report = corpus_migrate::dump::parse(&text).and_then(|t| {
+                corpus_migrate::migrate::migrate(
+                    &t,
+                    Path::new(out),
+                    today.and_hms_opt(0, 0, 0).unwrap_or_default(),
+                    &device,
+                    None,
+                )
+            });
             let report = match report {
                 Ok(r) => r,
                 Err(e) => {
@@ -59,18 +87,32 @@ fn main() -> ExitCode {
                 }
             };
             for p in &report.people {
-                say(Msg::new("migrate-person").text("id", &p.legacy_id).text("path", &p.folder).num("count", p.watch_files as f64));
+                say(Msg::new("migrate-person")
+                    .text("id", &p.legacy_id)
+                    .text("path", &p.folder)
+                    .num("count", p.watch_files as f64));
                 for (k, n) in &p.written {
-                    say(Msg::new("migrate-written").with_ref("kind", &format!("enum-kind-{k}")).num("count", *n as f64));
+                    say(Msg::new("migrate-written")
+                        .with_ref("kind", &format!("enum-kind-{k}"))
+                        .num("count", *n as f64));
                 }
             }
             for (t, r) in &report.tables {
-                let m = Msg::new("migrate-table").text("table", t).num("read", r.read as f64).num("written", r.taken as f64);
-                let m = if r.not_taken_reason.is_empty() { m.with_ref("reason", "migrate-why-none") } else { m.with_ref("reason", &r.not_taken_reason) };
+                let m = Msg::new("migrate-table")
+                    .text("table", t)
+                    .num("read", r.read as f64)
+                    .num("written", r.taken as f64);
+                let m = if r.not_taken_reason.is_empty() {
+                    m.with_ref("reason", "migrate-why-none")
+                } else {
+                    m.with_ref("reason", &r.not_taken_reason)
+                };
                 say(m);
             }
             for (t, ids) in &report.knowledge_missing {
-                say(Msg::new("migrate-knowledge-missing").text("table", t).text("id", &ids.join(", ")));
+                say(Msg::new("migrate-knowledge-missing")
+                    .text("table", t)
+                    .text("id", &ids.join(", ")));
             }
             let json = serde_json::to_vec_pretty(&report).unwrap_or_default();
             let path = Path::new(out).join("migration-report.json");

@@ -41,9 +41,18 @@ pub fn retain(dates: &[NaiveDate], daily: usize, monthly: usize) -> BTreeSet<Nai
 
 pub fn list(dir: &Path, person: &str) -> Vec<(NaiveDate, PathBuf)> {
     let mut v = vec![];
-    for e in fs::read_dir(person_dir(dir, person)).into_iter().flatten().flatten() {
+    for e in fs::read_dir(person_dir(dir, person))
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
         let p = e.path();
-        if let Some(d) = p.file_name().and_then(|n| n.to_str()).and_then(|n| n.strip_suffix(".loro")).and_then(|n| NaiveDate::parse_from_str(n, "%Y-%m-%d").ok()) {
+        if let Some(d) = p
+            .file_name()
+            .and_then(|n| n.to_str())
+            .and_then(|n| n.strip_suffix(".loro"))
+            .and_then(|n| NaiveDate::parse_from_str(n, "%Y-%m-%d").ok())
+        {
             v.push((d, p));
         }
     }
@@ -60,7 +69,9 @@ pub fn run(store: &mut Store, dir: &Path, ctx: &Ctx) -> Result<Vec<PathBuf>> {
     let snapshot = store.doc.loro.export(loro::ExportMode::Snapshot)?;
     let copy = crate::purge::scrub_copy(&snapshot, &erased, store.ids.peer(), ctx)?;
     let path = pd.join(format!("{}.loro", ctx.today().format("%Y-%m-%d")));
-    safe_write(&path, &copy, |b| crate::doc::PersonDoc::from_bytes(b, 1).is_ok())?;
+    safe_write(&path, &copy, |b| {
+        crate::doc::PersonDoc::from_bytes(b, 1).is_ok()
+    })?;
     let prev = path.with_extension("loro.prev");
     if prev.exists() {
         fs::remove_file(prev)?;
@@ -80,7 +91,11 @@ pub fn run(store: &mut Store, dir: &Path, ctx: &Ctx) -> Result<Vec<PathBuf>> {
     }
     let s = crate::settings::SettingsCatalog::shipped().resolve(&store.doc.person_settings());
     let all = list(dir, &person);
-    let keep = retain(&all.iter().map(|x| x.0).collect::<Vec<_>>(), s.usize("backup.daily_copies"), s.usize("backup.monthly_copies"));
+    let keep = retain(
+        &all.iter().map(|x| x.0).collect::<Vec<_>>(),
+        s.usize("backup.daily_copies"),
+        s.usize("backup.monthly_copies"),
+    );
     for (d, p) in &all {
         if !keep.contains(d) {
             fs::remove_file(p)?;
@@ -91,15 +106,31 @@ pub fn run(store: &mut Store, dir: &Path, ctx: &Ctx) -> Result<Vec<PathBuf>> {
         store.local.backup_dirs.push(dir);
         store.save_local()?;
     }
-    Ok(list(dir_of(store, &person), &person).into_iter().map(|x| x.1).collect())
+    Ok(list(dir_of(store, &person), &person)
+        .into_iter()
+        .map(|x| x.1)
+        .collect())
 }
 
 fn dir_of<'a>(store: &'a Store, person: &str) -> &'a Path {
-    store.local.backup_dirs.iter().rev().find(|d| person_dir(d, person).exists()).map(PathBuf::as_path).unwrap_or(Path::new(""))
+    store
+        .local
+        .backup_dirs
+        .iter()
+        .rev()
+        .find(|d| person_dir(d, person).exists())
+        .map(PathBuf::as_path)
+        .unwrap_or(Path::new(""))
 }
 
 /// Remove erased records from every copy in a backup folder.
-pub fn scrub_backups(dir: &Path, person: &str, erased: &[(Kind, String)], peer: u64, ctx: &Ctx) -> Result<()> {
+pub fn scrub_backups(
+    dir: &Path,
+    person: &str,
+    erased: &[(Kind, String)],
+    peer: u64,
+    ctx: &Ctx,
+) -> Result<()> {
     for (_, p) in list(dir, person) {
         let b = fs::read(&p)?;
         let clean = crate::purge::scrub_copy(&b, erased, peer, ctx)?;
