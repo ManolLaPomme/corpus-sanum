@@ -824,3 +824,104 @@ setting-held-continuous_pace_max = Without walking: slowest pace without a recor
 
 setting-unrated-grace_days = Grace days with a synced watch
     .help = With a linked and synced watch, an unrated past session counts as done for these days, then as missed.
+
+## Settings of the core: data limits, notices, deletion, backup, targets, languages.
+
+setting-limits-title_chars = Maximum title length
+    .help = At most this many characters in a title or short name.
+
+setting-limits-text_chars = Maximum text length
+    .help = At most this many characters in a remark or note.
+
+setting-limits-session_minutes_max = Maximum session length
+    .help = A noted or planned session cannot last longer.
+
+setting-limits-sessions_per_week_max = Most sessions per week
+    .help = Largest number of sessions per week that can be entered.
+
+setting-limits-sessions_per_day_max = Most sessions per day
+    .help = Highest position of a session within one day.
+
+setting-limits-distance_m_max = Maximum distance in metres
+    .help = Largest distance without stopping that can be entered, in metres.
+
+setting-limits-birth_year_min = Earliest year of birth
+    .help = An earlier year of birth is refused.
+
+setting-limits-birth_year_max = Latest year of birth
+    .help = A later year of birth is refused.
+
+setting-limits-rank_max = Highest preference rank
+    .help = Highest rank that can be given to an activity.
+
+setting-limits-useful_minutes_min = Shortest worthwhile length
+    .help = Shortest “worthwhile” length that can be entered.
+
+setting-limits-useful_minutes_max = Longest worthwhile length
+    .help = Longest “worthwhile” length that can be entered.
+
+setting-limits-list_items_max = Most items in a list
+    .help = At most this many items in a list (practices, zones…).
+
+setting-limits-goal_distance_km_max = Maximum goal distance
+    .help = Largest race distance, in kilometres.
+
+setting-limits-goal_elevation_m_max = Maximum goal elevation
+    .help = Largest race elevation gain, in metres.
+
+setting-limits-goal_time_minutes_max = Maximum target time
+    .help = Longest target time for a race, in minutes.
+
+setting-limits-slots_max = Most time slots
+    .help = At most this many time slots in the availability.
+
+setting-limits-load_kg_max = Maximum load
+    .help = Largest equipment load, in kilograms.
+
+setting-limits-content_items_max = Most items in a session
+    .help = At most this many steps and repeats in a session.
+
+setting-limits-content_depth_max = Most levels in a session
+    .help = At most this many levels in a session's steps.
+
+setting-limits-weather_temp_min_c = Lowest temperature
+    .help = A lower noted temperature is refused.
+
+setting-limits-weather_temp_max_c = Highest temperature
+    .help = A higher noted temperature is refused.
+
+setting-limits-weather_wind_max_kmh = Strongest wind
+    .help = A stronger noted wind is refused.
+
+setting-limits-weather_rain_max_mm = Heaviest rain
+    .help = Heavier noted rain is refused.
+
+setting-done-notable_previous_weeks = Past weeks to note without warning
+    .help = Noting a session older than this week and these weeks asks for a confirmation.
+
+setting-checkin-pain_alert_from = Pain that triggers the advice
+    .help = From this score on, the advice to see a professional is given, once.
+
+setting-notice-minor_below_years = Age below which one is a minor
+    .help = Below this age, a sentence is said once.
+
+setting-notice-senior_from_years = Age from which a sentence is said
+    .help = From this age on, a sentence is said once.
+
+setting-data-erase_after_days = Delay before final erasure
+    .help = What is deleted can be restored for this many days, then is erased.
+
+setting-backup-daily_copies = Daily copies kept
+    .help = Number of recent days whose copy is kept.
+
+setting-backup-monthly_copies = Monthly copies kept
+    .help = Number of recent months whose last copy is kept.
+
+setting-perf-open_seconds_target = Target: opening
+    .help = Target opening time; measured, never enforced.
+
+setting-perf-note_seconds_target = Target: saving a note
+    .help = Target time to save a note; measured, never enforced.
+
+setting-i18n-fallback_language = Fallback language
+    .help = Language used when a text is missing in the chosen language.

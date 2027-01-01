@@ -4,5 +4,23 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
+description = "Words for the core's messages: Fluent files, one folder per language."
 
 [dependencies]
+corpus-core = { path = "../core" }
+fluent-bundle = "0.16"
+fluent-syntax = "0.12"
+fluent-pseudo = "0.3"
+unic-langid = "0.9"
+intl-memoizer = "0.5"
+icu_decimal = "2"
+icu_datetime = "2"
+icu_locale = "2"
+icu_calendar = "2"
+fixed_decimal = "0.7"
+chrono.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+fluent-pseudo = "0.3"
+tempfile.workspace = true

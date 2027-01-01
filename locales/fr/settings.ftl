@@ -824,3 +824,104 @@ setting-held-continuous_pace_max = Sans marcher : allure au plus sans enregistre
 
 setting-unrated-grace_days = Jours de grâce avec une montre lue
     .help = Avec une montre reliée et lue, une séance passée non notée compte comme faite pendant ces jours, puis comme manquée.
+
+## Settings of the core: data limits, notices, deletion, backup, targets, languages.
+
+setting-limits-title_chars = Longueur maximale d'un titre
+    .help = Nombre de signes au plus dans un titre ou un nom court.
+
+setting-limits-text_chars = Longueur maximale d'un texte
+    .help = Nombre de signes au plus dans une remarque ou une note.
+
+setting-limits-session_minutes_max = Durée maximale d'une séance
+    .help = Une séance notée ou prévue ne peut pas durer plus longtemps.
+
+setting-limits-sessions_per_week_max = Séances par semaine au plus
+    .help = Plus grand nombre de séances par semaine qu'on peut dire.
+
+setting-limits-sessions_per_day_max = Séances par jour au plus
+    .help = Plus grande place d'une séance dans la même journée.
+
+setting-limits-distance_m_max = Distance maximale en mètres
+    .help = Plus grande distance sans s'arrêter qu'on peut dire, en mètres.
+
+setting-limits-birth_year_min = Année de naissance la plus ancienne
+    .help = Une année de naissance plus ancienne est refusée.
+
+setting-limits-birth_year_max = Année de naissance la plus récente
+    .help = Une année de naissance plus récente est refusée.
+
+setting-limits-rank_max = Rang de préférence maximal
+    .help = Plus grand rang qu'on peut donner à une activité.
+
+setting-limits-useful_minutes_min = Plus petite durée utile
+    .help = Plus petite durée « qui vaut le déplacement » qu'on peut dire.
+
+setting-limits-useful_minutes_max = Plus grande durée utile
+    .help = Plus grande durée « qui vaut le déplacement » qu'on peut dire.
+
+setting-limits-list_items_max = Éléments d'une liste au plus
+    .help = Nombre d'éléments au plus dans une liste (pratiques, zones…).
+
+setting-limits-goal_distance_km_max = Distance maximale d'un objectif
+    .help = Plus grande distance d'une épreuve, en kilomètres.
+
+setting-limits-goal_elevation_m_max = Dénivelé maximal d'un objectif
+    .help = Plus grand dénivelé positif d'une épreuve, en mètres.
+
+setting-limits-goal_time_minutes_max = Temps visé maximal
+    .help = Plus grand temps visé pour une épreuve, en minutes.
+
+setting-limits-slots_max = Créneaux au plus
+    .help = Nombre de créneaux au plus dans les disponibilités.
+
+setting-limits-load_kg_max = Charge maximale
+    .help = Plus grande charge d'un matériel, en kilos.
+
+setting-limits-content_items_max = Éléments d'une séance au plus
+    .help = Nombre d'étapes et de répétitions au plus dans une séance.
+
+setting-limits-content_depth_max = Niveaux d'une séance au plus
+    .help = Nombre de niveaux au plus dans les étapes d'une séance.
+
+setting-limits-weather_temp_min_c = Température la plus basse
+    .help = Une température notée plus basse est refusée.
+
+setting-limits-weather_temp_max_c = Température la plus haute
+    .help = Une température notée plus haute est refusée.
+
+setting-limits-weather_wind_max_kmh = Vent le plus fort
+    .help = Un vent noté plus fort est refusé.
+
+setting-limits-weather_rain_max_mm = Pluie la plus forte
+    .help = Une pluie notée plus forte est refusée.
+
+setting-done-notable_previous_weeks = Semaines passées à noter sans mise en garde
+    .help = Noter une séance plus ancienne que la semaine en cours et ces semaines-là demande une confirmation.
+
+setting-checkin-pain_alert_from = Douleur qui déclenche le conseil
+    .help = À partir de cette note, le conseil de consulter est donné, une seule fois.
+
+setting-notice-minor_below_years = Âge en dessous duquel on est mineur
+    .help = En dessous de cet âge, une phrase est dite une seule fois.
+
+setting-notice-senior_from_years = Âge à partir duquel une phrase est dite
+    .help = À partir de cet âge, une phrase est dite une seule fois.
+
+setting-data-erase_after_days = Délai avant l'effacement définitif
+    .help = Ce qui est supprimé peut être rétabli pendant ce nombre de jours, puis est effacé.
+
+setting-backup-daily_copies = Copies quotidiennes gardées
+    .help = Nombre de jours récents dont la copie est gardée.
+
+setting-backup-monthly_copies = Copies mensuelles gardées
+    .help = Nombre de mois récents dont la dernière copie est gardée.
+
+setting-perf-open_seconds_target = Repère : ouverture
+    .help = Temps d'ouverture visé ; mesuré, jamais imposé.
+
+setting-perf-note_seconds_target = Repère : enregistrer une note
+    .help = Temps visé pour enregistrer une note ; mesuré, jamais imposé.
+
+setting-i18n-fallback_language = Langue de secours
+    .help = Langue utilisée quand un texte manque dans la langue choisie.

@@ -145,7 +145,7 @@ impl SettingsCatalog {
         }
         let mut warnings = vec![];
         if let Some(x) = v.as_f64() {
-            let unit = Msg::new(&format!("unit-{}", s.unit));
+            let unit = Msg::new(&format!("unit-{}", s.unit.replace('_', "-")));
             if let Some([lo, hi]) = s.possible
                 && (x < lo || x > hi)
             {
