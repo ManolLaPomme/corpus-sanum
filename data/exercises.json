@@ -1,0 +1,2902 @@
+[
+ {
+  "id": "lignes-droites",
+  "group": "running",
+  "activities": [
+   "running",
+   "trail"
+  ],
+  "steps": 3,
+  "has_criterion": false,
+  "contraindications": [
+   "back_thigh",
+   "calf",
+   "achilles"
+  ]
+ },
+ {
+  "id": "cotes-courtes",
+  "group": "running",
+  "activities": [
+   "running",
+   "trail"
+  ],
+  "steps": 3,
+  "has_criterion": false,
+  "contraindications": [
+   "calf",
+   "achilles",
+   "back_thigh"
+  ]
+ },
+ {
+  "id": "cotes-longues",
+  "group": "running",
+  "activities": [
+   "running",
+   "trail"
+  ],
+  "steps": 4,
+  "has_criterion": false,
+  "contraindications": [
+   "calf",
+   "achilles"
+  ]
+ },
+ {
+  "id": "descendre-trail",
+  "group": "trail",
+  "activities": [
+   "trail"
+  ],
+  "steps": 4,
+  "has_criterion": false,
+  "contraindications": [
+   "knee",
+   "front_thigh",
+   "ankle"
+  ]
+ },
+ {
+  "id": "releves-pointes",
+  "group": "foot_ankle",
+  "activities": [],
+  "steps": 4,
+  "has_criterion": false,
+  "contraindications": [
+   "ankle"
+  ],
+  "family": "ankles",
+  "works": [
+   "avant_de_la_jambe"
+  ],
+  "level": 1,
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      10,
+      15
+     ],
+     "rest": [
+      45,
+      60
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      15,
+      20
+     ],
+     "rest": [
+      45,
+      60
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "blessures-renfo-pas-etirements"
+  ]
+ },
+ {
+  "id": "montees-pointes",
+  "group": "foot_ankle",
+  "activities": [],
+  "steps": 4,
+  "has_criterion": true,
+  "contraindications": [
+   "calf",
+   "achilles"
+  ],
+  "family": "calves",
+  "works": [
+   "mollets",
+   "tendon_d_achille"
+  ],
+  "level": 1,
+  "harder": "pogos",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      10,
+      15
+     ],
+     "rest": [
+      60,
+      90
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      14,
+      20
+     ],
+     "rest": [
+      60,
+      90
+     ]
+    }
+   },
+   "3": {
+    "sets": [
+     3,
+     4
+    ],
+    "quantities": {
+     "repetitions": [
+      16,
+      24
+     ],
+     "rest": [
+      60,
+      90
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "tendon-plus-lent-que-muscle",
+   "tendon-charge-progressive",
+   "blessures-renfo-pas-etirements"
+  ]
+ },
+ {
+  "id": "extension-orteils",
+  "group": "foot_ankle",
+  "activities": [],
+  "steps": 2,
+  "has_criterion": false,
+  "contraindications": [
+   "foot"
+  ],
+  "family": "ankles",
+  "works": [
+   "muscles_du_pied"
+  ],
+  "level": 1,
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      8,
+      12
+     ],
+     "rest": [
+      30,
+      60
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      12,
+      15
+     ],
+     "rest": [
+      30,
+      60
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "blessures-renfo-pas-etirements"
+  ]
+ },
+ {
+  "id": "equilibre",
+  "group": "foot_ankle",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": false,
+  "contraindications": [
+   "ankle"
+  ],
+  "family": "ankles",
+  "side": "foot",
+  "works": [
+   "equilibre",
+   "stabilite_de_la_cheville"
+  ],
+  "level": 1,
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "hold": [
+      20,
+      30
+     ],
+     "rest": [
+      30,
+      45
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "hold": [
+      30,
+      45
+     ],
+     "rest": [
+      30,
+      45
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "blessures-renfo-pas-etirements"
+  ]
+ },
+ {
+  "id": "rotations-cheville",
+  "group": "foot_ankle",
+  "activities": [],
+  "steps": 2,
+  "has_criterion": false,
+  "contraindications": [
+   "ankle"
+  ],
+  "family": "ankles",
+  "works": [
+   "mobilite_de_la_cheville"
+  ],
+  "level": 1,
+  "dosage": {
+   "1": {
+    "sets": [
+     1,
+     2
+    ],
+    "quantities": {
+     "repetitions": [
+      8,
+      12
+     ],
+     "rest": [
+      15,
+      30
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     1,
+     2
+    ],
+    "quantities": {
+     "repetitions": [
+      8,
+      12
+     ],
+     "rest": [
+      15,
+      30
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "blessures-renfo-pas-etirements"
+  ]
+ },
+ {
+  "id": "squat",
+  "group": "legs_hips",
+  "activities": [],
+  "steps": 4,
+  "has_criterion": true,
+  "contraindications": [
+   "knee",
+   "lower_back"
+  ],
+  "family": "front_legs",
+  "works": [
+   "quadriceps",
+   "fessiers",
+   "force_des_jambes"
+  ],
+  "level": 1,
+  "harder": "squat-bulgare",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      60,
+      120
+     ],
+     "repetitions": [
+      10,
+      15
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      90,
+      180
+     ],
+     "repetitions": [
+      6,
+      12
+     ]
+    }
+   },
+   "3": {
+    "sets": [
+     2,
+     4
+    ],
+    "quantities": {
+     "rest": [
+      120,
+      240
+     ],
+     "repetitions": [
+      3,
+      8
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "force-dosage-reference",
+   "genou-hanche-et-genou",
+   "course-renfo-economie"
+  ]
+ },
+ {
+  "id": "fentes-arriere",
+  "group": "legs_hips",
+  "activities": [],
+  "steps": 4,
+  "has_criterion": true,
+  "contraindications": [
+   "knee",
+   "hip"
+  ],
+  "family": "front_legs",
+  "side": "leg",
+  "works": [
+   "quadriceps",
+   "fessiers",
+   "equilibre"
+  ],
+  "level": 1,
+  "easier": "squat",
+  "harder": "step-up",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      6,
+      10
+     ],
+     "rest": [
+      60,
+      120
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      8,
+      12
+     ],
+     "rest": [
+      90,
+      120
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "force-dosage-reference",
+   "genou-hanche-et-genou",
+   "course-renfo-economie"
+  ]
+ },
+ {
+  "id": "pont-fessier",
+  "group": "legs_hips",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": true,
+  "contraindications": [
+   "lower_back",
+   "back_thigh"
+  ],
+  "family": "back_legs",
+  "side": "leg",
+  "works": [
+   "fessiers",
+   "ischio_jambiers",
+   "stabilite_du_bassin"
+  ],
+  "level": 2,
+  "easier": "pont-fessier-deux-jambes",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      60,
+      90
+     ],
+     "repetitions": [
+      6,
+      10
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      60,
+      120
+     ],
+     "repetitions": [
+      8,
+      15
+     ]
+    }
+   },
+   "3": {
+    "sets": [
+     3,
+     4
+    ],
+    "quantities": {
+     "rest": [
+      60,
+      120
+     ],
+     "repetitions": [
+      12,
+      20
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "genou-hanche-et-genou",
+   "force-dosage-reference",
+   "course-renfo-economie"
+  ]
+ },
+ {
+  "id": "step-up",
+  "group": "legs_hips",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": true,
+  "contraindications": [
+   "knee"
+  ],
+  "family": "front_legs",
+  "side": "leg",
+  "works": [
+   "quadriceps",
+   "fessiers",
+   "force_d_une_jambe"
+  ],
+  "level": 2,
+  "easier": "fentes-arriere",
+  "harder": "squat-bulgare",
+  "dosage": {
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      8,
+      12
+     ],
+     "rest": [
+      60,
+      120
+     ]
+    }
+   },
+   "3": {
+    "sets": [
+     3,
+     4
+    ],
+    "quantities": {
+     "repetitions": [
+      8,
+      12
+     ],
+     "rest": [
+      90,
+      180
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "force-dosage-reference",
+   "genou-hanche-et-genou",
+   "course-renfo-economie"
+  ]
+ },
+ {
+  "id": "squat-bulgare",
+  "group": "legs_hips",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": true,
+  "contraindications": [
+   "knee",
+   "hip"
+  ],
+  "family": "front_legs",
+  "side": "leg",
+  "works": [
+   "quadriceps",
+   "fessiers",
+   "force_d_une_jambe",
+   "equilibre"
+  ],
+  "level": 2,
+  "easier": "squat",
+  "dosage": {
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      90,
+      180
+     ],
+     "repetitions": [
+      6,
+      12
+     ]
+    }
+   },
+   "3": {
+    "sets": [
+     2,
+     4
+    ],
+    "quantities": {
+     "rest": [
+      120,
+      240
+     ],
+     "repetitions": [
+      4,
+      8
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "force-dosage-reference",
+   "genou-hanche-et-genou",
+   "course-renfo-economie"
+  ]
+ },
+ {
+  "id": "souleve-roumain",
+  "group": "legs_hips",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": false,
+  "contraindications": [
+   "back_thigh",
+   "lower_back"
+  ],
+  "family": "back_legs",
+  "side": "leg",
+  "works": [
+   "ischio_jambiers",
+   "fessiers",
+   "equilibre"
+  ],
+  "level": 2,
+  "easier": "pont-fessier",
+  "dosage": {
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      6,
+      12
+     ],
+     "rest": [
+      90,
+      150
+     ]
+    }
+   },
+   "3": {
+    "sets": [
+     3,
+     4
+    ],
+    "quantities": {
+     "repetitions": [
+      6,
+      10
+     ],
+     "rest": [
+      120,
+      180
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "force-dosage-reference",
+   "course-renfo-economie"
+  ],
+  "equipment": [
+   "dumbbells"
+  ]
+ },
+ {
+  "id": "abductions",
+  "group": "legs_hips",
+  "activities": [],
+  "steps": 2,
+  "has_criterion": true,
+  "contraindications": [
+   "hip"
+  ],
+  "family": "hips",
+  "side": "side",
+  "works": [
+   "moyen_fessier",
+   "stabilite_du_bassin"
+  ],
+  "level": 1,
+  "harder": "fentes-laterales",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      45,
+      90
+     ],
+     "repetitions": [
+      10,
+      15
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      45,
+      90
+     ],
+     "repetitions": [
+      15,
+      20
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "genou-hanche-et-genou",
+   "blessures-renfo-pas-etirements"
+  ]
+ },
+ {
+  "id": "pogos",
+  "group": "legs_hips",
+  "activities": [],
+  "steps": 2,
+  "has_criterion": true,
+  "contraindications": [
+   "calf",
+   "achilles",
+   "ankle",
+   "foot"
+  ],
+  "family": "calves",
+  "works": [
+   "mollets",
+   "rebond_du_pied"
+  ],
+  "level": 2,
+  "easier": "montees-pointes",
+  "harder": "foulees-bondissantes",
+  "dosage": {
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      15,
+      25
+     ],
+     "rest": [
+      90,
+      150
+     ]
+    }
+   },
+   "3": {
+    "sets": [
+     3,
+     4
+    ],
+    "quantities": {
+     "repetitions": [
+      20,
+      30
+     ],
+     "rest": [
+      90,
+      150
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "course-renfo-economie",
+   "force-repos-explosif"
+  ],
+  "jumps": true
+ },
+ {
+  "id": "step-down",
+  "group": "legs_hips",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": false,
+  "contraindications": [
+   "knee"
+  ],
+  "family": "front_legs",
+  "side": "leg",
+  "works": [
+   "quadriceps_en_freinage",
+   "controle_du_genou"
+  ],
+  "level": 2,
+  "easier": "step-up",
+  "dosage": {
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      6,
+      10
+     ],
+     "rest": [
+      60,
+      120
+     ]
+    }
+   },
+   "3": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      8,
+      12
+     ],
+     "rest": [
+      60,
+      120
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "genou-hanche-et-genou",
+   "blessures-renfo-pas-etirements"
+  ]
+ },
+ {
+  "id": "foulees-bondissantes",
+  "group": "legs_hips",
+  "activities": [],
+  "steps": 2,
+  "has_criterion": false,
+  "contraindications": [
+   "knee",
+   "calf",
+   "achilles",
+   "ankle",
+   "foot"
+  ],
+  "family": "calves",
+  "works": [
+   "mollets",
+   "fessiers",
+   "explosivite"
+  ],
+  "level": 3,
+  "easier": "pogos",
+  "dosage": {
+   "3": {
+    "sets": [
+     2,
+     4
+    ],
+    "quantities": {
+     "repetitions": [
+      10,
+      16
+     ],
+     "rest": [
+      120,
+      240
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "course-renfo-economie",
+   "force-repos-explosif"
+  ],
+  "jumps": true
+ },
+ {
+  "id": "hollow-body",
+  "group": "core",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": true,
+  "contraindications": [
+   "lower_back"
+  ],
+  "family": "core",
+  "works": [
+   "gainage"
+  ],
+  "level": 2,
+  "easier": "planche",
+  "harder": "releves-suspendu",
+  "dosage": {
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "hold": [
+      15,
+      30
+     ],
+     "rest": [
+      45,
+      90
+     ]
+    }
+   },
+   "3": {
+    "sets": [
+     3,
+     4
+    ],
+    "quantities": {
+     "hold": [
+      30,
+      45
+     ],
+     "rest": [
+      45,
+      90
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "blessures-renfo-pas-etirements",
+   "force-dosage-reference"
+  ]
+ },
+ {
+  "id": "planche",
+  "group": "core",
+  "activities": [],
+  "steps": 2,
+  "has_criterion": true,
+  "contraindications": [
+   "shoulder",
+   "lower_back"
+  ],
+  "family": "core",
+  "works": [
+   "gainage",
+   "moyen_fessier_laterale",
+   "epaules"
+  ],
+  "level": 1,
+  "easier": "dead-bug",
+  "harder": "planche-lever",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "hold": [
+      20,
+      30
+     ],
+     "rest": [
+      30,
+      60
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "hold": [
+      30,
+      45
+     ],
+     "rest": [
+      30,
+      60
+     ]
+    }
+   },
+   "3": {
+    "sets": [
+     3,
+     4
+    ],
+    "quantities": {
+     "hold": [
+      45,
+      60
+     ],
+     "rest": [
+      30,
+      60
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "blessures-renfo-pas-etirements",
+   "force-dosage-reference"
+  ]
+ },
+ {
+  "id": "planche-laterale",
+  "group": "core",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": true,
+  "contraindications": [
+   "shoulder"
+  ],
+  "family": "core",
+  "side": "side",
+  "works": [
+   "gainage",
+   "moyen_fessier"
+  ],
+  "level": 1,
+  "easier": "dead-bug",
+  "harder": "hollow-body",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "hold": [
+      15,
+      25
+     ],
+     "rest": [
+      30,
+      60
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "hold": [
+      25,
+      40
+     ],
+     "rest": [
+      30,
+      60
+     ]
+    }
+   },
+   "3": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "hold": [
+      40,
+      60
+     ],
+     "rest": [
+      30,
+      60
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "blessures-renfo-pas-etirements"
+  ]
+ },
+ {
+  "id": "releves-suspendu",
+  "group": "core",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": false,
+  "contraindications": [
+   "shoulder",
+   "fingers",
+   "lower_back"
+  ],
+  "family": "core",
+  "works": [
+   "gainage",
+   "flechisseurs_de_hanche"
+  ],
+  "level": 3,
+  "easier": "hollow-body",
+  "dosage": {
+   "3": {
+    "sets": [
+     2,
+     4
+    ],
+    "quantities": {
+     "repetitions": [
+      6,
+      12
+     ],
+     "rest": [
+      90,
+      150
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "force-dosage-reference",
+   "force-pas-echec"
+  ],
+  "equipment": [
+   "pullup_bar"
+  ]
+ },
+ {
+  "id": "dead-bug",
+  "group": "core",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": true,
+  "contraindications": [
+   "lower_back"
+  ],
+  "family": "core",
+  "side": "side",
+  "works": [
+   "gainage",
+   "controle_du_bassin"
+  ],
+  "level": 1,
+  "harder": "planche",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      45,
+      90
+     ],
+     "repetitions": [
+      6,
+      10
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      45,
+      60
+     ],
+     "repetitions": [
+      10,
+      12
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "blessures-renfo-pas-etirements",
+   "force-dosage-reference"
+  ]
+ },
+ {
+  "id": "chaise",
+  "group": "ski",
+  "activities": [
+   "alpine_skiing"
+  ],
+  "steps": 2,
+  "has_criterion": true,
+  "contraindications": [
+   "knee"
+  ],
+  "family": "front_legs",
+  "works": [
+   "quadriceps_en_tenue"
+  ],
+  "level": 1,
+  "harder": "squat",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "hold": [
+      20,
+      40
+     ],
+     "rest": [
+      60,
+      90
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     4
+    ],
+    "quantities": {
+     "hold": [
+      40,
+      60
+     ],
+     "rest": [
+      60,
+      90
+     ]
+    }
+   },
+   "3": {
+    "sets": [
+     3,
+     4
+    ],
+    "quantities": {
+     "hold": [
+      60,
+      90
+     ],
+     "rest": [
+      60,
+      120
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "ski-condition-physique",
+   "blessures-renfo-pas-etirements"
+  ]
+ },
+ {
+  "id": "fentes-laterales",
+  "group": "ski",
+  "activities": [
+   "alpine_skiing"
+  ],
+  "steps": 2,
+  "has_criterion": true,
+  "contraindications": [
+   "knee",
+   "hip"
+  ],
+  "family": "hips",
+  "side": "side",
+  "works": [
+   "adducteurs",
+   "fessiers",
+   "appuis_lateraux"
+  ],
+  "level": 1,
+  "easier": "abductions",
+  "harder": "squat-cosaque",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      6,
+      10
+     ],
+     "rest": [
+      60,
+      90
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      8,
+      12
+     ],
+     "rest": [
+      60,
+      120
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "ski-condition-physique",
+   "blessures-renfo-pas-etirements"
+  ]
+ },
+ {
+  "id": "squat-cosaque",
+  "group": "ski",
+  "activities": [
+   "alpine_skiing"
+  ],
+  "steps": 2,
+  "has_criterion": false,
+  "contraindications": [
+   "knee",
+   "hip"
+  ],
+  "family": "hips",
+  "side": "side",
+  "works": [
+   "adducteurs",
+   "mobilite_de_hanche"
+  ],
+  "level": 3,
+  "easier": "fentes-laterales",
+  "dosage": {
+   "3": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      5,
+      8
+     ],
+     "rest": [
+      90,
+      120
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "ski-condition-physique",
+   "force-dosage-reference"
+  ]
+ },
+ {
+  "id": "patineur",
+  "group": "ski",
+  "activities": [
+   "alpine_skiing"
+  ],
+  "steps": 2,
+  "has_criterion": false,
+  "contraindications": [
+   "knee",
+   "ankle",
+   "hip"
+  ],
+  "family": "hips",
+  "works": [
+   "appuis_lateraux",
+   "amortissement"
+  ],
+  "level": 2,
+  "easier": "fentes-laterales",
+  "dosage": {
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      10,
+      16
+     ],
+     "rest": [
+      90,
+      120
+     ]
+    }
+   },
+   "3": {
+    "sets": [
+     3,
+     4
+    ],
+    "quantities": {
+     "repetitions": [
+      16,
+      24
+     ],
+     "rest": [
+      90,
+      150
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "ski-condition-physique",
+   "force-repos-explosif"
+  ],
+  "jumps": true
+ },
+ {
+  "id": "planche-lever",
+  "group": "ski",
+  "activities": [
+   "alpine_skiing"
+  ],
+  "steps": 3,
+  "has_criterion": true,
+  "contraindications": [
+   "shoulder",
+   "wrist",
+   "lower_back"
+  ],
+  "family": "core",
+  "works": [
+   "gainage_anti_rotation",
+   "epaules"
+  ],
+  "level": 2,
+  "easier": "planche",
+  "dosage": {
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      45,
+      90
+     ],
+     "repetitions": [
+      6,
+      10
+     ]
+    }
+   },
+   "3": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      45,
+      90
+     ],
+     "repetitions": [
+      10,
+      16
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "blessures-renfo-pas-etirements",
+   "ski-condition-physique"
+  ]
+ },
+ {
+  "id": "suspensions",
+  "group": "pull_shoulders",
+  "activities": [
+   "climbing",
+   "strength"
+  ],
+  "steps": 3,
+  "has_criterion": true,
+  "contraindications": [
+   "fingers",
+   "shoulder"
+  ],
+  "family": "pull",
+  "works": [
+   "endurance_de_la_prise",
+   "controle_des_omoplates"
+  ],
+  "level": 1,
+  "harder": "retractions-omoplates",
+  "dosage": {
+   "1": {
+    "sets": [
+     3,
+     4
+    ],
+    "quantities": {
+     "hold": [
+      10,
+      30
+     ],
+     "rest": [
+      60,
+      120
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     5
+    ],
+    "quantities": {
+     "hold": [
+      20,
+      45
+     ],
+     "rest": [
+      60,
+      120
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "escalade-entrainer-doigts",
+   "escalade-surmenage",
+   "charge-progressive"
+  ],
+  "equipment": [
+   "pullup_bar"
+  ]
+ },
+ {
+  "id": "retractions-omoplates",
+  "group": "pull_shoulders",
+  "activities": [
+   "climbing",
+   "strength"
+  ],
+  "steps": 3,
+  "has_criterion": true,
+  "contraindications": [
+   "shoulder",
+   "fingers"
+  ],
+  "family": "shoulders",
+  "works": [
+   "controle_des_omoplates",
+   "trapeze_inferieur",
+   "endurance_de_la_prise"
+  ],
+  "level": 1,
+  "easier": "suspensions",
+  "harder": "tractions",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      60,
+      120
+     ],
+     "repetitions": [
+      5,
+      10
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      60,
+      120
+     ],
+     "repetitions": [
+      8,
+      12
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "epaule-renfo",
+   "escalade-surmenage"
+  ],
+  "equipment": [
+   "pullup_bar"
+  ]
+ },
+ {
+  "id": "choisir-prise",
+  "group": "pull_shoulders",
+  "activities": [
+   "climbing",
+   "strength"
+  ],
+  "steps": 4,
+  "has_criterion": true,
+  "contraindications": [
+   "elbow",
+   "shoulder"
+  ],
+  "family": "pull",
+  "works": [
+   "force_de_tirage",
+   "repartition_de_la_charge_coude_epaule"
+  ],
+  "level": 1,
+  "easier": "suspensions",
+  "harder": "tractions",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      120,
+      180
+     ],
+     "repetitions": [
+      3,
+      8
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      120,
+      180
+     ],
+     "repetitions": [
+      3,
+      8
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "escalade-surmenage",
+   "charge-progressive",
+   "force-dosage-reference"
+  ],
+  "equipment": [
+   "pullup_bar"
+  ]
+ },
+ {
+  "id": "tractions-lestees",
+  "group": "pull_shoulders",
+  "activities": [
+   "climbing",
+   "strength"
+  ],
+  "steps": 3,
+  "has_criterion": true,
+  "contraindications": [
+   "shoulder",
+   "elbow",
+   "fingers"
+  ],
+  "family": "pull",
+  "works": [
+   "force_maximale_de_tirage",
+   "grand_dorsal",
+   "flechisseurs_du_coude"
+  ],
+  "level": 3,
+  "easier": "tractions",
+  "harder": "tractions-un-bras",
+  "dosage": {
+   "3": {
+    "sets": [
+     2,
+     4
+    ],
+    "quantities": {
+     "rest": [
+      150,
+      240
+     ],
+     "repetitions": [
+      3,
+      6
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "force-dosage-reference",
+   "force-recup-series",
+   "force-pas-echec",
+   "escalade-surmenage"
+  ],
+  "equipment": [
+   "pullup_bar",
+   "weighted_vest"
+  ]
+ },
+ {
+  "id": "tractions-un-bras",
+  "group": "pull_shoulders",
+  "activities": [
+   "climbing",
+   "strength"
+  ],
+  "steps": 4,
+  "has_criterion": false,
+  "contraindications": [
+   "shoulder",
+   "elbow",
+   "fingers"
+  ],
+  "family": "pull",
+  "side": "arm",
+  "works": [
+   "force_maximale_de_tirage"
+  ],
+  "level": 3,
+  "easier": "tractions-lestees",
+  "dosage": {
+   "3": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      2,
+      5
+     ],
+     "rest": [
+      150,
+      240
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "force-dosage-reference",
+   "force-recup-series",
+   "escalade-surmenage"
+  ],
+  "equipment": [
+   "pullup_bar"
+  ]
+ },
+ {
+  "id": "tractions-explosives",
+  "group": "pull_shoulders",
+  "activities": [
+   "climbing",
+   "strength"
+  ],
+  "steps": 3,
+  "has_criterion": false,
+  "contraindications": [
+   "shoulder",
+   "elbow",
+   "fingers"
+  ],
+  "family": "pull",
+  "works": [
+   "explosivite_du_tirage"
+  ],
+  "level": 3,
+  "easier": "tractions",
+  "dosage": {
+   "3": {
+    "sets": [
+     2,
+     4
+    ],
+    "quantities": {
+     "repetitions": [
+      3,
+      5
+     ],
+     "rest": [
+      120,
+      300
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "force-repos-explosif",
+   "escalade-surmenage"
+  ],
+  "equipment": [
+   "pullup_bar"
+  ]
+ },
+ {
+  "id": "blocages",
+  "group": "pull_shoulders",
+  "activities": [
+   "climbing",
+   "strength"
+  ],
+  "steps": 3,
+  "has_criterion": false,
+  "contraindications": [
+   "shoulder",
+   "elbow",
+   "fingers"
+  ],
+  "family": "pull",
+  "works": [
+   "force_de_tirage_en_tenue"
+  ],
+  "level": 3,
+  "easier": "tractions",
+  "dosage": {
+   "3": {
+    "sets": [
+     2,
+     4
+    ],
+    "quantities": {
+     "hold": [
+      5,
+      10
+     ],
+     "rest": [
+      120,
+      180
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "escalade-surmenage",
+   "force-recup-series"
+  ],
+  "equipment": [
+   "pullup_bar"
+  ]
+ },
+ {
+  "id": "anneaux",
+  "group": "pull_shoulders",
+  "activities": [
+   "climbing",
+   "strength"
+  ],
+  "steps": 4,
+  "has_criterion": true,
+  "contraindications": [
+   "shoulder",
+   "elbow"
+  ],
+  "family": "pull",
+  "works": [
+   "haut_du_dos",
+   "omoplates",
+   "force_de_tirage",
+   "gainage"
+  ],
+  "level": 1,
+  "harder": "tractions",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      60,
+      120
+     ],
+     "repetitions": [
+      8,
+      12
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      60,
+      120
+     ],
+     "repetitions": [
+      8,
+      15
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "force-dosage-reference",
+   "epaule-renfo"
+  ],
+  "equipment": [
+   "rings"
+  ]
+ },
+ {
+  "id": "ytw",
+  "group": "pull_shoulders",
+  "activities": [
+   "climbing",
+   "strength"
+  ],
+  "steps": 2,
+  "has_criterion": true,
+  "contraindications": [
+   "shoulder"
+  ],
+  "family": "shoulders",
+  "works": [
+   "stabilisateurs_de_l_omoplate",
+   "trapeze_moyen_et_inferieur",
+   "epaules"
+  ],
+  "level": 1,
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      45,
+      90
+     ],
+     "repetitions": [
+      6,
+      10
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      45,
+      90
+     ],
+     "repetitions": [
+      10,
+      12
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "epaule-renfo",
+   "blessures-renfo-pas-etirements"
+  ]
+ },
+ {
+  "id": "rotations-externes",
+  "group": "pull_shoulders",
+  "activities": [
+   "climbing",
+   "strength"
+  ],
+  "steps": 3,
+  "has_criterion": true,
+  "contraindications": [
+   "shoulder"
+  ],
+  "family": "shoulders",
+  "side": "arm",
+  "works": [
+   "coiffe_des_rotateurs",
+   "rotateurs_externes_de_l_epaule"
+  ],
+  "level": 1,
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      45,
+      90
+     ],
+     "repetitions": [
+      10,
+      15
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      45,
+      90
+     ],
+     "repetitions": [
+      12,
+      20
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "epaule-renfo"
+  ],
+  "equipment": [
+   "dumbbells"
+  ]
+ },
+ {
+  "id": "retractions-menton",
+  "group": "pull_shoulders",
+  "activities": [
+   "climbing",
+   "strength"
+  ],
+  "steps": 2,
+  "has_criterion": false,
+  "contraindications": [
+   "neck"
+  ],
+  "family": "neck",
+  "works": [
+   "muscles_profonds_du_cou"
+  ],
+  "level": 1,
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      8,
+      12
+     ],
+     "rest": [
+      30,
+      60
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      10,
+      15
+     ],
+     "rest": [
+      30,
+      60
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "blessures-renfo-pas-etirements"
+  ]
+ },
+ {
+  "id": "pan-double",
+  "group": "finger_board",
+  "activities": [
+   "climbing"
+  ],
+  "steps": 3,
+  "has_criterion": false,
+  "contraindications": [
+   "fingers",
+   "elbow",
+   "shoulder"
+  ],
+  "family": "fingers",
+  "works": [
+   "explosivite_des_doigts"
+  ],
+  "level": 3,
+  "easier": "pan-montees",
+  "dosage": {
+   "3": {
+    "sets": [
+     2,
+     4
+    ],
+    "quantities": {
+     "repetitions": [
+      2,
+      4
+     ],
+     "rest": [
+      180,
+      300
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "escalade-surmenage",
+   "escalade-jeunes-doigts",
+   "force-repos-explosif"
+  ],
+  "equipment": [
+   "hangboard"
+  ]
+ },
+ {
+  "id": "pan-montees",
+  "group": "finger_board",
+  "activities": [
+   "climbing"
+  ],
+  "steps": 4,
+  "has_criterion": true,
+  "contraindications": [
+   "fingers",
+   "elbow",
+   "shoulder"
+  ],
+  "family": "fingers",
+  "works": [
+   "force_des_doigts",
+   "tirage"
+  ],
+  "level": 3,
+  "harder": "pan-double",
+  "dosage": {
+   "3": {
+    "sets": [
+     3,
+     5
+    ],
+    "quantities": {
+     "repetitions": [
+      4,
+      8
+     ],
+     "rest": [
+      150,
+      300
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "escalade-surmenage",
+   "escalade-jeunes-doigts"
+  ],
+  "equipment": [
+   "hangboard"
+  ]
+ },
+ {
+  "id": "pan-blocage",
+  "group": "finger_board",
+  "activities": [
+   "climbing"
+  ],
+  "steps": 4,
+  "has_criterion": false,
+  "contraindications": [
+   "fingers",
+   "elbow",
+   "shoulder"
+  ],
+  "family": "fingers",
+  "works": [
+   "force_des_doigts",
+   "blocage"
+  ],
+  "level": 3,
+  "easier": "pan-montees",
+  "dosage": {
+   "3": {
+    "sets": [
+     2,
+     4
+    ],
+    "quantities": {
+     "repetitions": [
+      2,
+      5
+     ],
+     "rest": [
+      180,
+      300
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "escalade-surmenage",
+   "escalade-jeunes-doigts"
+  ],
+  "equipment": [
+   "hangboard"
+  ]
+ },
+ {
+  "id": "flexions-poignet",
+  "group": "forearm_elbow",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": false,
+  "contraindications": [
+   "wrist"
+  ],
+  "family": "forearms",
+  "side": "arm",
+  "works": [
+   "flechisseurs_du_poignet",
+   "tendon_du_coude_cote_interieur"
+  ],
+  "level": 1,
+  "easier": "isometrie-extenseurs",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      10,
+      15
+     ],
+     "rest": [
+      60,
+      120
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      12,
+      15
+     ],
+     "rest": [
+      60,
+      120
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "tendon-charge-progressive",
+   "tendon-douleur-surveillee"
+  ],
+  "equipment": [
+   "dumbbells"
+  ]
+ },
+ {
+  "id": "extensions-poignet",
+  "group": "forearm_elbow",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": true,
+  "contraindications": [
+   "wrist"
+  ],
+  "family": "forearms",
+  "side": "arm",
+  "works": [
+   "extenseurs_du_poignet",
+   "tendon_du_coude_cote_exterieur"
+  ],
+  "level": 1,
+  "easier": "isometrie-extenseurs",
+  "dosage": {
+   "1": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      60,
+      120
+     ],
+     "repetitions": [
+      10,
+      15
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      60,
+      120
+     ],
+     "repetitions": [
+      12,
+      15
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "coude-excentrique",
+   "tendon-charge-progressive",
+   "tendon-douleur-surveillee"
+  ],
+  "equipment": [
+   "dumbbells"
+  ]
+ },
+ {
+  "id": "isometrie-extenseurs",
+  "group": "forearm_elbow",
+  "activities": [],
+  "steps": 4,
+  "has_criterion": true,
+  "contraindications": [
+   "wrist"
+  ],
+  "family": "forearms",
+  "works": [
+   "extenseurs_du_poignet",
+   "tendon_du_coude_cote_exterieur"
+  ],
+  "level": 1,
+  "harder": "extensions-poignet",
+  "dosage": {
+   "1": {
+    "sets": [
+     3,
+     5
+    ],
+    "quantities": {
+     "hold": [
+      30,
+      45
+     ],
+     "rest": [
+      60,
+      120
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "tendon-isometrie",
+   "tendon-charge-progressive",
+   "tendon-douleur-surveillee"
+  ]
+ },
+ {
+  "id": "marteau",
+  "group": "forearm_elbow",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": false,
+  "contraindications": [
+   "wrist",
+   "elbow"
+  ],
+  "family": "forearms",
+  "side": "arm",
+  "works": [
+   "rotation_du_poignet",
+   "coude"
+  ],
+  "level": 1,
+  "easier": "isometrie-extenseurs",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      8,
+      12
+     ],
+     "rest": [
+      60,
+      90
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      10,
+      15
+     ],
+     "rest": [
+      60,
+      90
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "tendon-charge-progressive"
+  ],
+  "equipment": [
+   "dumbbells"
+  ]
+ },
+ {
+  "id": "curl-marteau",
+  "group": "forearm_elbow",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": false,
+  "contraindications": [
+   "elbow",
+   "wrist"
+  ],
+  "family": "forearms",
+  "works": [
+   "flechisseurs_du_coude",
+   "avant_bras"
+  ],
+  "level": 1,
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      8,
+      12
+     ],
+     "rest": [
+      60,
+      120
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      8,
+      12
+     ],
+     "rest": [
+      90,
+      120
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "force-dosage-reference"
+  ],
+  "equipment": [
+   "dumbbells"
+  ]
+ },
+ {
+  "id": "pompes",
+  "group": "push",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": true,
+  "contraindications": [
+   "shoulder",
+   "wrist",
+   "elbow"
+  ],
+  "family": "push",
+  "works": [
+   "poitrine",
+   "triceps",
+   "epaules"
+  ],
+  "level": 1,
+  "harder": "pompes-anneaux",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      5,
+      12
+     ],
+     "rest": [
+      60,
+      120
+     ]
+    }
+   },
+   "2": {
+    "sets": [
+     3,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      10,
+      20
+     ],
+     "rest": [
+      60,
+      120
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "force-dosage-reference",
+   "force-pas-echec"
+  ]
+ },
+ {
+  "id": "pompes-anneaux",
+  "group": "push",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": false,
+  "contraindications": [
+   "shoulder",
+   "wrist",
+   "elbow"
+  ],
+  "family": "push",
+  "works": [
+   "poitrine",
+   "triceps",
+   "stabilite_des_epaules"
+  ],
+  "level": 2,
+  "easier": "pompes",
+  "dosage": {
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "repetitions": [
+      5,
+      12
+     ],
+     "rest": [
+      90,
+      150
+     ]
+    }
+   },
+   "3": {
+    "sets": [
+     3,
+     4
+    ],
+    "quantities": {
+     "repetitions": [
+      8,
+      15
+     ],
+     "rest": [
+      90,
+      150
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "force-dosage-reference",
+   "epaule-renfo"
+  ],
+  "equipment": [
+   "rings"
+  ]
+ },
+ {
+  "id": "toe-hook",
+  "group": "climbing",
+  "activities": [
+   "climbing"
+  ],
+  "steps": 2,
+  "has_criterion": false,
+  "contraindications": [
+   "back_thigh",
+   "knee"
+  ]
+ },
+ {
+  "id": "marche",
+  "group": "endurance",
+  "activities": [],
+  "steps": 2,
+  "has_criterion": false,
+  "contraindications": [
+   "foot",
+   "ankle"
+  ]
+ },
+ {
+  "id": "footing",
+  "group": "running",
+  "activities": [
+   "running",
+   "trail"
+  ],
+  "steps": 2,
+  "has_criterion": false,
+  "contraindications": [
+   "knee",
+   "calf",
+   "achilles",
+   "ankle",
+   "foot",
+   "hip",
+   "front_thigh",
+   "back_thigh"
+  ]
+ },
+ {
+  "id": "velo",
+  "group": "cycling",
+  "activities": [
+   "cycling"
+  ],
+  "steps": 2,
+  "has_criterion": false,
+  "contraindications": [
+   "knee",
+   "front_thigh"
+  ]
+ },
+ {
+  "id": "pont-fessier-deux-jambes",
+  "group": "legs_hips",
+  "activities": [],
+  "steps": 3,
+  "has_criterion": true,
+  "contraindications": [
+   "lower_back"
+  ],
+  "family": "back_legs",
+  "works": [
+   "fessiers",
+   "ischio_jambiers",
+   "stabilite_du_bassin"
+  ],
+  "level": 1,
+  "harder": "pont-fessier",
+  "dosage": {
+   "1": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      60,
+      90
+     ],
+     "repetitions": [
+      10,
+      15
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "genou-hanche-et-genou",
+   "blessures-renfo-pas-etirements",
+   "force-dosage-reference"
+  ]
+ },
+ {
+  "id": "tractions",
+  "group": "pull_shoulders",
+  "activities": [
+   "climbing",
+   "strength"
+  ],
+  "steps": 3,
+  "has_criterion": true,
+  "contraindications": [
+   "shoulder",
+   "elbow",
+   "fingers"
+  ],
+  "family": "pull",
+  "works": [
+   "grand_dorsal",
+   "flechisseurs_du_coude",
+   "force_de_tirage"
+  ],
+  "level": 2,
+  "easier": "anneaux",
+  "harder": "tractions-lestees",
+  "dosage": {
+   "2": {
+    "sets": [
+     2,
+     3
+    ],
+    "quantities": {
+     "rest": [
+      120,
+      180
+     ],
+     "repetitions": [
+      3,
+      8
+     ]
+    }
+   },
+   "3": {
+    "sets": [
+     3,
+     4
+    ],
+    "quantities": {
+     "rest": [
+      120,
+      180
+     ],
+     "repetitions": [
+      6,
+      12
+     ]
+    }
+   }
+  },
+  "recommendations": [
+   "force-dosage-reference",
+   "force-pas-echec",
+   "escalade-surmenage"
+  ],
+  "equipment": [
+   "pullup_bar"
+  ]
+ },
+ {
+  "id": "nager",
+  "group": "swimming",
+  "activities": [
+   "swimming"
+  ],
+  "steps": 3,
+  "has_criterion": false,
+  "contraindications": [
+   "shoulder",
+   "neck"
+  ]
+ },
+ {
+  "id": "nager-educatifs",
+  "group": "swimming",
+  "activities": [
+   "swimming"
+  ],
+  "steps": 3,
+  "has_criterion": false,
+  "contraindications": [
+   "shoulder",
+   "neck"
+  ]
+ },
+ {
+  "id": "grimper",
+  "group": "climbing",
+  "activities": [
+   "climbing"
+  ],
+  "steps": 3,
+  "has_criterion": false,
+  "contraindications": [
+   "fingers",
+   "elbow",
+   "shoulder",
+   "wrist"
+  ]
+ }
+]

@@ -1,0 +1,686 @@
+[
+ {
+  "id": "strength",
+  "outdoor": false,
+  "indoor": [],
+  "levels": [
+   "beginner",
+   "regular",
+   "confirmed"
+  ],
+  "level_deduced": false,
+  "intensities": [
+   "light",
+   "firm",
+   "hard",
+   "max"
+  ],
+  "hard_from": "hard",
+  "quantities": [
+   "duration",
+   "repetitions",
+   "load",
+   "rest",
+   "rest_before_next",
+   "hold",
+   "intensity",
+   "perceived_effort"
+  ],
+  "solicits": [],
+  "contraindications": [],
+  "discovery_minutes": 20,
+  "weather_limits": null,
+  "watch": {
+   "coros": {
+    "code": null,
+    "sports": [
+     400,
+     402,
+     9901
+    ],
+    "receives_sessions": false
+   }
+  },
+  "questions": []
+ },
+ {
+  "id": "climbing",
+  "outdoor": false,
+  "indoor": [
+   "climbing_gym"
+  ],
+  "levels": [
+   "beginner",
+   "regular",
+   "confirmed"
+  ],
+  "level_deduced": false,
+  "intensities": [
+   "easy",
+   "steady",
+   "limit"
+  ],
+  "hard_from": "limit",
+  "quantities": [
+   "duration",
+   "grade",
+   "repetitions",
+   "hold",
+   "rest",
+   "rest_before_next",
+   "load",
+   "intensity",
+   "perceived_effort"
+  ],
+  "solicits": [
+   "fingers"
+  ],
+  "contraindications": [
+   "fingers",
+   "elbow",
+   "shoulder",
+   "wrist"
+  ],
+  "discovery_minutes": 45,
+  "weather_limits": {
+   "storm": true,
+   "heat_c": 28.0,
+   "ice": false,
+   "rain_mm": 0.2,
+   "rock_rain_mm": 0.5,
+   "gusts_kmh": 60.0,
+   "feels_like_min_c": null
+  },
+  "watch": {
+   "coros": {
+    "code": null,
+    "sports": [
+     106,
+     800,
+     801,
+     802,
+     10003
+    ],
+    "receives_sessions": false
+   }
+  },
+  "questions": [
+   {
+    "id": "pratique",
+    "kind": "multiple_choice",
+    "dont_know_allowed": true,
+    "optional": false,
+    "options": [
+     "bloc_en_salle",
+     "voies_en_salle",
+     "falaise",
+     "bloc_en_exterieur"
+    ]
+   },
+   {
+    "id": "cotation",
+    "kind": "choice",
+    "dont_know_allowed": true,
+    "optional": true,
+    "options": [
+     "4",
+     "5",
+     "5plus",
+     "6a",
+     "6b",
+     "6c",
+     "7a",
+     "7b",
+     "7c",
+     "8a",
+     "8b"
+    ],
+    "option_labels_are_values": true
+   },
+   {
+    "id": "doigts",
+    "kind": "yes_no",
+    "dont_know_allowed": true,
+    "optional": false
+   }
+  ]
+ },
+ {
+  "id": "swimming",
+  "outdoor": false,
+  "indoor": [
+   "pool"
+  ],
+  "levels": [
+   "beginner",
+   "regular",
+   "confirmed"
+  ],
+  "level_deduced": false,
+  "intensities": [
+   "easy",
+   "moderate",
+   "sustained",
+   "hard",
+   "max"
+  ],
+  "hard_from": "hard",
+  "quantities": [
+   "duration",
+   "distance",
+   "repetitions",
+   "rest",
+   "rest_before_next",
+   "intensity",
+   "perceived_effort"
+  ],
+  "solicits": [],
+  "contraindications": [
+   "shoulder",
+   "neck"
+  ],
+  "discovery_minutes": 20,
+  "weather_limits": {
+   "storm": true,
+   "heat_c": 32.0,
+   "ice": false,
+   "rain_mm": null,
+   "rock_rain_mm": null,
+   "gusts_kmh": null,
+   "feels_like_min_c": null
+  },
+  "watch": {
+   "coros": {
+    "code": null,
+    "sports": [
+     300,
+     301
+    ],
+    "receives_sessions": false
+   }
+  },
+  "questions": [
+   {
+    "id": "d-affilee",
+    "kind": "number",
+    "dont_know_allowed": true,
+    "optional": false,
+    "min": 0.0,
+    "max": 20000.0
+   }
+  ]
+ },
+ {
+  "id": "trail",
+  "outdoor": true,
+  "indoor": [
+   "treadmill"
+  ],
+  "levels": [
+   "beginner",
+   "regular",
+   "confirmed"
+  ],
+  "level_deduced": true,
+  "intensities": [
+   "easy",
+   "moderate",
+   "sustained",
+   "hard",
+   "max"
+  ],
+  "hard_from": "hard",
+  "quantities": [
+   "duration",
+   "distance",
+   "elevation",
+   "intensity",
+   "heart_rate",
+   "perceived_effort"
+  ],
+  "solicits": [],
+  "contraindications": [
+   "knee",
+   "calf",
+   "achilles",
+   "ankle",
+   "foot",
+   "hip",
+   "front_thigh",
+   "back_thigh"
+  ],
+  "discovery_minutes": 20,
+  "weather_limits": {
+   "storm": true,
+   "heat_c": 28.0,
+   "ice": true,
+   "rain_mm": null,
+   "rock_rain_mm": null,
+   "gusts_kmh": 70.0,
+   "feels_like_min_c": -15.0
+  },
+  "watch": {
+   "coros": {
+    "code": "1",
+    "sports": [
+     102
+    ],
+    "receives_sessions": true
+   }
+  },
+  "questions": [
+   {
+    "id": "sans-marcher",
+    "kind": "number",
+    "dont_know_allowed": true,
+    "optional": false,
+    "min": 0.0,
+    "max": 600.0,
+    "unless": [
+     {
+      "question": "avec-montre",
+      "equals": true
+     },
+     {
+      "question": "activites",
+      "equals": "running"
+     }
+    ]
+   },
+   {
+    "id": "plus-longue",
+    "kind": "number",
+    "dont_know_allowed": true,
+    "optional": false,
+    "min": 0.0,
+    "max": 1440.0,
+    "unless": [
+     {
+      "question": "avec-montre",
+      "equals": true
+     },
+     {
+      "question": "seances",
+      "equals": 0.0
+     }
+    ]
+   },
+   {
+    "id": "depuis",
+    "kind": "choice",
+    "dont_know_allowed": true,
+    "optional": false,
+    "options": [
+     "pas_encore",
+     "moins_de_deux_mois",
+     "deux_a_six_mois",
+     "six_mois_a_un_an",
+     "plus_d_un_an"
+    ],
+    "unless": [
+     {
+      "question": "avec-montre",
+      "equals": true
+     },
+     {
+      "question": "activites",
+      "equals": "running"
+     }
+    ]
+   },
+   {
+    "id": "denivele",
+    "kind": "number",
+    "dont_know_allowed": true,
+    "optional": false,
+    "min": 0.0,
+    "max": 10000.0,
+    "unless": [
+     {
+      "question": "avec-montre",
+      "equals": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "alpine_skiing",
+  "outdoor": true,
+  "indoor": [],
+  "levels": [
+   "beginner",
+   "regular",
+   "confirmed"
+  ],
+  "level_deduced": false,
+  "intensities": [],
+  "hard_from": null,
+  "quantities": [
+   "duration",
+   "elevation",
+   "perceived_effort"
+  ],
+  "solicits": [],
+  "contraindications": [
+   "knee",
+   "front_thigh"
+  ],
+  "discovery_minutes": null,
+  "weather_limits": {
+   "storm": true,
+   "heat_c": null,
+   "ice": false,
+   "rain_mm": null,
+   "rock_rain_mm": null,
+   "gusts_kmh": 70.0,
+   "feels_like_min_c": null
+  },
+  "watch": {
+   "coros": {
+    "code": null,
+    "sports": [
+     500,
+     501,
+     503
+    ],
+    "receives_sessions": false
+   }
+  },
+  "questions": [
+   {
+    "id": "jours",
+    "kind": "number",
+    "dont_know_allowed": true,
+    "optional": false,
+    "min": 0.0,
+    "max": 200.0
+   }
+  ]
+ },
+ {
+  "id": "running",
+  "outdoor": true,
+  "indoor": [
+   "treadmill"
+  ],
+  "levels": [
+   "beginner",
+   "regular",
+   "confirmed"
+  ],
+  "level_deduced": true,
+  "intensities": [
+   "easy",
+   "moderate",
+   "sustained",
+   "hard",
+   "max"
+  ],
+  "hard_from": "hard",
+  "quantities": [
+   "duration",
+   "distance",
+   "elevation",
+   "intensity",
+   "pace",
+   "heart_rate",
+   "perceived_effort"
+  ],
+  "solicits": [],
+  "contraindications": [
+   "knee",
+   "calf",
+   "achilles",
+   "ankle",
+   "foot",
+   "hip",
+   "front_thigh",
+   "back_thigh"
+  ],
+  "discovery_minutes": 20,
+  "weather_limits": {
+   "storm": true,
+   "heat_c": 28.0,
+   "ice": true,
+   "rain_mm": null,
+   "rock_rain_mm": null,
+   "gusts_kmh": null,
+   "feels_like_min_c": -15.0
+  },
+  "watch": {
+   "coros": {
+    "code": "1",
+    "sports": [
+     100,
+     101,
+     103
+    ],
+    "receives_sessions": true
+   }
+  },
+  "questions": [
+   {
+    "id": "sans-marcher",
+    "kind": "number",
+    "dont_know_allowed": true,
+    "optional": false,
+    "min": 0.0,
+    "max": 600.0,
+    "unless": [
+     {
+      "question": "avec-montre",
+      "equals": true
+     }
+    ]
+   },
+   {
+    "id": "plus-longue",
+    "kind": "number",
+    "dont_know_allowed": true,
+    "optional": false,
+    "min": 0.0,
+    "max": 1440.0,
+    "unless": [
+     {
+      "question": "avec-montre",
+      "equals": true
+     },
+     {
+      "question": "seances",
+      "equals": 0.0
+     }
+    ]
+   },
+   {
+    "id": "depuis",
+    "kind": "choice",
+    "dont_know_allowed": true,
+    "optional": false,
+    "options": [
+     "pas_encore",
+     "moins_de_deux_mois",
+     "deux_a_six_mois",
+     "six_mois_a_un_an",
+     "plus_d_un_an"
+    ],
+    "unless": [
+     {
+      "question": "avec-montre",
+      "equals": true
+     }
+    ]
+   },
+   {
+    "id": "terrain",
+    "kind": "choice",
+    "dont_know_allowed": true,
+    "optional": false,
+    "options": [
+     "route_ou_chemin_plat",
+     "chemins_vallonnes",
+     "tapis",
+     "un_peu_de_tout"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cycling",
+  "outdoor": true,
+  "indoor": [
+   "home_trainer",
+   "indoor_bike"
+  ],
+  "levels": [
+   "beginner",
+   "regular",
+   "confirmed"
+  ],
+  "level_deduced": false,
+  "intensities": [
+   "easy",
+   "moderate",
+   "sustained",
+   "hard",
+   "max"
+  ],
+  "hard_from": "hard",
+  "quantities": [
+   "duration",
+   "distance",
+   "elevation",
+   "intensity",
+   "power",
+   "cadence",
+   "heart_rate",
+   "perceived_effort"
+  ],
+  "solicits": [],
+  "contraindications": [
+   "knee",
+   "front_thigh"
+  ],
+  "discovery_minutes": 30,
+  "weather_limits": {
+   "storm": true,
+   "heat_c": 30.0,
+   "ice": true,
+   "rain_mm": 2.0,
+   "rock_rain_mm": null,
+   "gusts_kmh": 50.0,
+   "feels_like_min_c": -5.0
+  },
+  "watch": {
+   "coros": {
+    "code": "2",
+    "sports": [
+     200,
+     201,
+     202,
+     203,
+     204,
+     205,
+     299
+    ],
+    "receives_sessions": true
+   }
+  },
+  "questions": [
+   {
+    "id": "pratique",
+    "kind": "multiple_choice",
+    "dont_know_allowed": true,
+    "optional": false,
+    "options": [
+     "route",
+     "vtt",
+     "gravel",
+     "velo_d_interieur"
+    ]
+   },
+   {
+    "id": "plus-longue",
+    "kind": "number",
+    "dont_know_allowed": true,
+    "optional": false,
+    "min": 0.0,
+    "max": 1500.0,
+    "unless": [
+     {
+      "question": "avec-montre",
+      "equals": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "walking",
+  "outdoor": true,
+  "indoor": [
+   "treadmill"
+  ],
+  "levels": [
+   "beginner",
+   "regular",
+   "confirmed"
+  ],
+  "level_deduced": false,
+  "intensities": [
+   "easy",
+   "moderate",
+   "sustained"
+  ],
+  "hard_from": null,
+  "quantities": [
+   "duration",
+   "distance",
+   "elevation",
+   "intensity",
+   "perceived_effort"
+  ],
+  "solicits": [],
+  "contraindications": [
+   "foot",
+   "ankle"
+  ],
+  "discovery_minutes": 20,
+  "weather_limits": {
+   "storm": true,
+   "heat_c": 30.0,
+   "ice": true,
+   "rain_mm": null,
+   "rock_rain_mm": null,
+   "gusts_kmh": 70.0,
+   "feels_like_min_c": null
+  },
+  "watch": {
+   "coros": {
+    "code": null,
+    "sports": [
+     104,
+     105,
+     900
+    ],
+    "receives_sessions": false
+   }
+  },
+  "questions": [
+   {
+    "id": "plus-longue",
+    "kind": "number",
+    "dont_know_allowed": true,
+    "optional": false,
+    "min": 0.0,
+    "max": 1500.0,
+    "unless": [
+     {
+      "question": "avec-montre",
+      "equals": true
+     }
+    ]
+   }
+  ]
+ }
+]

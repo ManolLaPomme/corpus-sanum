@@ -1,0 +1,2818 @@
+# Settings catalogue: every number the app uses. Layers: shipped value (here), tuned value, person's value.
+
+# ---- Load ----
+
+[[setting]]
+key = "load.window_days"
+kind = "integer"
+value = 30
+unit = "day"
+possible = [1, 365]
+advised = [21, 42]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "load.window_increase_max"
+kind = "number"
+value = 1.25
+unit = "ratio"
+possible = [1.0, 3.0]
+advised = [1.1, 1.3]
+status = "source"
+source = "Damsted 2018"
+safety = true
+
+[[setting]]
+key = "load.short_span_days"
+kind = "integer"
+value = 2
+unit = "day"
+possible = [1, 7]
+advised = [2, 3]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "load.long_span_days"
+kind = "integer"
+value = 7
+unit = "day"
+possible = [2, 28]
+advised = [7, 10]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "load.total_free_minutes"
+kind = "integer"
+value = 60
+unit = "minute"
+possible = [0, 600]
+advised = [30, 90]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "load.week_free_multiplier"
+kind = "number"
+value = 2.0
+unit = "ratio"
+possible = [0.0, 7.0]
+advised = [1.0, 3.0]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "load.commute_ratio_min"
+kind = "number"
+value = 0.6
+unit = "ratio"
+possible = [0.0, 10.0]
+advised = [0.4, 0.8]
+status = "choice"
+
+[[setting]]
+key = "load.commute_ratio_max"
+kind = "number"
+value = 1.4
+unit = "ratio"
+possible = [0.0, 10.0]
+advised = [1.2, 1.6]
+status = "choice"
+
+# ---- Running sport ----
+
+[[setting]]
+key = "sport.running.session_increase_max"
+kind = "number"
+value = 1.1
+unit = "ratio"
+possible = [1.0, 2.0]
+advised = [1.05, 1.2]
+status = "source"
+source = "Frandsen 2025"
+safety = true
+
+[[setting]]
+key = "sport.running.outdoor"
+kind = "bool"
+value = true
+unit = "none"
+status = "practice"
+
+[[setting]]
+key = "sport.running.has_impact"
+kind = "bool"
+value = true
+unit = "none"
+status = "practice"
+
+[[setting]]
+key = "sport.running.free_minutes"
+kind = "integer"
+value = 30
+unit = "minute"
+possible = [0, 600]
+advised = [20, 45]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "sport.running.short_minutes"
+kind = "integer"
+value = 20
+unit = "minute"
+possible = [1, 600]
+advised = [10, 30]
+status = "practice"
+
+[[setting]]
+key = "sport.running.easy_max_minutes"
+kind = "integer"
+value = 60
+unit = "minute"
+possible = [1, 600]
+advised = [30, 90]
+status = "practice"
+
+[[setting]]
+key = "sport.running.long_max_minutes"
+kind = "integer"
+value = 150
+unit = "minute"
+possible = [1, 1440]
+advised = [90, 210]
+status = "practice"
+
+[[setting]]
+key = "sport.running.solo_max_minutes"
+kind = "integer"
+value = 90
+unit = "minute"
+possible = [1, 1440]
+advised = [60, 135]
+status = "practice"
+
+[[setting]]
+key = "sport.running.minimum_max_minutes"
+kind = "integer"
+value = 120
+unit = "minute"
+possible = [1, 1440]
+advised = [60, 180]
+status = "practice"
+
+[[setting]]
+key = "sport.running.continuous_minutes"
+kind = "integer"
+value = 30
+unit = "minute"
+possible = [0, 600]
+advised = [20, 45]
+status = "practice"
+
+[[setting]]
+key = "sport.running.has_key_sessions"
+kind = "bool"
+value = true
+unit = "none"
+status = "practice"
+
+[[setting]]
+key = "sport.running.intensity_share_max"
+kind = "number"
+value = 0.2
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.1, 0.3]
+status = "practice"
+
+[[setting]]
+key = "sport.running.default_pace_min_per_km"
+kind = "number"
+value = 7.0
+unit = "min_per_km"
+possible = [0.5, 120.0]
+advised = [4.0, 11.0]
+status = "practice"
+
+[[setting]]
+key = "sport.running.flat_km_per_100m_climb"
+kind = "number"
+value = 1.0
+unit = "km_per_100m"
+possible = [0.0, 5.0]
+advised = [0.5, 1.5]
+status = "practice"
+
+[[setting]]
+key = "sport.running.maintain_by_strength_only"
+kind = "bool"
+value = false
+unit = "none"
+status = "practice"
+
+# ---- Cycling sport ----
+
+[[setting]]
+key = "sport.cycling.session_increase_max"
+kind = "number"
+value = 1.25
+unit = "ratio"
+possible = [1.0, 2.0]
+advised = [1.1, 1.4]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "sport.cycling.outdoor"
+kind = "bool"
+value = true
+unit = "none"
+status = "practice"
+
+[[setting]]
+key = "sport.cycling.has_impact"
+kind = "bool"
+value = false
+unit = "none"
+status = "practice"
+
+[[setting]]
+key = "sport.cycling.free_minutes"
+kind = "integer"
+value = 60
+unit = "minute"
+possible = [0, 600]
+advised = [30, 90]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "sport.cycling.short_minutes"
+kind = "integer"
+value = 30
+unit = "minute"
+possible = [1, 600]
+advised = [15, 45]
+status = "practice"
+
+[[setting]]
+key = "sport.cycling.easy_max_minutes"
+kind = "integer"
+value = 90
+unit = "minute"
+possible = [1, 600]
+advised = [45, 135]
+status = "practice"
+
+[[setting]]
+key = "sport.cycling.long_max_minutes"
+kind = "integer"
+value = 300
+unit = "minute"
+possible = [1, 1440]
+advised = [180, 420]
+status = "practice"
+
+[[setting]]
+key = "sport.cycling.solo_max_minutes"
+kind = "integer"
+value = 180
+unit = "minute"
+possible = [1, 1440]
+advised = [90, 270]
+status = "practice"
+
+[[setting]]
+key = "sport.cycling.minimum_max_minutes"
+kind = "integer"
+value = 180
+unit = "minute"
+possible = [1, 1440]
+advised = [90, 270]
+status = "practice"
+
+[[setting]]
+key = "sport.cycling.continuous_minutes"
+kind = "integer"
+value = 0
+unit = "minute"
+possible = [0, 600]
+advised = [0, 0]
+status = "practice"
+
+[[setting]]
+key = "sport.cycling.has_key_sessions"
+kind = "bool"
+value = true
+unit = "none"
+status = "practice"
+
+[[setting]]
+key = "sport.cycling.intensity_share_max"
+kind = "number"
+value = 0.2
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.1, 0.3]
+status = "practice"
+
+[[setting]]
+key = "sport.cycling.default_pace_min_per_km"
+kind = "number"
+value = 2.6
+unit = "min_per_km"
+possible = [0.5, 120.0]
+advised = [1.5, 4.0]
+status = "practice"
+
+[[setting]]
+key = "sport.cycling.flat_km_per_100m_climb"
+kind = "number"
+value = 1.5
+unit = "km_per_100m"
+possible = [0.0, 5.0]
+advised = [0.75, 2.25]
+status = "practice"
+
+[[setting]]
+key = "sport.cycling.maintain_by_strength_only"
+kind = "bool"
+value = false
+unit = "none"
+status = "practice"
+
+# ---- Walking sport ----
+
+[[setting]]
+key = "sport.walking.session_increase_max"
+kind = "number"
+value = 1.25
+unit = "ratio"
+possible = [1.0, 2.0]
+advised = [1.1, 1.4]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "sport.walking.outdoor"
+kind = "bool"
+value = true
+unit = "none"
+status = "practice"
+
+[[setting]]
+key = "sport.walking.has_impact"
+kind = "bool"
+value = false
+unit = "none"
+status = "practice"
+
+[[setting]]
+key = "sport.walking.free_minutes"
+kind = "integer"
+value = 60
+unit = "minute"
+possible = [0, 600]
+advised = [30, 90]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "sport.walking.short_minutes"
+kind = "integer"
+value = 20
+unit = "minute"
+possible = [1, 600]
+advised = [10, 30]
+status = "practice"
+
+[[setting]]
+key = "sport.walking.easy_max_minutes"
+kind = "integer"
+value = 60
+unit = "minute"
+possible = [1, 600]
+advised = [30, 90]
+status = "practice"
+
+[[setting]]
+key = "sport.walking.long_max_minutes"
+kind = "integer"
+value = 300
+unit = "minute"
+possible = [1, 1440]
+advised = [180, 420]
+status = "practice"
+
+[[setting]]
+key = "sport.walking.solo_max_minutes"
+kind = "integer"
+value = 120
+unit = "minute"
+possible = [1, 1440]
+advised = [60, 180]
+status = "practice"
+
+[[setting]]
+key = "sport.walking.minimum_max_minutes"
+kind = "integer"
+value = 180
+unit = "minute"
+possible = [1, 1440]
+advised = [90, 270]
+status = "practice"
+
+[[setting]]
+key = "sport.walking.continuous_minutes"
+kind = "integer"
+value = 0
+unit = "minute"
+possible = [0, 600]
+advised = [0, 0]
+status = "practice"
+
+[[setting]]
+key = "sport.walking.has_key_sessions"
+kind = "bool"
+value = false
+unit = "none"
+status = "practice"
+
+[[setting]]
+key = "sport.walking.intensity_share_max"
+kind = "number"
+value = 0.2
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.1, 0.3]
+status = "practice"
+
+[[setting]]
+key = "sport.walking.default_pace_min_per_km"
+kind = "number"
+value = 12.0
+unit = "min_per_km"
+possible = [0.5, 120.0]
+advised = [9.0, 18.0]
+status = "practice"
+
+[[setting]]
+key = "sport.walking.flat_km_per_100m_climb"
+kind = "number"
+value = 1.0
+unit = "km_per_100m"
+possible = [0.0, 5.0]
+advised = [0.5, 1.5]
+status = "practice"
+
+[[setting]]
+key = "sport.walking.maintain_by_strength_only"
+kind = "bool"
+value = false
+unit = "none"
+status = "practice"
+
+# ---- Swimming sport ----
+
+[[setting]]
+key = "sport.swimming.session_increase_max"
+kind = "number"
+value = 1.1
+unit = "ratio"
+possible = [1.0, 2.0]
+advised = [1.05, 1.2]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "sport.swimming.outdoor"
+kind = "bool"
+value = false
+unit = "none"
+status = "practice"
+
+[[setting]]
+key = "sport.swimming.has_impact"
+kind = "bool"
+value = false
+unit = "none"
+status = "practice"
+
+[[setting]]
+key = "sport.swimming.free_minutes"
+kind = "integer"
+value = 30
+unit = "minute"
+possible = [0, 600]
+advised = [20, 45]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "sport.swimming.short_minutes"
+kind = "integer"
+value = 20
+unit = "minute"
+possible = [1, 600]
+advised = [10, 30]
+status = "practice"
+
+[[setting]]
+key = "sport.swimming.easy_max_minutes"
+kind = "integer"
+value = 45
+unit = "minute"
+possible = [1, 600]
+advised = [25, 70]
+status = "practice"
+
+[[setting]]
+key = "sport.swimming.long_max_minutes"
+kind = "integer"
+value = 90
+unit = "minute"
+possible = [1, 1440]
+advised = [60, 135]
+status = "practice"
+
+[[setting]]
+key = "sport.swimming.solo_max_minutes"
+kind = "integer"
+value = 60
+unit = "minute"
+possible = [1, 1440]
+advised = [30, 90]
+status = "practice"
+
+[[setting]]
+key = "sport.swimming.minimum_max_minutes"
+kind = "integer"
+value = 60
+unit = "minute"
+possible = [1, 1440]
+advised = [30, 90]
+status = "practice"
+
+[[setting]]
+key = "sport.swimming.continuous_minutes"
+kind = "integer"
+value = 0
+unit = "minute"
+possible = [0, 600]
+advised = [0, 0]
+status = "practice"
+
+[[setting]]
+key = "sport.swimming.has_key_sessions"
+kind = "bool"
+value = true
+unit = "none"
+status = "practice"
+
+[[setting]]
+key = "sport.swimming.intensity_share_max"
+kind = "number"
+value = 0.35
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.2, 0.5]
+status = "practice"
+
+[[setting]]
+key = "sport.swimming.default_pace_min_per_km"
+kind = "number"
+value = 25.0
+unit = "min_per_km"
+possible = [0.5, 120.0]
+advised = [15.0, 40.0]
+status = "practice"
+
+[[setting]]
+key = "sport.swimming.flat_km_per_100m_climb"
+kind = "number"
+value = 0.0
+unit = "km_per_100m"
+possible = [0.0, 5.0]
+advised = [0.0, 0.5]
+status = "practice"
+
+[[setting]]
+key = "sport.swimming.maintain_by_strength_only"
+kind = "bool"
+value = false
+unit = "none"
+status = "practice"
+
+# ---- Climbing sport ----
+
+[[setting]]
+key = "sport.climbing.session_increase_max"
+kind = "number"
+value = 1.25
+unit = "ratio"
+possible = [1.0, 2.0]
+advised = [1.1, 1.4]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "sport.climbing.outdoor"
+kind = "bool"
+value = false
+unit = "none"
+status = "practice"
+
+[[setting]]
+key = "sport.climbing.has_impact"
+kind = "bool"
+value = false
+unit = "none"
+status = "practice"
+
+[[setting]]
+key = "sport.climbing.free_minutes"
+kind = "integer"
+value = 60
+unit = "minute"
+possible = [0, 600]
+advised = [30, 90]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "sport.climbing.short_minutes"
+kind = "integer"
+value = 60
+unit = "minute"
+possible = [1, 600]
+advised = [30, 90]
+status = "practice"
+
+[[setting]]
+key = "sport.climbing.easy_max_minutes"
+kind = "integer"
+value = 120
+unit = "minute"
+possible = [1, 600]
+advised = [60, 180]
+status = "practice"
+
+[[setting]]
+key = "sport.climbing.long_max_minutes"
+kind = "integer"
+value = 150
+unit = "minute"
+possible = [1, 1440]
+advised = [90, 225]
+status = "practice"
+
+[[setting]]
+key = "sport.climbing.solo_max_minutes"
+kind = "integer"
+value = 120
+unit = "minute"
+possible = [1, 1440]
+advised = [60, 180]
+status = "practice"
+
+[[setting]]
+key = "sport.climbing.minimum_max_minutes"
+kind = "integer"
+value = 120
+unit = "minute"
+possible = [1, 1440]
+advised = [60, 180]
+status = "practice"
+
+[[setting]]
+key = "sport.climbing.continuous_minutes"
+kind = "integer"
+value = 0
+unit = "minute"
+possible = [0, 600]
+advised = [0, 0]
+status = "practice"
+
+[[setting]]
+key = "sport.climbing.has_key_sessions"
+kind = "bool"
+value = true
+unit = "none"
+status = "practice"
+
+[[setting]]
+key = "sport.climbing.intensity_share_max"
+kind = "number"
+value = 0.35
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.2, 0.5]
+status = "practice"
+
+[[setting]]
+key = "sport.climbing.default_pace_min_per_km"
+kind = "number"
+value = 7.0
+unit = "min_per_km"
+possible = [0.5, 120.0]
+advised = [3.5, 10.5]
+status = "practice"
+
+[[setting]]
+key = "sport.climbing.flat_km_per_100m_climb"
+kind = "number"
+value = 1.0
+unit = "km_per_100m"
+possible = [0.0, 5.0]
+advised = [0.5, 1.5]
+status = "practice"
+
+[[setting]]
+key = "sport.climbing.maintain_by_strength_only"
+kind = "bool"
+value = true
+unit = "none"
+status = "practice"
+
+# ---- Calendar ----
+
+[[setting]]
+key = "calendar.block_weeks"
+kind = "integer"
+value = 3
+unit = "week"
+possible = [1, 12]
+advised = [2, 4]
+status = "practice"
+
+[[setting]]
+key = "calendar.light_week_share"
+kind = "number"
+value = 0.7
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.6, 0.8]
+status = "practice"
+
+[[setting]]
+key = "calendar.taper_race_week_share"
+kind = "number"
+value = 0.4
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.3, 0.6]
+status = "source"
+source = "Bosquet 2007"
+
+[[setting]]
+key = "calendar.taper_week_before_share"
+kind = "number"
+value = 0.6
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.4, 0.8]
+status = "source"
+source = "Bosquet 2007"
+
+[[setting]]
+key = "calendar.stage_taper_share"
+kind = "number"
+value = 0.6
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.4, 0.8]
+status = "practice"
+
+[[setting]]
+key = "calendar.recovery_long_first_share"
+kind = "number"
+value = 0.5
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.3, 0.7]
+status = "practice"
+
+[[setting]]
+key = "calendar.recovery_long_second_share"
+kind = "number"
+value = 0.7
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.5, 0.9]
+status = "practice"
+
+[[setting]]
+key = "calendar.recovery_short_share"
+kind = "number"
+value = 0.7
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.5, 0.9]
+status = "practice"
+
+[[setting]]
+key = "calendar.race_gap_days"
+kind = "integer"
+value = 56
+unit = "day"
+possible = [0, 365]
+advised = [42, 84]
+status = "practice"
+
+[[setting]]
+key = "calendar.hilly_race_m_per_km"
+kind = "number"
+value = 15.0
+unit = "m_per_km"
+possible = [0.0, 500.0]
+advised = [10.0, 25.0]
+status = "choice"
+
+[[setting]]
+key = "calendar.cycle_weeks"
+kind = "integer"
+value = 8
+unit = "week"
+possible = [1, 52]
+advised = [6, 12]
+status = "choice"
+
+[[setting]]
+key = "calendar.horizon_days"
+kind = "integer"
+value = 400
+unit = "day"
+possible = [28, 3650]
+advised = [200, 600]
+status = "choice"
+
+# ---- Race and long session ----
+
+[[setting]]
+key = "race.long_effort_minutes"
+kind = "integer"
+value = 120
+unit = "minute"
+possible = [1, 1440]
+advised = [90, 180]
+status = "choice"
+
+[[setting]]
+key = "race.long_target_plateau_minutes"
+kind = "integer"
+value = 90
+unit = "minute"
+possible = [1, 600]
+advised = [60, 120]
+status = "choice"
+
+[[setting]]
+key = "race.long_target_boost"
+kind = "number"
+value = 1.25
+unit = "ratio"
+possible = [1.0, 3.0]
+advised = [1.1, 1.5]
+status = "practice"
+
+[[setting]]
+key = "race.long_target_boost_max_minutes"
+kind = "integer"
+value = 90
+unit = "minute"
+possible = [1, 600]
+advised = [60, 120]
+status = "practice"
+
+[[setting]]
+key = "race.long_target_share"
+kind = "number"
+value = 0.85
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.7, 0.95]
+status = "practice"
+
+[[setting]]
+key = "race.reach_long_target_share"
+kind = "number"
+value = 0.75
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.6, 0.9]
+status = "practice"
+
+[[setting]]
+key = "race.reach_long_threshold_minutes"
+kind = "integer"
+value = 180
+unit = "minute"
+possible = [1, 1440]
+advised = [120, 240]
+status = "practice"
+
+[[setting]]
+key = "race.default_long_target_run_minutes"
+kind = "integer"
+value = 75
+unit = "minute"
+possible = [1, 600]
+advised = [60, 90]
+status = "practice"
+
+[[setting]]
+key = "race.default_long_target_reach_minutes"
+kind = "integer"
+value = 120
+unit = "minute"
+possible = [1, 1440]
+advised = [90, 180]
+status = "practice"
+
+[[setting]]
+key = "race.default_long_target_swim_minutes"
+kind = "integer"
+value = 30
+unit = "minute"
+possible = [1, 600]
+advised = [20, 45]
+status = "practice"
+
+[[setting]]
+key = "race.very_long_cap_minutes"
+kind = "integer"
+value = 180
+unit = "minute"
+possible = [1, 600]
+advised = [150, 210]
+status = "practice"
+
+[[setting]]
+key = "race.very_long_min_effort_minutes"
+kind = "integer"
+value = 240
+unit = "minute"
+possible = [1, 1440]
+advised = [210, 300]
+status = "practice"
+
+[[setting]]
+key = "race.very_long_min_distance_km"
+kind = "number"
+value = 40.0
+unit = "km"
+possible = [0.0, 1000.0]
+advised = [38.0, 42.0]
+status = "practice"
+
+[[setting]]
+key = "race.very_long_max_distance_km"
+kind = "number"
+value = 45.0
+unit = "km"
+possible = [0.0, 1000.0]
+advised = [43.0, 50.0]
+status = "practice"
+
+[[setting]]
+key = "race.very_long_min_sessions_per_week"
+kind = "number"
+value = 3.5
+unit = "sessions_per_week"
+possible = [0.0, 14.0]
+advised = [3.0, 5.0]
+status = "practice"
+
+[[setting]]
+key = "race.very_long_min_held_minutes"
+kind = "integer"
+value = 150
+unit = "minute"
+possible = [1, 1440]
+advised = [120, 180]
+status = "practice"
+
+[[setting]]
+key = "race.minimum_share"
+kind = "number"
+value = 0.5
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.4, 0.7]
+status = "practice"
+
+[[setting]]
+key = "race.start_hour"
+kind = "number"
+value = 9.0
+unit = "hour"
+possible = [0.0, 23.5]
+advised = [6.0, 12.0]
+status = "choice"
+
+[[setting]]
+key = "race.no_key_days_before"
+kind = "integer"
+value = 3
+unit = "day"
+possible = [0, 14]
+advised = [2, 5]
+status = "practice"
+
+[[setting]]
+key = "race.rest_days_after_long"
+kind = "integer"
+value = 4
+unit = "day"
+possible = [0, 14]
+advised = [3, 7]
+status = "practice"
+
+[[setting]]
+key = "race.rest_days_after_short"
+kind = "integer"
+value = 2
+unit = "day"
+possible = [0, 14]
+advised = [1, 3]
+status = "practice"
+
+# ---- Need and sharing ----
+
+[[setting]]
+key = "need.stability_bonus"
+kind = "number"
+value = 0.25
+unit = "none"
+possible = [0.0, 5.0]
+advised = [0.1, 0.5]
+status = "choice"
+
+[[setting]]
+key = "need.key_sessions_per_week_max"
+kind = "integer"
+value = 2
+unit = "count"
+possible = [0, 7]
+advised = [1, 3]
+status = "choice"
+
+[[setting]]
+key = "need.target_sessions_preparing"
+kind = "integer"
+value = 3
+unit = "sessions_per_week"
+possible = [1, 14]
+advised = [2, 5]
+status = "practice"
+
+[[setting]]
+key = "need.target_sessions_maintain"
+kind = "integer"
+value = 2
+unit = "sessions_per_week"
+possible = [1, 14]
+advised = [1, 3]
+status = "source"
+source = "Spiering 2021"
+
+[[setting]]
+key = "need.two_keys_min_sessions"
+kind = "integer"
+value = 5
+unit = "sessions_per_week"
+possible = [2, 14]
+advised = [4, 7]
+status = "practice"
+
+[[setting]]
+key = "need.stop_offset_days"
+kind = "integer"
+value = 5
+unit = "day"
+possible = [0, 7]
+advised = [3, 6]
+status = "choice"
+
+# ---- Progression ----
+
+[[setting]]
+key = "progression.regular_weeks_before_key"
+kind = "integer"
+value = 8
+unit = "week"
+possible = [0, 52]
+advised = [4, 12]
+status = "source"
+source = "Ramskov 2018"
+
+[[setting]]
+key = "progression.acquired_window_days"
+kind = "integer"
+value = 56
+unit = "day"
+possible = [7, 365]
+advised = [28, 84]
+status = "practice"
+
+[[setting]]
+key = "progression.min_step"
+kind = "number"
+value = 1.04
+unit = "ratio"
+possible = [1.0, 2.0]
+advised = [1.02, 1.08]
+status = "choice"
+
+[[setting]]
+key = "progression.weeks_share"
+kind = "number"
+value = 0.6
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.4, 0.8]
+status = "choice"
+
+[[setting]]
+key = "progression.hurry_share"
+kind = "number"
+value = 0.7
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.5, 0.9]
+status = "choice"
+
+[[setting]]
+key = "progression.shorten_trigger"
+kind = "number"
+value = 1.3
+unit = "ratio"
+possible = [1.0, 3.0]
+advised = [1.15, 1.5]
+status = "choice"
+
+[[setting]]
+key = "progression.shorten_share"
+kind = "number"
+value = 0.9
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.8, 0.95]
+status = "choice"
+
+[[setting]]
+key = "progression.past_race_share"
+kind = "number"
+value = 0.8
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.6, 0.9]
+status = "choice"
+
+[[setting]]
+key = "progression.easy_share_of_long"
+kind = "number"
+value = 0.75
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.6, 0.85]
+status = "choice"
+
+[[setting]]
+key = "progression.easy_step_minutes"
+kind = "integer"
+value = 5
+unit = "minute"
+possible = [0, 60]
+advised = [2, 10]
+status = "choice"
+
+[[setting]]
+key = "progression.easy_rising_share_of_long"
+kind = "number"
+value = 0.7
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.6, 0.8]
+status = "choice"
+
+[[setting]]
+key = "progression.easy_max_share_of_long"
+kind = "number"
+value = 0.9
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.8, 0.95]
+status = "choice"
+
+[[setting]]
+key = "progression.light_long_share_min"
+kind = "number"
+value = 0.5
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.4, 0.7]
+status = "choice"
+
+[[setting]]
+key = "progression.light_easy_share_min"
+kind = "number"
+value = 0.6
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.5, 0.8]
+status = "choice"
+
+[[setting]]
+key = "progression.walk_run_increase"
+kind = "number"
+value = 1.15
+unit = "ratio"
+possible = [1.0, 2.0]
+advised = [1.05, 1.25]
+status = "practice"
+
+[[setting]]
+key = "progression.walk_run_light_share"
+kind = "number"
+value = 0.85
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.7, 0.95]
+status = "choice"
+
+[[setting]]
+key = "progression.walk_run_done_minutes"
+kind = "number"
+value = 29.5
+unit = "minute"
+possible = [1.0, 60.0]
+advised = [25.0, 30.0]
+status = "choice"
+
+[[setting]]
+key = "progression.walk_run_extra_minutes"
+kind = "integer"
+value = 12
+unit = "minute"
+possible = [0, 60]
+advised = [6, 18]
+status = "choice"
+
+[[setting]]
+key = "progression.walk_run_min_minutes"
+kind = "integer"
+value = 25
+unit = "minute"
+possible = [1, 120]
+advised = [15, 40]
+status = "choice"
+
+[[setting]]
+key = "progression.comeback_long_gap_days"
+kind = "integer"
+value = 14
+unit = "day"
+possible = [1, 365]
+advised = [10, 21]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "progression.comeback_long_gap_share"
+kind = "number"
+value = 0.6
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.4, 0.8]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "progression.comeback_short_gap_days"
+kind = "integer"
+value = 7
+unit = "day"
+possible = [1, 365]
+advised = [5, 10]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "progression.comeback_short_gap_share"
+kind = "number"
+value = 0.8
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.6, 0.9]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "progression.comeback_step"
+kind = "number"
+value = 0.2
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.1, 0.3]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "progression.comeback_min_gap_days_frequent"
+kind = "integer"
+value = 8
+unit = "day"
+possible = [1, 60]
+advised = [7, 10]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "progression.comeback_min_gap_days_weekly"
+kind = "integer"
+value = 15
+unit = "day"
+possible = [1, 60]
+advised = [10, 21]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "progression.comeback_window_days"
+kind = "integer"
+value = 9
+unit = "day"
+possible = [0, 60]
+advised = [7, 14]
+status = "practice"
+
+[[setting]]
+key = "progression.key_variety_every"
+kind = "integer"
+value = 4
+unit = "count"
+possible = [1, 52]
+advised = [2, 6]
+status = "practice"
+
+[[setting]]
+key = "progression.short_keys_before_variety"
+kind = "integer"
+value = 5
+unit = "count"
+possible = [0, 52]
+advised = [3, 8]
+status = "practice"
+
+[[setting]]
+key = "progression.specific_weeks"
+kind = "integer"
+value = 4
+unit = "week"
+possible = [0, 52]
+advised = [2, 6]
+status = "practice"
+
+[[setting]]
+key = "progression.middle_weeks"
+kind = "integer"
+value = 9
+unit = "week"
+possible = [0, 52]
+advised = [6, 12]
+status = "practice"
+
+[[setting]]
+key = "progression.key_history_weeks"
+kind = "integer"
+value = 10
+unit = "week"
+possible = [1, 52]
+advised = [6, 16]
+status = "practice"
+
+# ---- Session content ----
+
+[[setting]]
+key = "session.warmup_run_bike_minutes"
+kind = "integer"
+value = 15
+unit = "minute"
+possible = [0, 60]
+advised = [10, 20]
+status = "choice"
+
+[[setting]]
+key = "session.cooldown_run_bike_minutes"
+kind = "integer"
+value = 10
+unit = "minute"
+possible = [0, 60]
+advised = [5, 15]
+status = "choice"
+
+[[setting]]
+key = "session.warmup_swim_minutes"
+kind = "integer"
+value = 10
+unit = "minute"
+possible = [0, 60]
+advised = [5, 15]
+status = "choice"
+
+[[setting]]
+key = "session.cooldown_swim_minutes"
+kind = "integer"
+value = 5
+unit = "minute"
+possible = [0, 60]
+advised = [3, 10]
+status = "choice"
+
+[[setting]]
+key = "session.warmup_climb_minutes"
+kind = "integer"
+value = 20
+unit = "minute"
+possible = [0, 60]
+advised = [10, 30]
+status = "choice"
+
+[[setting]]
+key = "session.cooldown_climb_minutes"
+kind = "integer"
+value = 10
+unit = "minute"
+possible = [0, 60]
+advised = [5, 15]
+status = "choice"
+
+[[setting]]
+key = "session.strides_count"
+kind = "integer"
+value = 5
+unit = "count"
+possible = [0, 20]
+advised = [3, 8]
+status = "choice"
+
+[[setting]]
+key = "session.downhill_weeks"
+kind = "integer"
+value = 8
+unit = "week"
+possible = [0, 52]
+advised = [4, 12]
+status = "source"
+source = "Bontemps 2020"
+
+[[setting]]
+key = "session.taper_reminder_cap_minutes"
+kind = "integer"
+value = 9
+unit = "minute"
+possible = [1, 60]
+advised = [6, 12]
+status = "practice"
+
+[[setting]]
+key = "session.light_week_cap_minutes"
+kind = "integer"
+value = 12
+unit = "minute"
+possible = [1, 60]
+advised = [8, 16]
+status = "choice"
+
+[[setting]]
+key = "session.planned_difficulty_free"
+kind = "integer"
+value = 2
+unit = "point"
+possible = [0, 10]
+advised = [1, 3]
+status = "choice"
+
+[[setting]]
+key = "session.planned_difficulty_easy"
+kind = "integer"
+value = 3
+unit = "point"
+possible = [0, 10]
+advised = [2, 4]
+status = "choice"
+
+[[setting]]
+key = "session.planned_difficulty_medium"
+kind = "integer"
+value = 4
+unit = "point"
+possible = [0, 10]
+advised = [3, 5]
+status = "choice"
+
+[[setting]]
+key = "session.planned_difficulty_long"
+kind = "integer"
+value = 5
+unit = "point"
+possible = [0, 10]
+advised = [4, 6]
+status = "choice"
+
+[[setting]]
+key = "session.planned_difficulty_long_threshold_minutes"
+kind = "integer"
+value = 90
+unit = "minute"
+possible = [1, 600]
+advised = [60, 120]
+status = "choice"
+
+[[setting]]
+key = "session.planned_difficulty_key"
+kind = "integer"
+value = 6
+unit = "point"
+possible = [0, 10]
+advised = [5, 7]
+status = "choice"
+
+[[setting]]
+key = "session.planned_difficulty_hard_key"
+kind = "integer"
+value = 7
+unit = "point"
+possible = [0, 10]
+advised = [6, 8]
+status = "choice"
+
+[[setting]]
+key = "session.planned_difficulty_taper_reminder_drop"
+kind = "integer"
+value = 1
+unit = "point"
+possible = [0, 10]
+advised = [0, 2]
+status = "choice"
+
+[[setting]]
+key = "session.planned_difficulty_race"
+kind = "integer"
+value = 8
+unit = "point"
+possible = [0, 10]
+advised = [7, 10]
+status = "choice"
+
+# ---- Strength ----
+
+[[setting]]
+key = "strength.successes_to_progress"
+kind = "integer"
+value = 2
+unit = "count"
+possible = [1, 10]
+advised = [1, 4]
+status = "choice"
+
+[[setting]]
+key = "strength.tendon_min_days"
+kind = "integer"
+value = 14
+unit = "day"
+possible = [0, 90]
+advised = [7, 28]
+status = "choice"
+
+[[setting]]
+key = "strength.forget_days"
+kind = "integer"
+value = 28
+unit = "day"
+possible = [1, 365]
+advised = [14, 42]
+status = "choice"
+
+[[setting]]
+key = "strength.exercises_max"
+kind = "integer"
+value = 5
+unit = "count"
+possible = [1, 20]
+advised = [3, 8]
+status = "choice"
+
+[[setting]]
+key = "strength.session_max_minutes"
+kind = "integer"
+value = 25
+unit = "minute"
+possible = [5, 120]
+advised = [15, 40]
+status = "choice"
+
+[[setting]]
+key = "strength.after_session_max_minutes"
+kind = "integer"
+value = 15
+unit = "minute"
+possible = [1, 60]
+advised = [10, 20]
+status = "choice"
+
+[[setting]]
+key = "strength.seconds_per_rep"
+kind = "integer"
+value = 3
+unit = "second"
+possible = [1, 10]
+advised = [2, 4]
+status = "choice"
+
+[[setting]]
+key = "strength.sessions_per_week"
+kind = "integer"
+value = 2
+unit = "sessions_per_week"
+possible = [0, 7]
+advised = [1, 3]
+status = "choice"
+
+[[setting]]
+key = "strength.usual_day_preference"
+kind = "number"
+value = 1.5
+unit = "none"
+possible = [0.0, 10.0]
+advised = [0.75, 2.25]
+status = "choice"
+
+[[setting]]
+key = "strength.after_session_cost"
+kind = "number"
+value = 3.0
+unit = "none"
+possible = [0.0, 100.0]
+advised = [1.5, 4.5]
+status = "choice"
+
+[[setting]]
+key = "strength.too_hard_margin"
+kind = "integer"
+value = 2
+unit = "point"
+possible = [0, 10]
+advised = [1, 3]
+status = "choice"
+
+[[setting]]
+key = "strength.ski_prep_weeks"
+kind = "integer"
+value = 8
+unit = "week"
+possible = [0, 52]
+advised = [4, 12]
+status = "practice"
+
+# ---- Time of day ----
+
+[[setting]]
+key = "moment.slot_step_minutes"
+kind = "integer"
+value = 30
+unit = "minute"
+possible = [5, 120]
+advised = [15, 60]
+status = "choice"
+
+[[setting]]
+key = "moment.taste_like"
+kind = "number"
+value = 1.0
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.9, 1.0]
+status = "choice"
+
+[[setting]]
+key = "moment.taste_possible"
+kind = "number"
+value = 0.85
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.6, 0.95]
+status = "choice"
+
+[[setting]]
+key = "moment.taste_last_resort"
+kind = "number"
+value = 0.3
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.1, 0.5]
+status = "choice"
+
+[[setting]]
+key = "moment.night_short_factor"
+kind = "number"
+value = 0.92
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.8, 1.0]
+status = "choice"
+
+[[setting]]
+key = "moment.night_long_factor"
+kind = "number"
+value = 0.3
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.1, 0.5]
+status = "choice"
+
+[[setting]]
+key = "moment.heat_short_factor"
+kind = "number"
+value = 1.0
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.8, 1.0]
+status = "choice"
+
+[[setting]]
+key = "moment.heat_long_factor"
+kind = "number"
+value = 0.35
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.2, 0.6]
+status = "choice"
+
+[[setting]]
+key = "moment.short_session_minutes"
+kind = "integer"
+value = 30
+unit = "minute"
+possible = [1, 600]
+advised = [20, 45]
+status = "choice"
+
+[[setting]]
+key = "moment.long_session_minutes"
+kind = "integer"
+value = 120
+unit = "minute"
+possible = [1, 1440]
+advised = [90, 180]
+status = "choice"
+
+[[setting]]
+key = "moment.wait_factor"
+kind = "number"
+value = 0.99
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.95, 1.0]
+status = "choice"
+
+[[setting]]
+key = "moment.lost_minute_factor"
+kind = "number"
+value = 0.98
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.95, 0.99]
+status = "choice"
+
+[[setting]]
+key = "moment.night_sun_height_degrees"
+kind = "number"
+value = -4.0
+unit = "degree"
+possible = [-18.0, 0.0]
+advised = [-6.0, -2.0]
+status = "choice"
+
+[[setting]]
+key = "moment.heat_season_start_degrees"
+kind = "number"
+value = 48.0
+unit = "degree"
+possible = [0.0, 90.0]
+advised = [40.0, 55.0]
+status = "choice"
+
+[[setting]]
+key = "moment.heat_season_full_degrees"
+kind = "number"
+value = 68.0
+unit = "degree"
+possible = [0.0, 90.0]
+advised = [60.0, 75.0]
+status = "choice"
+
+[[setting]]
+key = "moment.heat_lag_days"
+kind = "integer"
+value = 24
+unit = "day"
+possible = [0, 90]
+advised = [12, 36]
+status = "choice"
+
+[[setting]]
+key = "moment.heat_peak_hours_after_noon"
+kind = "number"
+value = 2.5
+unit = "hour"
+possible = [0.0, 12.0]
+advised = [1.5, 3.5]
+status = "choice"
+
+[[setting]]
+key = "moment.heat_spread_hours"
+kind = "number"
+value = 3.0
+unit = "hour"
+possible = [0.5, 12.0]
+advised = [2.0, 4.5]
+status = "choice"
+
+# ---- Special rules ----
+
+[[setting]]
+key = "special.bike_marathon_min_km"
+kind = "number"
+value = 40.0
+unit = "km"
+possible = [0.0, 1000.0]
+advised = [30.0, 50.0]
+status = "practice"
+
+[[setting]]
+key = "special.bike_marathon_weeks"
+kind = "integer"
+value = 12
+unit = "week"
+possible = [1, 52]
+advised = [8, 16]
+status = "practice"
+
+[[setting]]
+key = "special.bike_marathon_bike_per_run"
+kind = "number"
+value = 0.5
+unit = "ratio"
+possible = [0.0, 10.0]
+advised = [0.25, 1.0]
+status = "practice"
+
+[[setting]]
+key = "special.night_long_night_percent"
+kind = "integer"
+value = 50
+unit = "percent"
+possible = [0, 100]
+advised = [30, 70]
+status = "practice"
+
+[[setting]]
+key = "special.night_long_max_minutes"
+kind = "integer"
+value = 60
+unit = "minute"
+possible = [1, 600]
+advised = [45, 90]
+status = "practice"
+
+# ---- Curves ----
+
+[[setting]]
+key = "curve.fatigue_body_weight"
+kind = "number"
+value = 0.385
+unit = "none"
+possible = [0.0, 100.0]
+advised = [0.19, 0.58]
+status = "trial"
+
+[[setting]]
+key = "curve.fatigue_same_sport_weight"
+kind = "number"
+value = 5.0
+unit = "none"
+possible = [0.0, 100.0]
+advised = [2.5, 7.5]
+status = "trial"
+
+[[setting]]
+key = "curve.fatigue_muscle_weight"
+kind = "number"
+value = 0.026
+unit = "none"
+possible = [0.0, 100.0]
+advised = [0.013, 0.039]
+status = "trial"
+
+[[setting]]
+key = "curve.fatigue_exponent"
+kind = "number"
+value = 0.951
+unit = "none"
+possible = [0.0, 3.0]
+advised = [0.7, 1.2]
+status = "trial"
+
+[[setting]]
+key = "curve.fatigue_impact_weight"
+kind = "number"
+value = 1.0
+unit = "none"
+possible = [0.0, 10.0]
+advised = [0.5, 1.5]
+status = "trial"
+
+[[setting]]
+key = "curve.fatigue_base_cost"
+kind = "number"
+value = 4.0
+unit = "none"
+possible = [0.0, 100.0]
+advised = [2.0, 6.0]
+status = "trial"
+
+[[setting]]
+key = "curve.fatigue_previous_week_weight"
+kind = "number"
+value = 0.25
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.1, 0.5]
+status = "trial"
+
+[[setting]]
+key = "curve.role_coef_key"
+kind = "number"
+value = 1.8
+unit = "ratio"
+possible = [0.0, 10.0]
+advised = [1.3, 2.3]
+status = "trial"
+
+[[setting]]
+key = "curve.role_coef_long"
+kind = "number"
+value = 1.2
+unit = "ratio"
+possible = [0.0, 10.0]
+advised = [1.0, 1.7]
+status = "trial"
+
+[[setting]]
+key = "curve.role_coef_hard"
+kind = "number"
+value = 2.0
+unit = "ratio"
+possible = [0.0, 10.0]
+advised = [1.5, 2.7]
+status = "trial"
+
+[[setting]]
+key = "curve.role_coef_other"
+kind = "number"
+value = 1.0
+unit = "ratio"
+possible = [0.0, 10.0]
+advised = [0.8, 1.2]
+status = "trial"
+
+[[setting]]
+key = "curve.body_recovery_easy_days"
+kind = "number"
+value = 1.0
+unit = "day"
+possible = [0.1, 14.0]
+advised = [0.5, 1.5]
+status = "source"
+source = "Stanley, Peake, Buchheit 2013"
+
+[[setting]]
+key = "curve.body_recovery_long_days"
+kind = "number"
+value = 1.5
+unit = "day"
+possible = [0.1, 14.0]
+advised = [1.0, 2.0]
+status = "choice"
+
+[[setting]]
+key = "curve.body_recovery_hard_days"
+kind = "number"
+value = 2.0
+unit = "day"
+possible = [0.1, 14.0]
+advised = [1.5, 3.0]
+status = "source"
+source = "Stanley, Peake, Buchheit 2013"
+
+[[setting]]
+key = "curve.muscle_recovery_days"
+kind = "number"
+value = 2.0
+unit = "day"
+possible = [0.1, 14.0]
+advised = [1.5, 3.0]
+status = "choice"
+
+[[setting]]
+key = "curve.muscle_recovery_impact_days"
+kind = "number"
+value = 3.0
+unit = "day"
+possible = [0.1, 14.0]
+advised = [2.0, 4.0]
+status = "choice"
+
+[[setting]]
+key = "curve.recovery_remaining_share"
+kind = "number"
+value = 0.1
+unit = "fraction"
+possible = [0.01, 0.99]
+advised = [0.05, 0.2]
+status = "choice"
+
+[[setting]]
+key = "curve.fatigue_threshold_easy"
+kind = "number"
+value = 2.5
+unit = "none"
+possible = [0.1, 20.0]
+advised = [1.5, 3.5]
+status = "trial"
+safety = true
+
+[[setting]]
+key = "curve.fatigue_threshold_long"
+kind = "number"
+value = 1.2
+unit = "none"
+possible = [0.1, 20.0]
+advised = [0.8, 1.6]
+status = "trial"
+safety = true
+
+[[setting]]
+key = "curve.fatigue_threshold_key"
+kind = "number"
+value = 1.0
+unit = "none"
+possible = [0.1, 20.0]
+advised = [0.7, 1.3]
+status = "trial"
+safety = true
+
+[[setting]]
+key = "curve.fatigue_threshold_hard"
+kind = "number"
+value = 1.0
+unit = "none"
+possible = [0.1, 20.0]
+advised = [0.7, 1.3]
+status = "trial"
+safety = true
+
+[[setting]]
+key = "curve.fatigue_threshold_factor"
+kind = "number"
+value = 1.0
+unit = "ratio"
+possible = [0.1, 10.0]
+advised = [0.7, 1.3]
+status = "trial"
+safety = true
+
+[[setting]]
+key = "curve.fatigue_wall"
+kind = "number"
+value = 1.0
+unit = "none"
+possible = [0.01, 100.0]
+advised = [0.5, 2.0]
+status = "trial"
+safety = true
+
+[[setting]]
+key = "curve.usual_duration_min_minutes"
+kind = "integer"
+value = 30
+unit = "minute"
+possible = [1, 600]
+advised = [20, 60]
+status = "trial"
+
+[[setting]]
+key = "curve.pain_time_constant_days"
+kind = "number"
+value = 12.5
+unit = "day"
+possible = [0.5, 365.0]
+advised = [7.0, 21.0]
+status = "practice"
+
+[[setting]]
+key = "curve.pain_threshold"
+kind = "number"
+value = 4.0
+unit = "point"
+possible = [0.5, 10.0]
+advised = [2.0, 5.0]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "curve.pain_lower_note_pull"
+kind = "number"
+value = 0.0
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.0, 0.3]
+status = "practice"
+safety = true
+
+[[setting]]
+key = "curve.installed_pain_days"
+kind = "integer"
+value = 21
+unit = "day"
+possible = [1, 365]
+advised = [14, 28]
+status = "trial"
+
+[[setting]]
+key = "curve.installed_pain_key_threshold"
+kind = "number"
+value = 2.0
+unit = "point"
+possible = [0.0, 10.0]
+advised = [1.0, 3.0]
+status = "trial"
+safety = true
+
+[[setting]]
+key = "curve.weariness_forget_days"
+kind = "integer"
+value = 21
+unit = "day"
+possible = [1, 365]
+advised = [14, 28]
+status = "choice"
+
+[[setting]]
+key = "curve.weariness_gain"
+kind = "number"
+value = 0.3
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.15, 0.5]
+status = "choice"
+
+[[setting]]
+key = "curve.weariness_pleasure_reference"
+kind = "number"
+value = 5.0
+unit = "point"
+possible = [0.0, 10.0]
+advised = [4.0, 6.0]
+status = "choice"
+
+[[setting]]
+key = "curve.weariness_min"
+kind = "number"
+value = -3.0
+unit = "point"
+possible = [-10.0, 0.0]
+advised = [-5.0, -1.0]
+status = "choice"
+
+[[setting]]
+key = "curve.weariness_max"
+kind = "number"
+value = 5.0
+unit = "point"
+possible = [0.0, 10.0]
+advised = [3.0, 7.0]
+status = "choice"
+
+[[setting]]
+key = "curve.default_pleasure"
+kind = "number"
+value = 7.0
+unit = "point"
+possible = [0.0, 10.0]
+advised = [5.0, 8.0]
+status = "trial"
+
+[[setting]]
+key = "curve.free_time_weight"
+kind = "number"
+value = 2.0
+unit = "none"
+possible = [0.0, 100.0]
+advised = [1.0, 3.0]
+status = "trial"
+
+[[setting]]
+key = "curve.free_time_long_exponent"
+kind = "number"
+value = 2.0
+unit = "none"
+possible = [0.0, 5.0]
+advised = [1.5, 2.5]
+status = "trial"
+
+[[setting]]
+key = "curve.free_time_fill_exponent"
+kind = "number"
+value = 1.0
+unit = "none"
+possible = [0.0, 5.0]
+advised = [0.5, 1.5]
+status = "trial"
+
+[[setting]]
+key = "curve.lost_minutes_cost_per_hour"
+kind = "number"
+value = 3.0
+unit = "per_hour"
+possible = [0.0, 1000.0]
+advised = [1.5, 4.5]
+status = "trial"
+
+[[setting]]
+key = "curve.no_room_lost_minutes"
+kind = "integer"
+value = 120
+unit = "minute"
+possible = [0, 1440]
+advised = [60, 180]
+status = "trial"
+
+[[setting]]
+key = "curve.hour_value"
+kind = "number"
+value = 4486.0
+unit = "per_hour"
+possible = [0.0, 100000.0]
+advised = [600.0, 6000.0]
+status = "trial"
+
+[[setting]]
+key = "curve.weariness_weight"
+kind = "number"
+value = 0.2
+unit = "none"
+possible = [0.0, 10.0]
+advised = [0.1, 0.3]
+status = "trial"
+
+[[setting]]
+key = "curve.duration_step_minutes"
+kind = "integer"
+value = 5
+unit = "minute"
+possible = [1, 60]
+advised = [1, 10]
+status = "trial"
+
+[[setting]]
+key = "curve.give_up_cost_per_hour"
+kind = "number"
+value = 10.0
+unit = "per_hour"
+possible = [0.0, 1000.0]
+advised = [5.0, 15.0]
+status = "trial"
+
+[[setting]]
+key = "curve.watch_margin_points"
+kind = "number"
+value = 0.5
+unit = "point"
+possible = [0.0, 5.0]
+advised = [0.25, 1.0]
+status = "trial"
+
+[[setting]]
+key = "curve.watch_melt_speed"
+kind = "number"
+value = 3.0
+unit = "count"
+possible = [0.1, 100.0]
+advised = [1.5, 5.0]
+status = "trial"
+
+[[setting]]
+key = "curve.unrated_ratio_return"
+kind = "number"
+value = 0.85
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.7, 0.95]
+status = "trial"
+
+# ---- Cleanly held duration and pace ----
+
+[[setting]]
+key = "held.slice_seconds"
+kind = "integer"
+value = 300
+unit = "second"
+possible = [30, 3600]
+advised = [180, 600]
+status = "choice"
+
+[[setting]]
+key = "held.warmup_slices"
+kind = "integer"
+value = 2
+unit = "count"
+possible = [0, 20]
+advised = [1, 3]
+status = "choice"
+
+[[setting]]
+key = "held.reference_slices"
+kind = "integer"
+value = 3
+unit = "count"
+possible = [1, 20]
+advised = [2, 5]
+status = "choice"
+
+[[setting]]
+key = "held.drop_share"
+kind = "number"
+value = 0.95
+unit = "fraction"
+possible = [0.5, 1.0]
+advised = [0.9, 0.98]
+status = "practice"
+
+[[setting]]
+key = "held.slope_distance_metres"
+kind = "integer"
+value = 60
+unit = "metre"
+possible = [1, 1000]
+advised = [30, 100]
+status = "choice"
+
+[[setting]]
+key = "held.slope_min_distance_metres"
+kind = "integer"
+value = 30
+unit = "metre"
+possible = [1, 1000]
+advised = [15, 45]
+status = "choice"
+
+[[setting]]
+key = "held.flat_max_grade"
+kind = "number"
+value = 0.015
+unit = "fraction"
+possible = [0.0, 1.0]
+advised = [0.01, 0.03]
+status = "choice"
+
+[[setting]]
+key = "held.running_cadence_min"
+kind = "integer"
+value = 140
+unit = "steps_per_min"
+possible = [0, 300]
+advised = [120, 160]
+status = "choice"
+
+[[setting]]
+key = "held.pause_max_seconds"
+kind = "integer"
+value = 30
+unit = "second"
+possible = [1, 600]
+advised = [15, 60]
+status = "choice"
+
+[[setting]]
+key = "held.window_days"
+kind = "integer"
+value = 42
+unit = "day"
+possible = [7, 365]
+advised = [28, 60]
+status = "choice"
+
+[[setting]]
+key = "held.min_runs"
+kind = "integer"
+value = 3
+unit = "count"
+possible = [1, 50]
+advised = [2, 5]
+status = "choice"
+
+[[setting]]
+key = "held.max_recordings"
+kind = "integer"
+value = 5
+unit = "count"
+possible = [1, 100]
+advised = [3, 10]
+status = "choice"
+
+[[setting]]
+key = "held.heat_celsius"
+kind = "number"
+value = 25.0
+unit = "celsius"
+possible = [-50.0, 60.0]
+advised = [20.0, 30.0]
+status = "choice"
+
+[[setting]]
+key = "held.pace_min"
+kind = "number"
+value = 3.0
+unit = "min_per_km"
+possible = [0.5, 60.0]
+advised = [2.5, 3.5]
+status = "choice"
+
+[[setting]]
+key = "held.pace_max"
+kind = "number"
+value = 11.0
+unit = "min_per_km"
+possible = [0.5, 60.0]
+advised = [9.0, 13.0]
+status = "choice"
+
+[[setting]]
+key = "held.pace_window_days"
+kind = "integer"
+value = 60
+unit = "day"
+possible = [7, 365]
+advised = [30, 90]
+status = "choice"
+
+[[setting]]
+key = "held.pace_min_run_minutes"
+kind = "integer"
+value = 15
+unit = "minute"
+possible = [1, 600]
+advised = [10, 20]
+status = "choice"
+
+[[setting]]
+key = "held.continuous_share_percent"
+kind = "integer"
+value = 80
+unit = "percent"
+possible = [0, 100]
+advised = [70, 90]
+status = "choice"
+
+[[setting]]
+key = "held.continuous_pace_max"
+kind = "number"
+value = 8.0
+unit = "min_per_km"
+possible = [0.5, 60.0]
+advised = [7.0, 9.0]
+status = "choice"
+
+# ---- Unrated sessions ----
+
+[[setting]]
+key = "unrated.grace_days"
+kind = "integer"
+value = 3
+unit = "day"
+possible = [0, 60]
+advised = [2, 7]
+status = "choice"
+safety = true
+
+# ---- Data limits (what a field may hold) ----
+
+[[setting]]
+key = "limits.title_chars"
+kind = "integer"
+value = 120
+unit = "characters"
+possible = [20, 1000]
+advised = [60, 200]
+status = "choice"
+
+[[setting]]
+key = "limits.text_chars"
+kind = "integer"
+value = 10000
+unit = "characters"
+possible = [200, 1000000]
+advised = [2000, 50000]
+status = "choice"
+
+[[setting]]
+key = "limits.session_minutes_max"
+kind = "integer"
+value = 1440
+unit = "minute"
+possible = [60, 10080]
+advised = [600, 1440]
+status = "choice"
+
+[[setting]]
+key = "limits.sessions_per_week_max"
+kind = "integer"
+value = 21
+unit = "sessions_per_week"
+possible = [1, 70]
+advised = [7, 28]
+status = "choice"
+
+[[setting]]
+key = "limits.sessions_per_day_max"
+kind = "integer"
+value = 10
+unit = "count"
+possible = [1, 50]
+advised = [3, 10]
+status = "choice"
+
+[[setting]]
+key = "limits.distance_m_max"
+kind = "integer"
+value = 100000
+unit = "metre"
+possible = [1000, 1000000]
+advised = [20000, 200000]
+status = "choice"
+
+[[setting]]
+key = "limits.birth_year_min"
+kind = "integer"
+value = 1900
+unit = "year"
+possible = [1800, 2000]
+advised = [1900, 1950]
+status = "choice"
+
+[[setting]]
+key = "limits.birth_year_max"
+kind = "integer"
+value = 2100
+unit = "year"
+possible = [2000, 3000]
+advised = [2030, 2200]
+status = "choice"
+
+[[setting]]
+key = "limits.rank_max"
+kind = "integer"
+value = 99
+unit = "count"
+possible = [5, 1000]
+advised = [20, 99]
+status = "choice"
+
+[[setting]]
+key = "limits.useful_minutes_min"
+kind = "integer"
+value = 5
+unit = "minute"
+possible = [1, 60]
+advised = [5, 15]
+status = "choice"
+
+[[setting]]
+key = "limits.useful_minutes_max"
+kind = "integer"
+value = 240
+unit = "minute"
+possible = [30, 1440]
+advised = [120, 480]
+status = "choice"
+
+[[setting]]
+key = "limits.list_items_max"
+kind = "integer"
+value = 50
+unit = "items"
+possible = [5, 1000]
+advised = [20, 100]
+status = "choice"
+
+[[setting]]
+key = "limits.goal_distance_km_max"
+kind = "number"
+value = 1000.0
+unit = "km"
+possible = [50.0, 100000.0]
+advised = [300.0, 5000.0]
+status = "choice"
+
+[[setting]]
+key = "limits.goal_elevation_m_max"
+kind = "integer"
+value = 30000
+unit = "metre"
+possible = [1000, 1000000]
+advised = [10000, 100000]
+status = "choice"
+
+[[setting]]
+key = "limits.goal_time_minutes_max"
+kind = "integer"
+value = 10000
+unit = "minute"
+possible = [600, 100000]
+advised = [3000, 20000]
+status = "choice"
+
+[[setting]]
+key = "limits.slots_max"
+kind = "integer"
+value = 28
+unit = "items"
+possible = [7, 200]
+advised = [14, 50]
+status = "choice"
+
+[[setting]]
+key = "limits.load_kg_max"
+kind = "number"
+value = 500.0
+unit = "kg"
+possible = [50.0, 2000.0]
+advised = [200.0, 800.0]
+status = "choice"
+
+[[setting]]
+key = "limits.content_items_max"
+kind = "integer"
+value = 40
+unit = "items"
+possible = [5, 500]
+advised = [20, 80]
+status = "choice"
+
+[[setting]]
+key = "limits.content_depth_max"
+kind = "integer"
+value = 3
+unit = "count"
+possible = [1, 10]
+advised = [2, 4]
+status = "choice"
+
+[[setting]]
+key = "limits.weather_temp_min_c"
+kind = "number"
+value = -80.0
+unit = "celsius"
+possible = [-100.0, -20.0]
+advised = [-90.0, -50.0]
+status = "choice"
+
+[[setting]]
+key = "limits.weather_temp_max_c"
+kind = "number"
+value = 60.0
+unit = "celsius"
+possible = [30.0, 100.0]
+advised = [50.0, 70.0]
+status = "choice"
+
+[[setting]]
+key = "limits.weather_wind_max_kmh"
+kind = "number"
+value = 500.0
+unit = "km_per_hour"
+possible = [100.0, 1000.0]
+advised = [300.0, 600.0]
+status = "choice"
+
+[[setting]]
+key = "limits.weather_rain_max_mm"
+kind = "number"
+value = 1000.0
+unit = "mm"
+possible = [50.0, 5000.0]
+advised = [300.0, 2000.0]
+status = "choice"
+
+# ---- Notes, notices and deletion ----
+
+[[setting]]
+key = "done.notable_previous_weeks"
+kind = "integer"
+value = 1
+unit = "week"
+possible = [0, 520]
+advised = [1, 2]
+status = "choice"
+
+[[setting]]
+key = "checkin.pain_alert_from"
+kind = "integer"
+value = 4
+unit = "point"
+possible = [1, 10]
+advised = [3, 6]
+status = "choice"
+safety = true
+
+[[setting]]
+key = "notice.minor_below_years"
+kind = "integer"
+value = 18
+unit = "year"
+possible = [10, 25]
+advised = [16, 18]
+status = "choice"
+
+[[setting]]
+key = "notice.senior_from_years"
+kind = "integer"
+value = 65
+unit = "year"
+possible = [40, 100]
+advised = [60, 75]
+status = "choice"
+
+[[setting]]
+key = "data.erase_after_days"
+kind = "integer"
+value = 7
+unit = "day"
+possible = [0, 365]
+advised = [7, 30]
+status = "choice"
+
+# ---- Backup ----
+
+[[setting]]
+key = "backup.daily_copies"
+kind = "integer"
+value = 7
+unit = "count"
+possible = [1, 365]
+advised = [3, 31]
+status = "choice"
+
+[[setting]]
+key = "backup.monthly_copies"
+kind = "integer"
+value = 12
+unit = "count"
+possible = [0, 240]
+advised = [6, 36]
+status = "choice"
+
+# ---- Speed targets (measured, never enforced) ----
+
+[[setting]]
+key = "perf.open_seconds_target"
+kind = "number"
+value = 0.1
+unit = "second"
+possible = [0.01, 10.0]
+advised = [0.05, 1.0]
+status = "choice"
+
+[[setting]]
+key = "perf.note_seconds_target"
+kind = "number"
+value = 0.2
+unit = "second"
+possible = [0.01, 10.0]
+advised = [0.05, 1.0]
+status = "choice"
+
+# ---- Languages ----
+
+[[setting]]
+key = "i18n.fallback_language"
+kind = "text"
+value = "en"
+unit = "none"
+status = "choice"

@@ -1,0 +1,130 @@
+[
+ {
+  "id": "elevation",
+  "kind": "number",
+  "unit": "metre",
+  "timer": null,
+  "asked_in_guided_mode": false,
+  "is_amount": false
+ },
+ {
+  "id": "intensity",
+  "kind": "text",
+  "unit": null,
+  "timer": null,
+  "asked_in_guided_mode": false,
+  "is_amount": false
+ },
+ {
+  "id": "perceived_effort",
+  "kind": "number",
+  "unit": "out_of_10",
+  "timer": null,
+  "asked_in_guided_mode": false,
+  "is_amount": false
+ },
+ {
+  "id": "heart_rate",
+  "kind": "number",
+  "unit": "bpm",
+  "timer": null,
+  "asked_in_guided_mode": false,
+  "is_amount": false
+ },
+ {
+  "id": "pace",
+  "kind": "text",
+  "unit": null,
+  "timer": null,
+  "asked_in_guided_mode": false,
+  "is_amount": false
+ },
+ {
+  "id": "speed",
+  "kind": "number",
+  "unit": "km_per_hour",
+  "timer": null,
+  "asked_in_guided_mode": false,
+  "is_amount": false
+ },
+ {
+  "id": "power",
+  "kind": "number",
+  "unit": "watt",
+  "timer": null,
+  "asked_in_guided_mode": false,
+  "is_amount": false
+ },
+ {
+  "id": "cadence",
+  "kind": "number",
+  "unit": "per_minute",
+  "timer": null,
+  "asked_in_guided_mode": false,
+  "is_amount": false
+ },
+ {
+  "id": "rest",
+  "kind": "number",
+  "unit": "second",
+  "timer": "rest",
+  "asked_in_guided_mode": false,
+  "is_amount": false
+ },
+ {
+  "id": "load",
+  "kind": "number",
+  "unit": "kilogram",
+  "timer": null,
+  "asked_in_guided_mode": true,
+  "is_amount": false
+ },
+ {
+  "id": "grade",
+  "kind": "text",
+  "unit": null,
+  "timer": null,
+  "asked_in_guided_mode": true,
+  "is_amount": false
+ },
+ {
+  "id": "duration",
+  "kind": "number",
+  "unit": "minute",
+  "timer": "effort",
+  "asked_in_guided_mode": false,
+  "is_amount": true
+ },
+ {
+  "id": "distance",
+  "kind": "number",
+  "unit": "kilometre",
+  "timer": null,
+  "asked_in_guided_mode": false,
+  "is_amount": true
+ },
+ {
+  "id": "repetitions",
+  "kind": "number",
+  "unit": null,
+  "timer": null,
+  "asked_in_guided_mode": true,
+  "is_amount": true
+ },
+ {
+  "id": "hold",
+  "kind": "number",
+  "unit": "second",
+  "timer": "effort",
+  "asked_in_guided_mode": true,
+  "is_amount": true
+ },
+ {
+  "id": "rest_before_next",
+  "kind": "number",
+  "unit": "second",
+  "timer": "rest_before_next",
+  "asked_in_guided_mode": false,
+  "is_amount": false
+ }
+]
