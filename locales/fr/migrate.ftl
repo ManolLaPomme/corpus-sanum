@@ -1,0 +1,19 @@
+## Migration tool (previous application's database).
+migrate-usage = Usage : corpus-migrate run <copie.sql> <dossier> [--today AAAA-MM-JJ] [--device ID] | corpus-migrate fake <fichier> [--people N] [--seed S]
+migrate-error = Erreur : { $detail }
+migrate-fake-written = Base fictive écrite dans { $path } ({ $count } personnes).
+migrate-person = { $id } : fichier écrit dans { $path } ; { $count } enregistrements de montre.
+migrate-written =     { $kind } : { $count }
+migrate-table = Table { $table } : { $read } lignes lues, { $written } reprises — { $reason }
+migrate-report-written = Rapport complet : { $path }
+migrate-why-none = reprise entière.
+migrate-why-users = seul le prénom est repris (le reste ne sert qu'au serveur).
+migrate-why-a-faire = seule la date de la première ligne est gardée (début du suivi).
+migrate-why-watch-setting = le réglage « garder les fichiers » n'existe plus : ils sont toujours gardés.
+migrate-why-reminders = pas de rappels dans la nouvelle application.
+migrate-why-recomputed = se recalcule.
+migrate-why-ai-keys = les clés d'IA sont chiffrées par le serveur : à saisir de nouveau.
+migrate-why-tokens = les jetons de la montre sont à refaire : relier la montre de nouveau.
+migrate-why-technical = donnée technique du serveur.
+migrate-why-knowledge = savoir commun, livré avec l'application (comparé, pas copié dans les fichiers des personnes).
+migrate-knowledge-missing = Savoir présent dans la base mais absent des données livrées ({ $table }) : { $id }

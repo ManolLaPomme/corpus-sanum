@@ -1,0 +1,19 @@
+## Migration tool (previous application's database).
+migrate-usage = Usage: corpus-migrate run <copy.sql> <folder> [--today YYYY-MM-DD] [--device ID] | corpus-migrate fake <file> [--people N] [--seed S]
+migrate-error = Error: { $detail }
+migrate-fake-written = Fictitious database written to { $path } ({ $count } people).
+migrate-person = { $id }: file written to { $path }; { $count } watch recordings.
+migrate-written =     { $kind }: { $count }
+migrate-table = Table { $table }: { $read } rows read, { $written } taken — { $reason }
+migrate-report-written = Full report: { $path }
+migrate-why-none = fully taken.
+migrate-why-users = only the first name is taken (the rest was for the server).
+migrate-why-a-faire = only the date of the first row is kept (start of follow-up).
+migrate-why-watch-setting = the “keep files” setting no longer exists: they are always kept.
+migrate-why-reminders = no reminders in the new app.
+migrate-why-recomputed = is recomputed.
+migrate-why-ai-keys = AI keys are encrypted by the server: enter them again.
+migrate-why-tokens = watch tokens must be redone: link the watch again.
+migrate-why-technical = technical server data.
+migrate-why-knowledge = shared knowledge, shipped with the app (compared, not copied into people's files).
+migrate-knowledge-missing = Knowledge in the database but missing from the shipped data ({ $table }): { $id }

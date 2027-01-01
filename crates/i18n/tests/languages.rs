@@ -79,10 +79,10 @@ fn sample(id: &str) -> Msg {
     for k in ["min", "max", "got", "current", "n", "count", "read", "written"] {
         m = m.num(k, 12.5);
     }
-    for k in ["field", "setting", "unit", "activity", "action", "kind", "table", "label"] {
+    for k in ["field", "setting", "unit", "activity", "action", "kind", "label", "help", "layer", "detail", "reason"] {
         m = m.msg(k, Msg::new("field-day"));
     }
-    for k in ["value", "id", "key", "name", "detail", "text", "path", "reason", "row"] {
+    for k in ["value", "id", "key", "name", "text", "path", "row", "table"] {
         m = m.text(k, "#42");
     }
     for k in ["day", "deadline", "date"] {
@@ -103,7 +103,7 @@ fn fake_language_reveals_no_forgotten_text() {
         let out = i.render(&sample(&id));
         // The fake language replaces every ASCII letter; any left comes from outside the language files.
         let left: String = out.replace("Corpus sanum", "").chars().filter(|c| c.is_ascii_alphabetic() && !kept.contains(c)).collect();
-        if !left.is_empty() || out.contains('[') {
+        if !left.is_empty() || out == format!("[{id}]") {
             plain.push(format!("{id}: {out} <{left}>"));
         }
     }
