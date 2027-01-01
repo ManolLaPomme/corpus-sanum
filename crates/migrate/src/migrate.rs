@@ -141,7 +141,7 @@ const CHECKIN_KIND: &[(&str, &str)] = &[
     ("point-etape", "milestone"),
 ];
 /// Questions of the "How are you?" questionnaire (`nouvelles`) -> fields of `checkin.record`.
-/// `fatigue` is a question the coach added: the same scale as the field.
+/// `fatigue` is a question the coach added, from 0 to 10.
 const HOW_ARE_YOU: &[(&str, &str)] = &[
     ("forme", "form"),
     ("fatigue", "fatigue"),
@@ -149,6 +149,16 @@ const HOW_ARE_YOU: &[(&str, &str)] = &[
     ("moral", "mood"),
     ("douleur", "general_pain"),
     ("mot", "word"),
+];
+const WELLBEING_TOP: f64 = 5.0; // fixed: top of the 1 to 5 scale
+const SCORE_TOP: f64 = 10.0; // fixed: top of the 0 to 10 scale
+/// Top of the scale of each of these fields.
+const SCALE_TOP: &[(&str, f64)] = &[
+    ("form", WELLBEING_TOP),
+    ("sleep", WELLBEING_TOP),
+    ("mood", WELLBEING_TOP),
+    ("fatigue", SCORE_TOP),
+    ("general_pain", SCORE_TOP),
 ];
 const HOW_ARE_YOU_KIND: &str = "nouvelles";
 
@@ -1221,16 +1231,32 @@ fn migrate_person(tables: &BTreeMap<String, Table>, u: &Row, w: &mut Writer) -> 
         put(&mut rec, "questions", r.json("questions"));
         if let Some(a) = r.json("reponses").and_then(|v| v.as_object().cloned()) {
             let how = r.get("genre") == Some(HOW_ARE_YOU_KIND);
-            let (mut rest, mut zones) = (Map::new(), vec![]);
+            // A question asked on another scale than the field's stays a plain answer:
+            // its question, kept with it, says how to read it.
+            let same_scale = |question: &str, field: &str| {
+                let asked = rec
+                    .get("questions")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .find(|q| q["id"] == question)
+                    .and_then(|q| q["max"].as_f64());
+                let field_top = SCALE_TOP.iter().find(|(f, _)| *f == field).map(|(_, t)| *t);
+                asked.is_none() || asked == field_top
+            };
+            let (mut rest, mut zones, mut fields) = (Map::new(), vec![], Map::new());
             for (k, v) in a {
                 if let Some(z) = zone_answer(&k, &v) {
                     zones.push(z);
-                } else if let (true, Some(f)) = (how, find(HOW_ARE_YOU, &k)) {
-                    rec.insert(f.into(), v);
+                } else if let (true, Some(f)) =
+                    (how, find(HOW_ARE_YOU, &k).filter(|f| same_scale(&k, f)))
+                {
+                    fields.insert(f.into(), v);
                 } else {
                     rest.insert(k, v);
                 }
             }
+            rec.extend(fields);
             if !zones.is_empty() {
                 rec.insert("zones".into(), Value::Array(zones));
             }

@@ -62,7 +62,7 @@ pub fn register(v: &mut Vec<ActionSpec>) {
             opt("form", CHECKIN),
             opt("sleep", CHECKIN),
             opt("mood", CHECKIN),
-            opt("fatigue", CHECKIN),
+            opt("fatigue", SCORE),
             opt("general_pain", SCORE),
             opt("word", LONG_TEXT),
             opt(

@@ -429,6 +429,16 @@ pub fn generate(people: usize, seed: u64) -> (String, Expected) {
             (
                 None,
                 Fact {
+                    rubrique: "a-la-demande",
+                    old: json!({"du": "2027-03-01", "au": "2027-03-05"}),
+                    rubric: "period",
+                    content: json!({"from": "2027-03-01", "to": "2027-03-05"}),
+                    kept: vec![],
+                },
+            ),
+            (
+                None,
+                Fact {
                     rubrique: "note",
                     old: json!({}),
                     rubric: "note",
@@ -873,13 +883,23 @@ pub fn generate(people: usize, seed: u64) -> (String, Expected) {
                 e["mood"] = json!(mood);
                 e["general_pain"] = json!(pain);
                 e["word"] = json!(word);
+                if k % 9 == 0 {
+                    // Asked on another scale: it must not enter the field, even when it would fit.
+                    let question = json!({"id": "moral", "genre": "echelle", "texte": "Ton moral ?", "min": 0, "max": 10});
+                    e["questions"].as_array_mut().unwrap().push(question);
+                    e.as_object_mut().unwrap().remove("mood");
+                }
                 e["zones"] = json!([{"health": format!("@{{faits:{health_id}}}"), "zone": zone_of_health, "score": zone}]);
                 let mut a = json!({"forme": form, "sommeil": sleep, "moral": mood, "douleur": pain, (format!("zone-{health_id}")): zone, "mot": word});
                 if k % 2 == 0 {
-                    a["fatigue"] = json!(4);
-                    e["fatigue"] = json!(4);
+                    let tired = rng.random_range(0..11);
+                    a["fatigue"] = json!(tired);
+                    e["fatigue"] = json!(tired);
                     a["q-coach"] = json!("oui");
                     e["answers"] = json!({"q-coach": "oui"});
+                }
+                if k % 9 == 0 {
+                    e["answers"]["moral"] = json!(mood);
                 }
                 a
             } else {
@@ -935,10 +955,7 @@ pub fn generate(people: usize, seed: u64) -> (String, Expected) {
                     s(kind.0),
                     s("Comment ça va ?"),
                     reason,
-                    s(
-                        json!([{"id": "forme", "genre": "echelle", "texte": "Ta forme ?"}])
-                            .to_string(),
-                    ),
+                    s(e["questions"].to_string()),
                     s("appli"),
                     s(format!("2026-10-{:02}", 1 + k % 28)),
                     s(&c.dump),

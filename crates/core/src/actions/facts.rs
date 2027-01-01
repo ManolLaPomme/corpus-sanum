@@ -219,7 +219,7 @@ pub static RUBRICS: &[Rubric] = &[
         id: "period",
         single: false,
         fields: &[
-            req("name", TITLE),
+            opt("name", TITLE),
             opt("activity", Ty::Activity),
             req("from", Ty::Date),
             opt("to", Ty::Date),
