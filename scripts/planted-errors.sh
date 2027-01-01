@@ -36,7 +36,7 @@ plant "concurrent days not kept (last writer wins)" crates/core/src/doc.rs \
 plant "goal replaced twice not reported" crates/core/src/conflicts.rs \
     'if ids.len() > 1 {' 'if ids.len() > 99 {' $T -p corpus-core --test conflicts
 plant "warnings skipped" crates/core/src/actions/mod.rs \
-    'if open.is_empty() { Ok(()) } else { Err(Stop::Confirm(open)) }' 'let _ = open; Ok(())' $T -p corpus-core --test actions
+    'Err(Stop::Confirm(open))' 'Ok(())' $T -p corpus-core --test actions
 plant "import forgets the notices already given" crates/core/src/export.rs \
     '(SHOWN, &data[SHOWN])' '(SHOWN, &serde_json::Value::Null)' $T -p corpus-core --test export_import
 plant "file written in place (no temporary file)" crates/core/src/store.rs \

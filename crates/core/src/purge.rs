@@ -250,7 +250,6 @@ fn clean_copies(store: &mut Store) -> Result<()> {
     );
     if let Some(dir) = store.dir.clone() {
         // The file was just written from the trimmed document; its previous version was not.
-        store.save()?;
         let prev = dir.join(format!("{}.prev", crate::store::FILE));
         if prev.exists() {
             std::fs::remove_file(&prev)?;
