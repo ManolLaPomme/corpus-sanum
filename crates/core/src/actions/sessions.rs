@@ -131,17 +131,17 @@ fn check_slot(x: &Exec, id: Option<&str>, day: &str, time: Option<&str>, day_cha
     }
     let Some(time) = time else { return Ok(()) };
     let doc = x.doc();
-    for other in doc.ids(Kind::Planned) {
-        if Some(other.as_str()) == id || !doc.live(Kind::Planned, &other) {
-            continue;
+    let (day, time) = (json!(day), json!(time));
+    let mut clash = false;
+    doc.each_field(Kind::Planned, "state", |other, state| {
+        if clash || Some(other) == id || state.as_ref().is_some_and(|s| s == "cancelled") || !doc.live(Kind::Planned, other) {
+            return;
         }
-        let v = doc.view(Kind::Planned, &other).unwrap_or_default();
-        if v["state"] == "cancelled" {
-            continue;
-        }
-        if v["day"] == day && v["time"] == time {
-            return Err(refuse("refused-same-time"));
-        }
+        let same = |f: &str, v: &Value| doc.mv_heads(Kind::Planned, other, f).iter().any(|h| h.1 == *v);
+        clash = same("time", &time) && same("day", &day);
+    });
+    if clash {
+        return Err(refuse("refused-same-time"));
     }
     Ok(())
 }
@@ -228,17 +228,15 @@ fn check_done(x: &mut Exec, id: Option<&str>, r: &Map<String, Value>) -> Result<
     let planned = r.get("planned").and_then(Value::as_str).map(String::from);
     let watch = r.get("watch_activity").and_then(Value::as_str).map(String::from);
     let mut clash: Option<&'static str> = None;
-    x.doc().each(Kind::Done, |other, d| {
-        if Some(other) == id || d.get("deleted_at").is_some_and(|v| !v.is_null()) {
-            return;
-        }
-        if planned.is_some() && d.get("planned").and_then(Value::as_str) == planned.as_deref() {
-            clash = Some("refused-planned-already-noted");
-        }
-        if watch.is_some() && d.get("watch_activity").and_then(Value::as_str) == watch.as_deref() {
-            clash = Some("refused-watch-activity-already-noted");
-        }
-    });
+    // Only the two fields that must stay unique are read.
+    for (field, value, msg) in [("planned", &planned, "refused-planned-already-noted"), ("watch_activity", &watch, "refused-watch-activity-already-noted")] {
+        let Some(value) = value else { continue };
+        x.doc().each_field(Kind::Done, field, |other, v| {
+            if Some(other) != id && v.as_ref().and_then(Value::as_str) == Some(value.as_str()) && x.doc().live(Kind::Done, other) {
+                clash = Some(msg);
+            }
+        });
+    }
     if let Some(c) = clash {
         return Err(refuse(c));
     }
