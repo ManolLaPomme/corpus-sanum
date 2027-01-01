@@ -141,8 +141,10 @@ const CHECKIN_KIND: &[(&str, &str)] = &[
     ("point-etape", "milestone"),
 ];
 /// Questions of the "How are you?" questionnaire (`nouvelles`) -> fields of `checkin.record`.
+/// `fatigue` is a question the coach added: the same scale as the field.
 const HOW_ARE_YOU: &[(&str, &str)] = &[
     ("forme", "form"),
+    ("fatigue", "fatigue"),
     ("sommeil", "sleep"),
     ("moral", "mood"),
     ("douleur", "general_pain"),

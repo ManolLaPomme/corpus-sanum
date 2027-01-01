@@ -877,7 +877,9 @@ pub fn generate(people: usize, seed: u64) -> (String, Expected) {
                 let mut a = json!({"forme": form, "sommeil": sleep, "moral": mood, "douleur": pain, (format!("zone-{health_id}")): zone, "mot": word});
                 if k % 2 == 0 {
                     a["fatigue"] = json!(4);
-                    e["answers"] = json!({"fatigue": 4});
+                    e["fatigue"] = json!(4);
+                    a["q-coach"] = json!("oui");
+                    e["answers"] = json!({"q-coach": "oui"});
                 }
                 a
             } else {
