@@ -4,10 +4,18 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
           targets: aarch64-linux-android, aarch64-apple-ios
       - run: cargo install cargo-deny --locked
-      - run: scripts/check.sh
+      - name: scripts/check.sh
+        shell: bash
+        run: |
+          set -o pipefail
+          scripts/check.sh 2>&1 | tee check.log || {
+            # Show the failing lines on the run's page.
+            grep -E -A4 "^error|FAILED|panicked at" check.log | grep -v "^--$" | head -n 30 | sed 's/^/::error::/'
+            exit 1
+          }
