@@ -111,7 +111,7 @@ pub fn generate(people: usize, seed: u64) -> (String, Expected) {
             ],
             vec![
                 s(&user),
-                s(format!("{user}@example.invalid")),
+                s(format!("{user}-adresse-fictive")),
                 s(format!("Prénom{p}")),
                 None,
                 s("f"),
@@ -548,7 +548,7 @@ pub fn generate(people: usize, seed: u64) -> (String, Expected) {
                 s(id()),
                 s(&user),
                 s("api"),
-                s("https://ai.example.invalid"),
+                s("serveur-ia-fictif"),
                 s("model-x"),
                 s("chiffre-fictif"),
                 s("t"),

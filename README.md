@@ -6,7 +6,7 @@ that fits. It works without a server, without an account and without AI.
 
 This repository holds **step 1: the core, without any screen**. It contains:
 
-- **the person's data**: one [Loro](https://loro.dev) file per person. Loro is a
+- **the person's data**: one Loro file per person. Loro is a
   library that merges changes made on several devices;
 - **the action catalogue**: the only way to change the data. Screens, the AI and
   the connector will all use it;
@@ -97,14 +97,14 @@ Tests that draw cases at random use fixed seeds, so a failure can be replayed.
 
 1. Copy `locales/en/` to `locales/<code>/`. The folder name is the language
    code, for example `de`, `pt-BR` or `ar`.
-2. Translate the values in the `.ftl` files ([Fluent](https://projectfluent.org)
+2. Translate the values in the `.ftl` files (Fluent
    syntax). Keep every message id and every `{ $variable }` as it is.
 3. That's all. Nothing changes in the code: `corpus --lang de …` uses the new
    folder. A text missing from your files is shown in the fallback language
    (the setting `i18n.fallback_language`, English by default).
 
 Numbers, dates and the reading direction (left to right or right to left) come
-from the Unicode data of the [ICU4X](https://github.com/unicode-org/icu4x)
+from the Unicode data of the ICU4X
 library, so they need no translation.
 
 To find text that was written in the code instead of the language files, run
