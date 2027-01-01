@@ -11,8 +11,12 @@
 //! after depend on the point, so nothing is ever refused. If changes were
 //! written at the same time as the point, Loro keeps the history; the trim is
 //! then detected as ineffective and the leader starts a new round.
-//! After an effective trim, the previous file version, the format copies and
-//! the known backups are cleaned too.
+//! After an effective trim, the previous file version and the known backups
+//! are cleaned too ([`crate::cleanup`]).
+//!
+//! Erasing wins over a change made elsewhere at the same time: a fact that
+//! took over from an erased fact (its successor, written by another device
+//! before it knew) is erased as well, on every device that sees it.
 
 use crate::ctx::Ctx;
 use crate::doc::{Kind, PURGES, PersonDoc};
@@ -26,12 +30,73 @@ pub const REQUESTS: &str = "purge_requests";
 
 use crate::hex::{decode as unhex, encode as hex};
 
-/// Record a request to erase these records for real (ids only).
-pub fn request(doc: &PersonDoc, ctx: &Ctx, req_id: &str, kind: Kind, ids: &[String]) -> Result<()> {
-    let v =
-        json!({"kind": kind.as_str(), "ids": ids, "at": ctx.stamp(), "by": ctx.author.as_str()});
-    doc.loro.get_map(REQUESTS).insert(req_id, to_loro(&v))?;
+/// Erase these records now and record a request to drop them from the history
+/// everywhere (ids and watch file names only, never the content).
+pub fn erase(store: &mut Store, ctx: &Ctx, kind: Kind, ids: &[String]) -> Result<()> {
+    let mut files = vec![];
+    for id in ids {
+        if kind == Kind::Done {
+            let watch = store.doc.field(Kind::Done, id, "watch_activity");
+            for name in
+                std::iter::once(id.clone()).chain(watch.and_then(|w| w.as_str().map(String::from)))
+            {
+                files.push(crate::store::watch_file_name(&name));
+            }
+        }
+        store.doc.remove_record(kind, id)?;
+    }
+    let v = json!({"kind": kind.as_str(), "ids": ids, "files": files, "at": ctx.stamp(), "by": ctx.author.as_str()});
+    let req_id = store.ids.id();
+    store
+        .doc
+        .loro
+        .get_map(REQUESTS)
+        .insert(&req_id, to_loro(&v))?;
+    // Backup copies have no history: they can be cleaned at once.
+    store.mark(&crate::cleanup::Pending::scrub());
     Ok(())
+}
+
+/// Watch recordings of erased sessions (file names).
+pub fn erased_files(doc: &PersonDoc) -> Vec<String> {
+    doc.simple_root(REQUESTS)
+        .values()
+        .flat_map(|r| r["files"].as_array().cloned().unwrap_or_default())
+        .filter_map(|f| f.as_str().map(String::from))
+        .collect()
+}
+
+/// Facts that took over from an erased fact, arrived since: erase them too.
+fn extend(store: &mut Store, ctx: &Ctx) -> Result<bool> {
+    let mut gone: Vec<String> = erased(&store.doc)
+        .into_iter()
+        .filter(|(k, _)| *k == Kind::Fact)
+        .map(|x| x.1)
+        .collect();
+    let mut more: Vec<String> = vec![];
+    loop {
+        let mut found = vec![];
+        store.doc.each_field(Kind::Fact, "replaces", |id, r| {
+            if r.as_ref()
+                .and_then(|v| v.as_str())
+                .is_some_and(|r| gone.iter().any(|g| g == r))
+                && !gone.iter().any(|g| g == id)
+            {
+                found.push(id.to_string());
+            }
+        });
+        if found.is_empty() {
+            break;
+        }
+        gone.extend(found.iter().cloned());
+        more.extend(found);
+    }
+    if more.is_empty() {
+        return Ok(false);
+    }
+    erase(store, ctx, Kind::Fact, &more)?;
+    store.doc.commit(ctx, "purge.extend");
+    Ok(true)
 }
 
 /// All records ever erased: (kind, id).
@@ -116,6 +181,7 @@ pub fn step(store: &mut Store, ctx: &Ctx) -> Result<bool> {
         return Ok(false);
     }
     let leader = active.first().cloned().unwrap_or_default();
+    changed |= extend(store, ctx)?;
     let mut tried: Vec<String> = vec![];
     loop {
         let rs = rounds(&store.doc);
@@ -147,10 +213,9 @@ pub fn step(store: &mut Store, ctx: &Ctx) -> Result<bool> {
             tried.push(r.id.clone());
             let mut effective = reached(&store.doc, &point);
             if !effective {
+                // Noted before trimming: the old history must not stay in the copies.
+                store.mark(&crate::cleanup::Pending::scrub());
                 effective = trim(store, &point)?;
-                if effective {
-                    clean_copies(store)?;
-                }
                 changed = true;
             }
             if me == leader && r.ok.is_none() {
@@ -240,44 +305,6 @@ pub fn scrub_copy(
     Ok(out)
 }
 
-/// After an effective trim: the previous version and the copies still hold the history.
-fn clean_copies(store: &mut Store) -> Result<()> {
-    let erased = erased(&store.doc);
-    let ctx = Ctx::new(
-        chrono::NaiveDateTime::default(),
-        crate::Author::App,
-        &store.local.device,
-    );
-    if let Some(dir) = store.dir.clone() {
-        // The file was just written from the trimmed document; its previous version was not.
-        let prev = dir.join(format!("{}.prev", crate::store::FILE));
-        if prev.exists() {
-            std::fs::remove_file(&prev)?;
-        }
-        for e in std::fs::read_dir(&dir)?.flatten() {
-            let p = e.path();
-            let name = p
-                .file_name()
-                .and_then(|n| n.to_str())
-                .unwrap_or_default()
-                .to_string();
-            if name.starts_with("person.format-") && name.ends_with(".loro") {
-                let b = std::fs::read(&p)?;
-                let clean = scrub_copy(&b, &erased, store.ids.peer(), &ctx)?;
-                crate::store::safe_write(&p, &clean, |_| true)?;
-                let pp = dir.join(format!("{name}.prev"));
-                if pp.exists() {
-                    std::fs::remove_file(pp)?;
-                }
-            }
-        }
-    }
-    for b in store.local.backup_dirs.clone() {
-        crate::backup::scrub_backups(&b, &store.doc.person(), &erased, store.ids.peer(), &ctx)?;
-    }
-    Ok(())
-}
-
 /// Facts linked by replacement to `id` (the whole history of one thing).
 pub fn fact_chain(doc: &PersonDoc, id: &str) -> Vec<String> {
     let mut links: Vec<(String, Option<String>)> = vec![];
@@ -308,6 +335,16 @@ pub fn fact_chain(doc: &PersonDoc, id: &str) -> Vec<String> {
     }
     set.sort();
     set
+}
+
+/// Erased records whose text may still be in this device's history: their
+/// deletion point is not reached here yet.
+pub fn history_holds_erased(doc: &PersonDoc) -> bool {
+    let rs = rounds(doc);
+    doc.simple_root(REQUESTS).keys().any(|req| {
+        !rs.iter()
+            .any(|r| r.covers.contains(req) && r.point.as_ref().is_some_and(|p| reached(doc, p)))
+    })
 }
 
 pub fn pending(doc: &PersonDoc) -> bool {

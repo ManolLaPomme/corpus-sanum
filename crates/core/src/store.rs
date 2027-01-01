@@ -4,25 +4,34 @@
 //! <dir>/person.loro        the person's file (Loro snapshot)
 //! <dir>/person.loro.prev   the version before (kept by safe writing)
 //! <dir>/person.loro.tmp    only while writing
-//! <dir>/person.format-N.loro  copy taken before a format change
-//! <dir>/local.json         this device only: device id, known backup folders
+//! <dir>/person.loro.damaged-N  a damaged file, set aside (never read again)
+//! <dir>/local.json         this device only: device id, backup folders, cleanups to do
 //! <dir>/watch/             watch recordings (never change; not in the Loro file)
 //! <dir>/cache/             recomputed data (plan, indicators): may be deleted
 //! ```
 //!
 //! Safe writing: write the new version next to the file, flush it, read it
 //! back and check it, then move the current file to `.prev` and the new one
-//! in place. On opening, the first readable of current, `.tmp`, `.prev` wins.
+//! in place. On opening, a damaged current file is set aside under another
+//! name (so it never replaces the version before), the person is told, and
+//! the first readable of `.tmp` and `.prev` is opened.
+//!
+//! Replacing the whole file (delete everything, a new generation received, a
+//! fresh copy after removal) follows one order: build the new copy, check it,
+//! save it, and only then clean what the old one left (see [`crate::cleanup`]).
 
 use crate::actions::{self, Request, Response};
 use crate::checks::{NoEngine, PlanChecks};
-use crate::ctx::Ctx;
+use crate::cleanup::Pending;
+use crate::ctx::{Author, Ctx};
 use crate::doc::{DEVICES, PersonDoc};
 use crate::error::{CoreError, Result};
 use crate::ids::IdGen;
+use crate::msg::Msg;
 use loro::ExportMode;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+use std::collections::BTreeMap;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -31,6 +40,7 @@ pub const FILE: &str = "person.loro";
 pub const LOCAL: &str = "local.json";
 pub const WATCH_DIR: &str = "watch";
 pub const CACHE_DIR: &str = "cache";
+pub const DAMAGED: &str = ".damaged-";
 
 /// What this device keeps for itself (never synced, never exported).
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -38,12 +48,19 @@ pub struct Local {
     pub device: String,
     #[serde(default)]
     pub device_name: String,
-    /// Backup folders this device has written to (scrubbed on delete).
+    /// Backup folders this device has written to (cleaned on erase and delete).
     #[serde(default)]
     pub backup_dirs: Vec<PathBuf>,
     /// Last version heard from each other device (hex), to send only what it lacks.
     #[serde(default)]
-    pub peers: std::collections::BTreeMap<String, String>,
+    pub peers: BTreeMap<String, String>,
+    /// Cleanups not finished yet, per folder (empty path: this device's folder).
+    #[serde(default)]
+    pub pending: BTreeMap<PathBuf, Pending>,
+    /// When this device first saw each deleted record (`kind/id` -> time), for the
+    /// days before erasing it for good.
+    #[serde(default)]
+    pub deleted_seen: BTreeMap<String, String>,
 }
 
 pub struct Store {
@@ -53,8 +70,8 @@ pub struct Store {
     pub local: Local,
     pub ids: IdGen,
     pub checks: Box<dyn PlanChecks>,
-    /// Person id kept while the file is empty after a reset (new generation coming).
-    pub reset_person: Option<String>,
+    /// Things to tell the person about the files (damaged file set aside...), filled on opening.
+    pub notices: Vec<Msg>,
 }
 
 fn with_ext(p: &Path, ext: &str) -> PathBuf {
@@ -88,18 +105,41 @@ pub fn safe_write(path: &Path, bytes: &[u8], check: impl Fn(&[u8]) -> bool) -> R
     Ok(())
 }
 
-/// Read the first readable version among current, `.tmp`, `.prev`.
-pub fn safe_read(path: &Path, check: impl Fn(&[u8]) -> bool) -> Result<Vec<u8>> {
-    for p in [
-        path.to_path_buf(),
-        with_ext(path, ".tmp"),
-        with_ext(path, ".prev"),
-    ] {
-        if let Ok(b) = fs::read(&p)
-            && check(&b)
-        {
-            return Ok(b);
+/// Read the current version. A damaged current file is moved aside (never read,
+/// never written over); then `.tmp` (a finished write not yet moved in place) or
+/// `.prev` is read. Returns the bytes and the notices for the person.
+pub fn safe_read(path: &Path, check: impl Fn(&[u8]) -> bool) -> Result<(Vec<u8>, Vec<Msg>)> {
+    let mut notices = vec![];
+    match fs::read(path) {
+        Ok(b) if check(&b) => return Ok((b, notices)),
+        Ok(_) => {
+            let aside = (1..)
+                .map(|n| with_ext(path, &format!("{DAMAGED}{n}")))
+                .find(|p| !p.exists())
+                .unwrap_or_default();
+            fs::rename(path, &aside)?;
+            notices
+                .push(Msg::new("notice-file-damaged").text("path", &aside.display().to_string()));
         }
+        Err(_) => {}
+    }
+    let tmp = with_ext(path, ".tmp");
+    if let Ok(b) = fs::read(&tmp)
+        && check(&b)
+    {
+        // A write that was checked but not moved in place: finish it.
+        fs::rename(&tmp, path)?;
+        return Ok((b, notices));
+    }
+    if let Ok(b) = fs::read(with_ext(path, ".prev"))
+        && check(&b)
+    {
+        if notices.is_empty() {
+            notices.push(Msg::new("notice-previous-version-opened"));
+        }
+        // It becomes the current version again; the version before stays as it is.
+        safe_write(path, &b, &check)?;
+        return Ok((b, notices));
     }
     Err(CoreError::Corrupt(format!(
         "no readable version of {}",
@@ -128,23 +168,21 @@ impl Store {
         }
         let person = ids.id();
         let doc = PersonDoc::create(&person, 1, ids.peer(), ctx)?;
-        let local = Local {
-            device: ctx.device.clone(),
-            device_name: device_name.into(),
-            backup_dirs: vec![],
-            peers: Default::default(),
-        };
-        let mut s = Store {
+        let mut s = Store::new(dir, doc, Local::new(ctx, device_name), ids);
+        s.save_local()?;
+        s.register_self(ctx)?;
+        Ok(s)
+    }
+
+    fn new(dir: Option<&Path>, doc: PersonDoc, local: Local, ids: IdGen) -> Store {
+        Store {
             dir: dir.map(Path::to_path_buf),
             doc,
             local,
             ids,
             checks: Box::new(NoEngine),
-            reset_person: None,
-        };
-        s.save_local()?;
-        s.register_self(ctx)?;
-        Ok(s)
+            notices: vec![],
+        }
     }
 
     /// A device joining with a copy of the person's file, made by [`crate::sync::invite`] on a device
@@ -160,20 +198,8 @@ impl Store {
             fs::create_dir_all(d)?;
         }
         let doc = PersonDoc::from_bytes(bytes, ids.peer())?;
-        let local = Local {
-            device: ctx.device.clone(),
-            device_name: device_name.into(),
-            backup_dirs: vec![],
-            peers: Default::default(),
-        };
-        let mut s = Store {
-            dir: dir.map(Path::to_path_buf),
-            doc,
-            local,
-            ids,
-            checks: Box::new(NoEngine),
-            reset_person: None,
-        };
+        doc.check_copy(&doc.person(), doc.generation())?;
+        let mut s = Store::new(dir, doc, Local::new(ctx, device_name), ids);
         s.save_local()?;
         if !s.active_devices().contains(&ctx.device) {
             s.register_self(ctx)?;
@@ -183,12 +209,14 @@ impl Store {
         Ok(s)
     }
 
+    /// Register this device in the person's file (done by the application itself).
     fn register_self(&mut self, ctx: &Ctx) -> Result<()> {
+        let app = Ctx::new(ctx.now, Author::App, &self.local.device);
         let r = self.execute(
-            ctx,
+            &app,
             &Request::new(
                 "device.register",
-                json!({"device": ctx.device, "name": self.local.device_name}),
+                json!({"device": self.local.device, "name": self.local.device_name}),
             ),
         )?;
         debug_assert!(r.is_done(), "device registration: {r:?}");
@@ -201,43 +229,16 @@ impl Store {
 
     pub fn open_with(dir: &Path, mut ids: IdGen) -> Result<Store> {
         let local: Local = serde_json::from_slice(&fs::read(dir.join(LOCAL))?)?;
-        let bytes = safe_read(&dir.join(FILE), readable)?;
+        let (bytes, notices) = safe_read(&dir.join(FILE), readable)?;
         let doc = PersonDoc::from_bytes(&bytes, ids.peer())?;
-        let mut s = Store {
-            dir: Some(dir.to_path_buf()),
-            doc,
-            local,
-            ids,
-            checks: Box::new(NoEngine),
-            reset_person: None,
-        };
-        s.upgrade_format(&bytes)?;
-        Ok(s)
-    }
-
-    /// Bring an older file to the current format, after keeping a copy of it.
-    fn upgrade_format(&mut self, original: &[u8]) -> Result<()> {
-        let f = self.doc.format();
-        if f == crate::FORMAT_VERSION {
-            return Ok(());
-        }
-        if f > crate::FORMAT_VERSION {
+        // No format step exists yet: a newer file is refused, never changed.
+        if doc.format() > crate::FORMAT_VERSION {
             return Err(CoreError::refused("refused-format-newer"));
         }
-        if let Some(d) = &self.dir {
-            let copy = d.join(format!("person.format-{f}.loro"));
-            safe_write(&copy, original, readable)?;
-        }
-        // Format steps, one per version. 0 -> 1: the format number itself.
-        let meta = self.doc.loro.get_map(crate::doc::META);
-        meta.insert("format", crate::FORMAT_VERSION)?;
-        let ctx = Ctx::new(
-            chrono::NaiveDateTime::default(),
-            crate::Author::App,
-            &self.local.device,
-        );
-        self.doc.commit(&ctx, "format.upgrade");
-        self.save()
+        let mut s = Store::new(Some(dir), doc, local, ids);
+        s.notices = notices;
+        s.clean();
+        Ok(s)
     }
 
     pub fn execute(&mut self, ctx: &Ctx, req: &Request) -> Result<Response> {
@@ -279,32 +280,47 @@ impl Store {
         v
     }
 
-    /// Replace the document (after trimming or adopting a new generation).
+    /// Replace the document by a trimmed version of itself.
     pub fn replace_doc(&mut self, doc: PersonDoc) -> Result<()> {
         self.doc = doc;
         self.save()
     }
 
-    /// Delete every file of this person on this device, and the backups it knows.
-    pub fn delete_files(&mut self) -> Result<()> {
-        for b in self.local.backup_dirs.clone() {
-            crate::backup::delete_person_backups(&b, &self.doc.person())?;
+    /// Take a whole new copy of the person's file (checked by the caller): note what the old
+    /// one leaves behind, save the new one, register this device in it, then clean.
+    pub fn adopt(&mut self, doc: PersonDoc, ctx: &Ctx, cleanup: Pending) -> Result<()> {
+        self.mark(&cleanup);
+        self.doc = doc;
+        self.save()?;
+        if !self.active_devices().contains(&self.local.device) {
+            self.register_self(ctx)?;
         }
-        if let Some(d) = &self.dir {
-            for name in fs::read_dir(d)?.flatten() {
-                let p = name.path();
-                let keep = p.file_name().is_some_and(|n| n == LOCAL);
-                if keep {
-                    continue;
-                }
-                if p.is_dir() {
-                    fs::remove_dir_all(&p)?
-                } else {
-                    fs::remove_file(&p)?
-                }
-            }
-        }
+        self.clean();
         Ok(())
+    }
+
+    /// Note a cleanup for this device's folder and every backup folder (kept until done).
+    pub fn mark(&mut self, cleanup: &Pending) {
+        let dirs = std::iter::once(PathBuf::new()).chain(self.local.backup_dirs.clone());
+        for d in dirs {
+            self.local.pending.entry(d).or_default().merge(cleanup);
+        }
+        // Written before the change it cleans after: an interruption leaves it noted.
+        let _ = self.save_local();
+    }
+
+    /// Do the cleanups noted, as far as possible; what cannot be done stays noted.
+    pub fn clean(&mut self) {
+        if self.local.pending.is_empty() {
+            return;
+        }
+        crate::cleanup::run(self);
+        let _ = self.save_local();
+    }
+
+    /// Cleanups still to do, as messages for the person.
+    pub fn pending_messages(&self) -> Vec<Msg> {
+        crate::cleanup::messages(self)
     }
 
     /// Save a watch recording (kept as is, outside the Loro file).
@@ -312,18 +328,33 @@ impl Store {
         let Some(d) = &self.dir else { return Ok(None) };
         let w = d.join(WATCH_DIR);
         fs::create_dir_all(&w)?;
-        let name: String = activity_id
-            .chars()
-            .map(|c| {
-                if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
-                    c
-                } else {
-                    '_'
-                }
-            })
-            .collect();
-        let p = w.join(format!("{name}.fit"));
+        let p = w.join(watch_file_name(activity_id));
         safe_write(&p, bytes, |_| true)?;
         Ok(Some(p))
     }
+}
+
+impl Local {
+    fn new(ctx: &Ctx, device_name: &str) -> Local {
+        Local {
+            device: ctx.device.clone(),
+            device_name: device_name.into(),
+            ..Default::default()
+        }
+    }
+}
+
+/// File name of a watch recording (the activity id, made safe for a file name).
+pub fn watch_file_name(activity_id: &str) -> String {
+    let name: String = activity_id
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    format!("{name}.fit")
 }

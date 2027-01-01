@@ -142,8 +142,10 @@ fn export_then_import_loses_nothing() {
             "data.import",
             json!({"export": e1}),
         );
-        // Field by field, the imported data equals the original data.
-        let diff = corpus_core::export::differences(&a.doc.data_json(), &fresh.doc.data_json());
+        // Field by field, the imported data equals the original data (under the device's person id).
+        let (pa, pf) = (a.doc.person(), fresh.doc.person());
+        let imported = with_person(&fresh.doc.data_json(), &pf, &pa);
+        let diff = corpus_core::export::differences(&a.doc.data_json(), &imported);
         assert!(diff.is_empty(), "seed {seed}: {diff:?}");
         let e2 = run(
             &mut fresh,
@@ -151,6 +153,7 @@ fn export_then_import_loses_nothing() {
             "data.export",
             json!({}),
         );
+        let e2 = with_person(&e2, &pf, &pa);
         assert!(corpus_core::export::differences(&e1["data"], &e2["data"]).is_empty());
         // Conflicts survive the round trip.
         assert_eq!(
@@ -189,6 +192,7 @@ fn the_comparison_sees_a_lost_field() {
         "data.import",
         json!({"export": e}),
     );
-    let diff = corpus_core::export::differences(&a.doc.data_json(), &fresh.doc.data_json());
+    let imported = with_person(&fresh.doc.data_json(), &fresh.doc.person(), &a.doc.person());
+    let diff = corpus_core::export::differences(&a.doc.data_json(), &imported);
     assert_eq!(diff, vec![format!("/facts/{first}/created_at")]);
 }

@@ -2767,6 +2767,7 @@ unit = "day"
 possible = [0, 365]
 advised = [7, 30]
 status = "choice"
+person_only = true
 
 # ---- Backup ----
 

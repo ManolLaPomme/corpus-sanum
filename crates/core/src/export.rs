@@ -1,14 +1,14 @@
-//! Readable export (JSON) and lossless import.
+//! Readable export (JSON); the import is the `data.import` action.
 //!
 //! The export holds everything the person owns: profile facts with their
-//! history, sessions, answers, settings, notices already given. It is built
-//! from the current state only, so deleted text is never in it. Device list
-//! and deletion bookkeeping stay on the devices.
+//! history, sessions, answers, settings, notices already given, records set
+//! aside. It is built from the current state only, so deleted text is never
+//! in it. Device list, generation and deletion bookkeeping stay on the devices.
 
 use crate::ctx::Ctx;
-use crate::doc::{Kind, META, PersonDoc, SETTINGS, SHOWN};
+use crate::doc::PersonDoc;
 use crate::error::{CoreError, Result};
-use crate::json::{canonical, to_loro};
+use crate::json::canonical;
 use serde_json::{Value, json};
 
 pub const EXPORT_KIND: &str = "corpus-export";
@@ -22,9 +22,9 @@ pub fn export(doc: &PersonDoc, ctx: &Ctx) -> Value {
     }))
 }
 
-/// Build a new document from an export. Ids, dates, authors and concurrent values are kept.
-pub fn import(v: &Value, peer: u64, ctx: &Ctx) -> Result<PersonDoc> {
-    if v["kind"] != EXPORT_KIND {
+/// An export this version can read: right kind, format not newer.
+pub fn check_header(v: &Value) -> Result<()> {
+    if v["kind"] != EXPORT_KIND || !v["data"].is_object() {
         return Err(CoreError::refused("refused-import-not-an-export"));
     }
     if v["format"]
@@ -33,30 +33,7 @@ pub fn import(v: &Value, peer: u64, ctx: &Ctx) -> Result<PersonDoc> {
     {
         return Err(CoreError::refused("refused-format-newer"));
     }
-    let data = &v["data"];
-    let doc = PersonDoc::empty(peer)?;
-    for (root, map) in [
-        (META, &data[META]),
-        (SETTINGS, &data[SETTINGS]),
-        (SHOWN, &data[SHOWN]),
-    ] {
-        for (k, x) in map.as_object().into_iter().flatten() {
-            doc.loro.get_map(root).insert(k, to_loro(x))?;
-        }
-    }
-    if doc.person().is_empty() {
-        return Err(CoreError::refused("refused-import-not-an-export"));
-    }
-    for k in Kind::ALL {
-        for (id, rec) in data[k.as_str()].as_object().into_iter().flatten() {
-            let r = rec
-                .as_object()
-                .ok_or_else(|| CoreError::refused("refused-import-not-an-export"))?;
-            doc.restore_record(k, id, r)?;
-        }
-    }
-    doc.commit(ctx, "data.import");
-    Ok(doc)
+    Ok(())
 }
 
 /// Compare two exports field by field; returns the paths that differ.

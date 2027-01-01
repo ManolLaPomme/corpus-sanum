@@ -27,3 +27,18 @@ pub fn contains_text(bytes: &[u8], text: &str) -> bool {
     let hay = readable_forms(bytes);
     !n.is_empty() && hay.windows(n.len()).any(|w| w == n)
 }
+
+/// Every file under a folder (none if it does not exist), sorted.
+pub fn files_under(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let mut out = vec![];
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            out.extend(files_under(&p))
+        } else {
+            out.push(p)
+        }
+    }
+    out.sort();
+    out
+}

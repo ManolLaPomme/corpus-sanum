@@ -114,7 +114,14 @@ enum Cmd {
         for_device: Option<String>,
     },
     /// Read a file written by another device's sync-out.
-    SyncIn { file: PathBuf },
+    SyncIn {
+        file: PathBuf,
+        /// Accept a "delete everything" made on the other device.
+        #[arg(long)]
+        yes: bool,
+    },
+    /// Stop using a backup folder (what it holds stays there).
+    ForgetBackup { folder: PathBuf },
     /// Look for a text in every file of the store, raw and decoded.
     Audit { text: String },
     /// Languages available.
@@ -224,8 +231,19 @@ fn parse_fields(fields: &[String], json: &Option<String>) -> Result<Map<String, 
     Ok(m)
 }
 
-fn open(cli: &Cli) -> Result<Store, Msg> {
-    Store::open(&cli.store).map_err(|e| e.to_msg())
+fn open(cli: &Cli, e: &Env) -> Result<Store, Msg> {
+    let s = Store::open(&cli.store).map_err(|e| e.to_msg())?;
+    for n in &s.notices {
+        say(e, &Msg::new("cli-notice").msg("detail", n.clone()));
+    }
+    Ok(s)
+}
+
+/// What is still to clean (missing backup folder, damaged copy): said after every command.
+fn tell_pending(e: &Env, s: &Store) {
+    for m in s.pending_messages() {
+        say(e, &Msg::new("cli-warning-plain").msg("detail", m));
+    }
 }
 
 /// Run one action and print what happened. Returns the result when done.
@@ -291,7 +309,7 @@ fn unhex(s: &str) -> Vec<u8> {
 }
 
 fn packet_to_json(p: &Packet) -> Value {
-    json!({"person": p.person, "generation": p.generation, "from": p.from, "version": hex(&p.version), "data": hex(&p.data), "want_all": p.want_all})
+    json!({"person": p.person, "generation": p.generation, "from": p.from, "version": hex(&p.version), "data": hex(&p.data)})
 }
 
 fn packet_from_json(v: &Value) -> Option<Packet> {
@@ -301,7 +319,6 @@ fn packet_from_json(v: &Value) -> Option<Packet> {
         from: v["from"].as_str()?.into(),
         version: unhex(v["version"].as_str()?),
         data: unhex(v["data"].as_str()?),
-        want_all: v["want_all"].as_bool().unwrap_or(false),
     })
 }
 
@@ -394,7 +411,7 @@ fn command(cli: &Cli, e: &Env) -> Result<(), u8> {
             run(e, &mut s, "person.welcome", Map::new(), vec![], false)?;
         }
         Cmd::Actions => {
-            let s = open(cli).map_err(fail)?;
+            let s = open(cli, e).map_err(fail)?;
             for a in describe_all(&s).as_array().into_iter().flatten() {
                 let (id, label) = (
                     a["id"].as_str().unwrap_or_default(),
@@ -410,7 +427,7 @@ fn command(cli: &Cli, e: &Env) -> Result<(), u8> {
             }
         }
         Cmd::Describe { action } => {
-            let s = open(cli).map_err(fail)?;
+            let s = open(cli, e).map_err(fail)?;
             let all = describe_all(&s);
             match action {
                 Some(a) => print_json(
@@ -432,13 +449,14 @@ fn command(cli: &Cli, e: &Env) -> Result<(), u8> {
             confirm,
             yes,
         } => {
-            let mut s = open(cli).map_err(fail)?;
+            let mut s = open(cli, e).map_err(fail)?;
             let args = parse_fields(fields, json).map_err(fail)?;
-            let r = run(e, &mut s, action, args, confirm.clone(), *yes)?;
-            print_json(&r);
+            let r = run(e, &mut s, action, args, confirm.clone(), *yes);
+            tell_pending(e, &s);
+            print_json(&r?);
         }
         Cmd::Show { kind, id } => {
-            let mut s = open(cli).map_err(fail)?;
+            let mut s = open(cli, e).map_err(fail)?;
             let mut a = Map::new();
             if let Some(k) = kind {
                 a.insert("kind".into(), json!(k));
@@ -450,7 +468,7 @@ fn command(cli: &Cli, e: &Env) -> Result<(), u8> {
             print_json(&r);
         }
         Cmd::Settings => {
-            let mut s = open(cli).map_err(fail)?;
+            let mut s = open(cli, e).map_err(fail)?;
             let r = read(e, &mut s, "settings.list", Map::new())?;
             for st in r["settings"].as_array().into_iter().flatten() {
                 let unit = format!(
@@ -494,7 +512,7 @@ fn command(cli: &Cli, e: &Env) -> Result<(), u8> {
             );
         }
         Cmd::Conflicts => {
-            let mut s = open(cli).map_err(fail)?;
+            let mut s = open(cli, e).map_err(fail)?;
             let r = read(e, &mut s, "conflict.list", Map::new())?;
             say(
                 e,
@@ -506,13 +524,13 @@ fn command(cli: &Cli, e: &Env) -> Result<(), u8> {
             print_json(&r);
         }
         Cmd::Export { file } => {
-            let mut s = open(cli).map_err(fail)?;
+            let mut s = open(cli, e).map_err(fail)?;
             let mut a = Map::new();
             a.insert("path".into(), json!(file.display().to_string()));
             read(e, &mut s, "data.export", a)?;
         }
         Cmd::Import { file } => {
-            let mut s = open(cli).map_err(fail)?;
+            let mut s = open(cli, e).map_err(fail)?;
             let text =
                 std::fs::read(file).map_err(|x| fail(corpus_core::CoreError::Io(x).to_msg()))?;
             let v: Value = serde_json::from_slice(&text)
@@ -522,29 +540,37 @@ fn command(cli: &Cli, e: &Env) -> Result<(), u8> {
             run(e, &mut s, "data.import", a, vec![], false)?;
         }
         Cmd::Backup { folder } => {
-            let mut s = open(cli).map_err(fail)?;
+            let mut s = open(cli, e).map_err(fail)?;
             let mut a = Map::new();
             a.insert("folder".into(), json!(folder.display().to_string()));
             let r = read(e, &mut s, "backup.run", a)?;
             print_json(&r);
         }
         Cmd::Wipe { yes } => {
-            let mut s = open(cli).map_err(fail)?;
+            let mut s = open(cli, e).map_err(fail)?;
             run(e, &mut s, "data.wipe_all", Map::new(), vec![], *yes)?;
+            tell_pending(e, &s);
         }
         Cmd::Erase { kind, id, yes } => {
-            let mut s = open(cli).map_err(fail)?;
+            let mut s = open(cli, e).map_err(fail)?;
             let mut a = Map::new();
             a.insert("kind".into(), json!(kind));
             a.insert("id".into(), json!(id));
             run(e, &mut s, "item.erase", a, vec![], *yes)?;
+            tell_pending(e, &s);
+        }
+        Cmd::ForgetBackup { folder } => {
+            let mut s = open(cli, e).map_err(fail)?;
+            let mut a = Map::new();
+            a.insert("folder".into(), json!(folder.display().to_string()));
+            run(e, &mut s, "backup.forget", a, vec![], true)?;
         }
         Cmd::Invite {
             folder,
             device,
             name,
         } => {
-            let mut s = open(cli).map_err(fail)?;
+            let mut s = open(cli, e).map_err(fail)?;
             let copy = sync::invite(&mut s, &e.ctx, device, name).map_err(|x| fail(x.to_msg()))?;
             let ctx = Ctx::new(e.ctx.now, e.ctx.author, device);
             Store::join(Some(folder), &copy, &ctx, name, IdGen::from_os())
@@ -555,7 +581,7 @@ fn command(cli: &Cli, e: &Env) -> Result<(), u8> {
             );
         }
         Cmd::SyncOut { file, for_device } => {
-            let s = open(cli).map_err(fail)?;
+            let s = open(cli, e).map_err(fail)?;
             let known = for_device
                 .as_ref()
                 .and_then(|d| s.local.peers.get(d))
@@ -567,9 +593,15 @@ fn command(cli: &Cli, e: &Env) -> Result<(), u8> {
                 e,
                 &Msg::new("cli-sync-written").text("path", &file.display().to_string()),
             );
+            if sync::holds_erased_text(&s) {
+                say(
+                    e,
+                    &Msg::new("cli-warning-plain").msg("detail", Msg::new("warn-sync-file-erased")),
+                );
+            }
         }
-        Cmd::SyncIn { file } => {
-            let mut s = open(cli).map_err(fail)?;
+        Cmd::SyncIn { file, yes } => {
+            let mut s = open(cli, e).map_err(fail)?;
             let text =
                 std::fs::read(file).map_err(|x| fail(corpus_core::CoreError::Io(x).to_msg()))?;
             let p = serde_json::from_slice::<Value>(&text)
@@ -577,17 +609,31 @@ fn command(cli: &Cli, e: &Env) -> Result<(), u8> {
                 .as_ref()
                 .and_then(packet_from_json)
                 .ok_or_else(|| fail(Msg::new("cli-bad-sync-file")))?;
-            let out = sync::receive(&mut s, &e.ctx, &p).map_err(|x| fail(x.to_msg()))?;
+            let mut out = sync::receive(&mut s, &e.ctx, &p).map_err(|x| fail(x.to_msg()))?;
+            if out == Outcome::ConfirmWipe {
+                say(
+                    e,
+                    &Msg::new("cli-warning")
+                        .msg("detail", Msg::new("warn-wipe-received"))
+                        .text("key", "wipe-received"),
+                );
+                if !*yes {
+                    say(e, &Msg::new("cli-confirm-hint"));
+                    return Err(EXIT_CONFIRM);
+                }
+                out = sync::accept_wipe(&mut s, &e.ctx, &p).map_err(|x| fail(x.to_msg()))?;
+            }
             s.local.peers.insert(p.from.clone(), hex(&p.version));
             s.save_local().map_err(|x| fail(x.to_msg()))?;
             let id = match out {
                 Outcome::Ok => "cli-sync-ok",
                 Outcome::Resend => "cli-sync-resend",
                 Outcome::SenderObsolete => "cli-sync-sender-obsolete",
-                Outcome::Reset => "cli-sync-reset",
+                Outcome::ConfirmWipe | Outcome::Wiped => "cli-sync-wiped",
                 Outcome::SenderMustRejoin => "cli-sync-sender-must-rejoin",
             };
             say(e, &Msg::new(id));
+            tell_pending(e, &s);
         }
         Cmd::Audit { text } => {
             let mut found = 0;

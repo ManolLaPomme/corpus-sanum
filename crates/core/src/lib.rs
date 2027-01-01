@@ -7,6 +7,7 @@ pub mod audit;
 pub mod backup;
 pub mod catalog;
 pub mod checks;
+pub mod cleanup;
 pub mod conflicts;
 pub mod ctx;
 pub mod doc;
@@ -28,6 +29,7 @@ pub use error::{CoreError, Result};
 pub use msg::{Arg, Msg};
 pub use store::Store;
 
-/// Version of the data format written in every person file.
-/// Bump it only together with a migration step in [`store`].
+/// Version of the data format written in every person file. A file of a newer
+/// format is refused, never changed. Bump it only together with a step in
+/// [`store`] that converts older files (after keeping a copy of them).
 pub const FORMAT_VERSION: i64 = 1;

@@ -123,14 +123,22 @@ fn everything_through_the_command_line() {
         1440.0
     );
     assert!(ok(&a, &["settings"]).contains("backup.daily_copies"));
-    // Export, then import on another store: same data.
+    // Export, then import on another store: same data (under that store's person id).
     let file = t.path().join("export.json");
     ok(&a, &["export", file.to_str().unwrap()]);
     let c = t.path().join("c");
     ok(&c, &["init", "--device", "laptop"]);
     ok(&c, &["import", file.to_str().unwrap()]);
+    let without_person = |mut v: serde_json::Value| {
+        for kind in v.as_object_mut().unwrap().values_mut() {
+            for r in kind.as_object_mut().unwrap().values_mut() {
+                r.as_object_mut().unwrap().remove("person");
+            }
+        }
+        v
+    };
     let (sa, sc) = (json_tail(&ok(&a, &["show"])), json_tail(&ok(&c, &["show"])));
-    assert_eq!(sa, sc);
+    assert_eq!(without_person(sa), without_person(sc));
     ok(&a, &["backup", backups.to_str().unwrap()]);
     // Pair a second device and exchange files both ways.
     ok(&a, &["invite", b.to_str().unwrap(), "--device", "phone-b"]);

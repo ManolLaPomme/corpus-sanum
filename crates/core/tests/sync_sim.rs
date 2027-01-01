@@ -59,7 +59,7 @@ impl Dev {
                     local,
                     ids: IdGen::seeded(seed),
                     checks: Box::new(corpus_core::checks::NoEngine),
-                    reset_person: None,
+                    notices: vec![],
                 };
             }
         }

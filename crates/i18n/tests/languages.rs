@@ -97,7 +97,9 @@ fn sample(id: &str) -> Msg {
     ] {
         m = m.msg(k, Msg::new("field-day"));
     }
-    for k in ["value", "id", "key", "name", "text", "path", "row", "table"] {
+    for k in [
+        "value", "id", "key", "name", "text", "path", "row", "table", "folder",
+    ] {
         m = m.text(k, "#42");
     }
     for k in ["day", "deadline", "date"] {

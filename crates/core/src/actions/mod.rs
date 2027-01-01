@@ -327,6 +327,7 @@ pub fn execute(store: &mut Store, ctx: &Ctx, req: &Request) -> Result<Response, 
             if spec.kind == ActionKind::Write {
                 store.save()?;
             }
+            store.clean();
             Ok(Response::Done { result, notices })
         }
         Err(stop) => {

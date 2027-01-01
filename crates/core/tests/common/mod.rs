@@ -65,3 +65,9 @@ pub fn all_files(dir: &std::path::Path) -> Vec<(std::path::PathBuf, Vec<u8>)> {
     }
     out
 }
+
+/// The same JSON with one person id written in place of another: an import keeps the
+/// importing device's own person id, everything else must be equal.
+pub fn with_person(v: &Value, from: &str, to: &str) -> Value {
+    serde_json::from_str(&v.to_string().replace(from, to)).unwrap()
+}

@@ -6,6 +6,7 @@
 //! - `purges`: deletion points waiting for every device (see [`crate::purge`]);
 //! - `settings`: the person's setting values;
 //! - `shown`: one-time notices already given;
+//! - `set_aside`: imported or migrated records that failed the checks, with the reason;
 //! - one map per record kind ([`Kind`]): id -> record.
 //!
 //! A record is a map of plain values, plus `<field>_edits` maps for the
@@ -83,6 +84,7 @@ pub const DEVICES: &str = "devices";
 pub const PURGES: &str = "purges";
 pub const SETTINGS: &str = "settings";
 pub const SHOWN: &str = "shown";
+pub const SET_ASIDE: &str = "set_aside";
 
 /// Fields written by the core on every record.
 pub const META_FIELDS: &[&str] = &[
@@ -139,6 +141,18 @@ impl PersonDoc {
             return Err(CoreError::Corrupt("no person id".into()));
         }
         Ok(d)
+    }
+
+    /// A whole copy received from elsewhere: same person, the announced generation, a
+    /// format this version can read. Anything else is refused before anything changes.
+    pub fn check_copy(&self, person: &str, generation: i64) -> Result<()> {
+        if self.format() > crate::FORMAT_VERSION {
+            return Err(CoreError::refused("refused-format-newer"));
+        }
+        if self.person() != person || self.generation() != generation || person.is_empty() {
+            return Err(CoreError::refused("refused-copy-incomplete"));
+        }
+        Ok(())
     }
 
     pub fn meta(&self, key: &str) -> Option<Value> {
@@ -423,6 +437,7 @@ impl PersonDoc {
         o.insert(META.into(), Value::Object(self.simple_root(META)));
         o.insert(SETTINGS.into(), Value::Object(self.simple_root(SETTINGS)));
         o.insert(SHOWN.into(), Value::Object(self.simple_root(SHOWN)));
+        o.insert(SET_ASIDE.into(), Value::Object(self.simple_root(SET_ASIDE)));
         for k in Kind::ALL {
             o.insert(k.as_str().into(), from_loro(&self.root(k).get_deep_value()));
         }

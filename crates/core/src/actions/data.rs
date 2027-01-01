@@ -19,6 +19,7 @@ const KIND: Ty = Ty::Enum(
     ],
 );
 const PATH: Ty = Ty::Text(crate::schema::Lim::No);
+const PERSON: &[Author] = &[Author::Person];
 
 pub fn register(v: &mut Vec<ActionSpec>) {
     v.push(spec(
@@ -71,8 +72,15 @@ pub fn register(v: &mut Vec<ActionSpec>) {
         "data.wipe_all",
         ActionKind::Write,
         vec![],
-        &[],
+        PERSON,
         wipe_all,
+    ));
+    v.push(spec(
+        "backup.forget",
+        ActionKind::Write,
+        vec![req("folder", PATH)],
+        PERSON,
+        backup_forget,
     ));
     v.push(spec(
         "record.restore",
@@ -159,21 +167,42 @@ fn has_records(doc: &PersonDoc) -> bool {
     Kind::ALL.iter().any(|k| doc.count(*k) > 0) || !doc.person_settings().is_empty()
 }
 
+/// Import into empty data. The device keeps its own person id and generation: an
+/// export never takes a device back to an older generation.
 fn import(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
     if has_records(x.doc()) {
         return Err(refuse("refused-import-not-empty"));
     }
-    let peer = x.ids().peer();
-    let doc = crate::export::import(a.get("export").unwrap_or(&Value::Null), peer, x.ctx)?;
+    let v = a.get("export").unwrap_or(&Value::Null);
+    crate::export::check_header(v)?;
     x.gate()?;
+    let data = &v["data"];
+    let doc = &x.store.doc;
+    for (k, m) in data[crate::doc::META].as_object().into_iter().flatten() {
+        if !["person", "generation", "format"].contains(&k.as_str()) {
+            doc.set_simple(crate::doc::META, k, m)?;
+        }
+    }
+    for root in [
+        crate::doc::SETTINGS,
+        crate::doc::SHOWN,
+        crate::doc::SET_ASIDE,
+    ] {
+        for (k, m) in data[root].as_object().into_iter().flatten() {
+            doc.set_simple(root, k, m)?;
+        }
+    }
     let person = doc.person();
-    x.store.doc = doc;
-    let v = json!({"name": x.store.local.device_name, "added_at": x.ctx.stamp()});
-    x.store
-        .doc
-        .set_simple(crate::doc::DEVICES, &x.store.local.device.clone(), &v)?;
-    x.store.doc.commit(x.ctx, "data.import");
-    x.replaced = true;
+    for k in Kind::ALL {
+        for (id, rec) in data[k.as_str()].as_object().into_iter().flatten() {
+            let mut r = rec
+                .as_object()
+                .cloned()
+                .ok_or_else(|| refuse("refused-import-not-an-export"))?;
+            r.insert("person".into(), json!(person));
+            x.store.doc.restore_record(k, id, &r)?;
+        }
+    }
     Ok(json!({ "person": person }))
 }
 
@@ -183,22 +212,39 @@ fn backup(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
     Ok(json!({ "copies": files.iter().map(|p| p.display().to_string()).collect::<Vec<_>>() }))
 }
 
+/// Stop using a backup folder (and stop trying to clean it): what it holds stays there.
+fn backup_forget(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
+    let dir = std::path::PathBuf::from(s(a, "folder").unwrap_or_default());
+    if !x.store.local.backup_dirs.contains(&dir) {
+        return Err(Stop::Refused(
+            Msg::new("refused-not-found").text("id", &dir.display().to_string()),
+        ));
+    }
+    x.warn("backup-forget", Msg::new("warn-backup-forget"));
+    x.gate()?;
+    x.store.local.backup_dirs.retain(|d| *d != dir);
+    x.store.local.pending.remove(&dir);
+    x.store.save_local()?;
+    Ok(json!({ "folder": dir.display().to_string() }))
+}
+
+/// Delete everything: a new generation, saved before the old files are deleted.
+/// The devices stay paired.
 fn wipe_all(x: &mut Exec, _: &Map<String, Value>) -> Result<Value, Stop> {
     x.warn("wipe-all", Msg::new("warn-wipe-all"));
     x.gate()?;
     let person = x.doc().person();
     let generation = x.doc().generation() + 1;
-    x.store.delete_files()?;
+    let devices = x.doc().simple_root(crate::doc::DEVICES);
+    let active = x.store.active_devices();
     let peer = x.ids().peer();
     let doc = PersonDoc::create(&person, generation, peer, x.ctx)?;
-    x.store.doc = doc;
-    let v = json!({"name": x.store.local.device_name, "added_at": x.ctx.stamp()});
-    x.store
-        .doc
-        .set_simple(crate::doc::DEVICES, &x.store.local.device.clone(), &v)?;
-    x.store.doc.commit(x.ctx, "data.wipe_all");
-    x.store.local.backup_dirs.clear();
-    x.store.save_local()?;
+    for d in active {
+        doc.set_simple(crate::doc::DEVICES, &d, &devices[&d])?;
+    }
+    doc.commit(x.ctx, "data.wipe_all");
+    let cleanup = crate::cleanup::Pending::below_generation(generation);
+    x.store.adopt(doc, x.ctx, cleanup)?;
     x.replaced = true;
     Ok(json!({ "generation": generation }))
 }

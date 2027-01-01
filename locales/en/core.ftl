@@ -147,6 +147,8 @@ action-backup-run = Make a dated copy
     .help = Puts today's copy in the chosen folder and keeps the most recent ones.
 action-data-wipe_all = Delete everything
     .help = Erases all your data on this device and in the known backups; your other devices will erase theirs when they come back.
+action-backup-forget = Forget a backup folder
+    .help = Stops writing copies there and stops cleaning it; the copies already there stay.
 action-record-restore = Restore a record
     .help = For the migration tool only: writes a record as it is.
 
@@ -403,6 +405,7 @@ refused-field-type = { $field }: this is not the right kind of value.
 refused-field-unknown = Unknown field: { $name }.
 refused-field-value = { $field }: “{ $value }” is not a possible value.
 refused-format-newer = This file comes from a newer version of the app.
+refused-copy-incomplete = This copy is not a whole, matching copy of your data: nothing was changed.
 refused-id-exists = This identifier already exists.
 refused-import-not-an-export = This file is not a { $app } export.
 refused-import-not-empty = Import needs empty data: delete everything first.
@@ -432,11 +435,18 @@ warn-goal-deadline-past = The deadline of { $deadline } has already passed.
 warn-setting-outside-advised = { $setting }: outside the advised range ({ $min } to { $max } { $unit }).
 warn-setting-safety = { $setting } is a safety threshold: changing it changes what protects you.
 warn-wipe-all = Everything will be erased, here and in the known backups, with no way back.
+warn-wipe-received = Everything was deleted on your other device. Delete everything here too (this device's data and its known backups)? Until then, nothing is taken from that device.
+warn-backup-forget = The copies already in this folder stay there; they will no longer be cleaned.
+warn-sync-file-erased = This file may still hold text you erased, until every device has confirmed the erasure: delete the file once it has been read.
 
 ## Notices given only once.
 
 notice-consult = If a pain lasts or worries you, talk to a health professional. This advice will not be repeated.
 notice-given-copies = A copy already given to someone cannot be erased from here.
+notice-file-damaged = Your data file was damaged: it was set aside ({ $path }) and the previous version was opened. The last change may be missing.
+notice-previous-version-opened = The previous version of your data was opened: the last change may be missing.
+notice-cleanup-pending = Cleanup still to do in { $folder } ({ $count } left): it will be tried again automatically.
+cleanup-this-device = this device
 notice-lasting-condition = With a lasting health condition, ask your doctor about exercise. The app will no longer plan intense sessions.
 notice-minor = You are under 18: the plan is the same as for an adult; show it to an adult you trust.
 notice-not-medical = { $app } gives no medical advice.

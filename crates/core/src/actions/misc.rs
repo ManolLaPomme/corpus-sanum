@@ -26,6 +26,11 @@ static ZONE_SCORE: &[Field] = &[
 ];
 static ZONE_SCORE_TY: Ty = Ty::Obj(ZONE_SCORE);
 const APP: &[Author] = &[Author::App, Author::Migration];
+/// Erasing for good, pairing and removing devices: the person only (an assistant
+/// or the AI deletes, and what it deletes can be restored for some days).
+const PERSON: &[Author] = &[Author::Person];
+const HOUSEKEEPING: &[Author] = &[Author::Person, Author::App];
+const DEVICES: &[Author] = &[Author::Person, Author::App, Author::Migration];
 
 pub fn register(v: &mut Vec<ActionSpec>) {
     v.push(spec(
@@ -205,28 +210,28 @@ pub fn register(v: &mut Vec<ActionSpec>) {
         "item.erase",
         ActionKind::Write,
         vec![req("kind", KIND), req("id", Ty::Id)],
-        &[],
+        PERSON,
         item_erase,
     ));
     v.push(spec(
         "data.erase_due",
         ActionKind::Write,
         vec![],
-        &[],
+        HOUSEKEEPING,
         erase_due,
     ));
     v.push(spec(
         "device.register",
         ActionKind::Write,
         vec![req("device", TITLE), opt("name", TITLE)],
-        &[],
+        DEVICES,
         device_register,
     ));
     v.push(spec(
         "device.remove",
         ActionKind::Write,
         vec![req("device", TITLE)],
-        &[],
+        PERSON,
         device_remove,
     ));
 }
@@ -303,9 +308,23 @@ fn simple_add_message(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Sto
     add(x, Kind::Message, a)
 }
 
+/// A setting only the person may change (see the catalogue).
+fn person_only(x: &Exec, key: &str) -> Result<(), Stop> {
+    let only = SettingsCatalog::shipped()
+        .find(key)
+        .is_some_and(|s| s.person_only);
+    if only && x.ctx.author != Author::Person {
+        return Err(Stop::Refused(
+            Msg::new("refused-author").with_ref("action", "action-setting-set"),
+        ));
+    }
+    Ok(())
+}
+
 fn setting_set(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
     let key = s(a, "key").unwrap_or_default().to_string();
     let v = a.get("value").cloned().unwrap_or_default();
+    person_only(x, &key)?;
     let warnings = SettingsCatalog::shipped()
         .check(&key, &v)
         .map_err(Stop::Refused)?;
@@ -328,6 +347,7 @@ fn setting_set(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
 
 fn setting_reset(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
     let key = s(a, "key").unwrap_or_default().to_string();
+    person_only(x, &key)?;
     if SettingsCatalog::shipped().find(&key).is_none() {
         return Err(Stop::Refused(
             Msg::new("refused-setting-unknown").text("key", &key),
@@ -429,11 +449,7 @@ pub(crate) fn erase_now(x: &mut Exec, k: Kind, id: &str) -> Result<Vec<String>, 
     } else {
         vec![id.to_string()]
     };
-    for i in &ids {
-        x.store.doc.remove_record(k, i)?;
-    }
-    let rid = x.new_id();
-    crate::purge::request(&x.store.doc, x.ctx, &rid, k, &ids)?;
+    crate::purge::erase(x.store, x.ctx, k, &ids)?;
     Ok(ids)
 }
 
@@ -449,21 +465,35 @@ fn item_erase(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
     Ok(json!({ "erased": ids }))
 }
 
+/// Erase for good what was deleted long enough ago. The days count from when THIS
+/// device first saw the deletion (its housekeeping), so a clock that is wrong on
+/// some device never shortens them; a date in the future is never due.
 fn erase_due(x: &mut Exec, _: &Map<String, Value>) -> Result<Value, Stop> {
-    let limit = x.ctx.now - chrono::Duration::days(x.settings.i64("data.erase_after_days"));
-    let mut due: Vec<(Kind, String)> = vec![];
+    let now = x.ctx.now;
+    let limit = now - chrono::Duration::days(x.settings.i64("data.erase_after_days"));
+    let parse = |t: &str| chrono::NaiveDateTime::parse_from_str(t, "%Y-%m-%dT%H:%M:%S").ok();
+    let mut deleted: Vec<(Kind, String, Option<chrono::NaiveDateTime>)> = vec![];
     for k in Kind::ALL {
         x.doc().each_field(k, "deleted_at", |id, v| {
-            if let Some(t) = v
-                .as_ref()
-                .and_then(Value::as_str)
-                .and_then(|t| chrono::NaiveDateTime::parse_from_str(t, "%Y-%m-%dT%H:%M:%S").ok())
-                && t <= limit
-            {
-                due.push((k, id.to_string()));
+            if let Some(t) = v.as_ref().and_then(Value::as_str) {
+                deleted.push((k, id.to_string(), parse(t)));
             }
         });
     }
+    let seen = &mut x.store.local.deleted_seen;
+    let key = |k: Kind, id: &str| format!("{}/{id}", k.as_str());
+    let keys: Vec<String> = deleted.iter().map(|(k, id, _)| key(*k, id)).collect();
+    seen.retain(|k, _| keys.contains(k));
+    let mut due: Vec<(Kind, String)> = vec![];
+    for (k, id, at) in deleted {
+        let first = seen.entry(key(k, &id)).or_insert_with(|| x.ctx.stamp());
+        let first = parse(first);
+        let ok = |t: Option<chrono::NaiveDateTime>| t.is_some_and(|t| t <= limit && t <= now);
+        if ok(first) && ok(at) {
+            due.push((k, id));
+        }
+    }
+    x.store.save_local()?;
     x.gate()?;
     let mut erased = vec![];
     for (k, id) in due {

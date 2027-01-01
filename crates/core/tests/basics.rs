@@ -38,6 +38,7 @@ fn goal_session_export_import() {
     let mut s2 = mem_store(2, "2027-01-04", "dev-b");
     run(&mut s2, &c, "data.import", json!({"export": e}));
     let e2 = run(&mut s2, &c, "data.export", json!({}));
+    let e2 = with_person(&e2, &s2.doc.person(), &s.doc.person());
     assert_eq!(
         corpus_core::export::differences(&e["data"], &e2["data"]),
         Vec::<String>::new()

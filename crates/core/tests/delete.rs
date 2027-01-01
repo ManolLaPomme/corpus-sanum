@@ -3,6 +3,7 @@
 
 mod common;
 use common::*;
+use corpus_core::actions::{Request, Response};
 use corpus_core::ids::IdGen;
 use corpus_core::sync::{self, Outcome};
 use corpus_core::{Kind, Store};
@@ -74,9 +75,13 @@ fn device_off_during_delete_everything_brings_nothing_back() {
         Outcome::SenderObsolete
     );
     assert!(files_contain(&[da.path()], "avant-effacement-BBB").is_empty());
-    // A answers: B deletes its files and takes the new generation.
+    // A answers: B asks the person, then deletes its files and takes the new generation.
     let pa = sync::packet_for(&a, None).unwrap();
-    assert_eq!(sync::receive(&mut b, &cb, &pa).unwrap(), Outcome::Ok);
+    assert_eq!(
+        sync::receive(&mut b, &cb, &pa).unwrap(),
+        Outcome::ConfirmWipe
+    );
+    assert_eq!(sync::accept_wipe(&mut b, &cb, &pa).unwrap(), Outcome::Wiped);
     let pb = sync::packet_for(&b, Some(&pa.version)).unwrap();
     sync::receive(&mut a, &ca, &pb).unwrap();
     for t in ["avant-effacement-AAA", "avant-effacement-BBB"] {
@@ -95,7 +100,7 @@ fn device_off_during_delete_everything_brings_nothing_back() {
 }
 
 #[test]
-fn erase_cleans_previous_version_backups_and_format_copies() {
+fn erase_cleans_previous_version_and_backups() {
     let (d, backups) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
     let c = ctx("2027-02-01", "dev-a");
     let mut s = Store::create(Some(d.path()), &c, "a", IdGen::seeded(12)).unwrap();
@@ -114,12 +119,6 @@ fn erase_cleans_previous_version_backups_and_format_copies() {
             json!({"folder": backups.path().to_str().unwrap()}),
         );
     }
-    // A copy taken before a format change also holds the text.
-    std::fs::write(
-        d.path().join("person.format-0.loro"),
-        s.doc.loro.export(loro::ExportMode::Snapshot).unwrap(),
-    )
-    .unwrap();
     assert!(!files_contain(&[d.path(), backups.path()], "texte-prive-XYZ").is_empty());
     let r = try_run(
         &mut s,
@@ -179,16 +178,14 @@ fn soft_delete_restore_then_erase_due() {
         "item.delete",
         json!({"kind": "facts", "id": id(&n)}),
     );
-    let early = run(
-        &mut s,
-        &ctx("2027-02-05", "dev-a"),
-        "data.erase_due",
-        json!({}),
-    );
-    assert_eq!(early["erased"].as_array().unwrap().len(), 0);
+    // The days count from the first housekeeping that sees the deletion here.
+    for day in ["2027-02-01", "2027-02-05"] {
+        let early = run(&mut s, &ctx(day, "dev-a"), "data.erase_due", json!({}));
+        assert_eq!(early["erased"].as_array().unwrap().len(), 0);
+    }
     let due = run(
         &mut s,
-        &ctx("2027-02-09", "dev-a"),
+        &ctx("2027-02-08", "dev-a"),
         "data.erase_due",
         json!({}),
     );
@@ -227,4 +224,228 @@ fn removed_device_must_rejoin() {
     let va = a.doc.loro.oplog_vv().encode();
     sync::receive(&mut a, &ca, &sync::packet_for(&b, Some(&va)).unwrap()).unwrap();
     assert_eq!(a.doc.data_json(), b.doc.data_json());
+}
+
+#[test]
+fn a_clock_ahead_never_shortens_the_days_before_erasing() {
+    let c = ctx("2027-03-01", "dev-a");
+    let mut a = mem_store(31, "2027-03-01", "dev-a");
+    let g = id(&run(
+        &mut a,
+        &c,
+        "goal.add",
+        json!({"title": "Goal", "deadline": "2027-06-12"}),
+    ));
+    run(&mut a, &c, "item.delete", json!({"kind": "facts", "id": g}));
+    // The phone thinks it is a month later, and does its housekeeping.
+    let wrong = ctx("2027-04-01", "dev-a");
+    let r = run(&mut a, &wrong, "data.erase_due", json!({}));
+    assert_eq!(r["erased"].as_array().unwrap().len(), 0);
+    // The next day (clock right again), the goal can still be restored.
+    let back = try_run(
+        &mut a,
+        &ctx("2027-03-02", "dev-a"),
+        "item.restore",
+        json!({"kind": "facts", "id": g}),
+    );
+    assert!(back.is_done(), "{back:?}");
+    // A deletion stamped in the future (another device's clock ahead) is never due.
+    let mut f = serde_json::Map::new();
+    f.insert("deleted_at".into(), json!("2030-01-01T00:00:00"));
+    a.doc
+        .update_record(Kind::Fact, &g, &f, &c, &mut || "e".into())
+        .unwrap();
+    for day in ["2027-03-03", "2027-03-20", "2027-04-20"] {
+        let r = run(&mut a, &ctx(day, "dev-a"), "data.erase_due", json!({}));
+        assert_eq!(r["erased"].as_array().unwrap().len(), 0, "{day}");
+    }
+}
+
+#[test]
+fn only_the_person_erases_for_good() {
+    let c = ctx("2027-03-01", "dev-a");
+    let mut a = mem_store(32, "2027-03-01", "dev-a");
+    let copy = sync::invite(&mut a, &c, "dev-b", "b").unwrap();
+    let _b = Store::join(
+        None,
+        &copy,
+        &ctx("2027-03-01", "dev-b"),
+        "b",
+        IdGen::seeded(33),
+    );
+    let g = id(&run(
+        &mut a,
+        &c,
+        "goal.add",
+        json!({"title": "Trail", "deadline": "2027-06-12"}),
+    ));
+    for author in [
+        corpus_core::Author::Connector,
+        corpus_core::Author::AiApproved,
+    ] {
+        let mut x = c.clone();
+        x.author = author;
+        for (action, args) in [
+            ("item.erase", json!({"kind": "facts", "id": g})),
+            ("data.wipe_all", json!({})),
+            ("device.remove", json!({"device": "dev-b"})),
+            (
+                "setting.set",
+                json!({"key": "data.erase_after_days", "value": 0}),
+            ),
+        ] {
+            let r = a
+                .execute(&x, &Request::new(action, args).confirmed(&all_keys()))
+                .unwrap();
+            assert!(
+                matches!(r, Response::Refused { .. }),
+                "{author:?} may {action}"
+            );
+        }
+        // Deleting stays possible, and can be undone.
+        run(&mut a, &x, "item.delete", json!({"kind": "facts", "id": g}));
+        run(
+            &mut a,
+            &c,
+            "item.restore",
+            json!({"kind": "facts", "id": g}),
+        );
+    }
+    assert!(a.doc.live(Kind::Fact, &g));
+    assert_eq!(a.doc.generation(), 1);
+}
+
+fn all_keys() -> Vec<String> {
+    ["erase-final", "wipe-all", "setting-safety"]
+        .iter()
+        .map(|s| s.to_string())
+        .chain((0..4).map(|i| format!("setting-outside-advised-{i}")))
+        .collect()
+}
+
+fn goal_in(s: &mut Store, c: &corpus_core::Ctx, title: &str) -> String {
+    id(&run(
+        s,
+        c,
+        "goal.add",
+        json!({"title": title, "deadline": "2027-06-12"}),
+    ))
+}
+
+#[test]
+fn a_missing_backup_folder_is_cleaned_when_it_comes_back() {
+    let t = tempfile::tempdir().unwrap();
+    let (d, cloud, card) = (
+        t.path().join("a"),
+        t.path().join("cloud"),
+        t.path().join("card"),
+    );
+    let c = ctx("2027-01-04", "dev-a");
+    let mut s = Store::create(Some(&d), &c, "a", IdGen::seeded(34)).unwrap();
+    let g = goal_in(&mut s, &c, "SECRET-goal");
+    for f in [&cloud, &card] {
+        run(
+            &mut s,
+            &c,
+            "backup.run",
+            json!({"folder": f.to_str().unwrap()}),
+        );
+    }
+    // The card is out while the goal is erased for good.
+    let out = t.path().join("card-out");
+    std::fs::rename(&card, &out).unwrap();
+    run(&mut s, &c, "item.erase", json!({"kind": "facts", "id": g}));
+    assert!(files_contain(&[&cloud], "SECRET-goal").is_empty());
+    assert!(!s.pending_messages().is_empty(), "the person is not told");
+    std::fs::rename(&out, &card).unwrap();
+    // Any later action does what was left.
+    goal_in(&mut s, &c, "other");
+    assert!(files_contain(&[&card], "SECRET-goal").is_empty());
+    assert!(s.pending_messages().is_empty());
+    // Delete everything while the card is out: the card is not forgotten.
+    let g = goal_in(&mut s, &c, "SECRET-two");
+    run(
+        &mut s,
+        &c,
+        "backup.run",
+        json!({"folder": card.to_str().unwrap()}),
+    );
+    let _ = g;
+    std::fs::rename(&card, &out).unwrap();
+    run(&mut s, &c, "data.wipe_all", json!({}));
+    std::fs::rename(&out, &card).unwrap();
+    drop(s);
+    let s = Store::open(&d).unwrap();
+    for t in ["SECRET-two", "SECRET-goal", "other"] {
+        assert!(files_contain(&[&card, &cloud, &d], t).is_empty(), "{t}");
+    }
+    assert!(s.pending_messages().is_empty());
+}
+
+#[test]
+fn a_damaged_backup_copy_does_not_stop_the_cleanup() {
+    let t = tempfile::tempdir().unwrap();
+    let (d, cloud) = (t.path().join("a"), t.path().join("cloud"));
+    let c = ctx("2027-01-04", "dev-a");
+    let mut s = Store::create(Some(&d), &c, "a", IdGen::seeded(35)).unwrap();
+    let g = goal_in(&mut s, &c, "SECRET-goal");
+    for day in ["2027-01-02", "2027-01-03", "2027-01-04"] {
+        run(
+            &mut s,
+            &ctx(day, "dev-a"),
+            "backup.run",
+            json!({"folder": cloud.to_str().unwrap()}),
+        );
+    }
+    let damaged = cloud.join(s.doc.person()).join("2027-01-03.loro");
+    std::fs::write(&damaged, b"damaged").unwrap();
+    let r = try_run(&mut s, &c, "item.erase", json!({"kind": "facts", "id": g}));
+    let r = match r {
+        Response::NeedsConfirmation { .. } => s
+            .execute(
+                &c,
+                &Request::new("item.erase", json!({"kind": "facts", "id": g}))
+                    .confirmed(&r.warning_keys()),
+            )
+            .unwrap(),
+        r => r,
+    };
+    assert!(r.is_done(), "the erase itself is done: {r:?}");
+    assert!(files_contain(&[&cloud, &d], "SECRET-goal").is_empty());
+    let left = s.pending_messages();
+    assert_eq!(
+        left.len(),
+        1,
+        "the damaged copy is left, and said: {left:?}"
+    );
+    // Once the damaged copy is gone, nothing is left to do.
+    std::fs::remove_file(&damaged).unwrap();
+    goal_in(&mut s, &c, "other");
+    assert!(s.pending_messages().is_empty());
+}
+
+#[test]
+fn erasing_a_session_erases_its_watch_recording() {
+    let (d, cloud) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let c = ctx("2027-03-01", "dev-a");
+    let mut a = Store::create(Some(d.path()), &c, "a", IdGen::seeded(51)).unwrap();
+    let s = id(&run(
+        &mut a,
+        &c,
+        "done.record",
+        json!({"day": "2027-03-01", "activity": "running", "minutes": 40, "watch_activity": "w-77"}),
+    ));
+    a.put_watch_file(&s, b"GPS-TRACE-HOME").unwrap();
+    a.put_watch_file("w-77", b"GPS-TRACE-WATCH").unwrap();
+    run(
+        &mut a,
+        &c,
+        "backup.run",
+        json!({"folder": cloud.path().to_str().unwrap()}),
+    );
+    run(&mut a, &c, "item.erase", json!({"kind": "done", "id": s}));
+    for t in ["GPS-TRACE-HOME", "GPS-TRACE-WATCH"] {
+        let left = files_contain(&[d.path(), cloud.path()], t);
+        assert!(left.is_empty(), "{t} still in {left:?}");
+    }
 }

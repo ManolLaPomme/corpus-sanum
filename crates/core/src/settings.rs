@@ -57,6 +57,9 @@ pub struct Setting {
     /// Safety threshold: changing it always warns.
     #[serde(default)]
     pub safety: bool,
+    /// Only the person may change it (it decides when deleted things are erased for good).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub person_only: bool,
 }
 
 impl Setting {

@@ -147,6 +147,8 @@ action-backup-run = Faire une copie datée
     .help = Dépose une copie du jour dans le dossier choisi et garde les plus récentes.
 action-data-wipe_all = Tout supprimer
     .help = Efface toutes tes données sur cet appareil et dans les sauvegardes connues ; tes autres appareils s'effaceront à leur retour.
+action-backup-forget = Oublier un dossier de sauvegarde
+    .help = N'y écrit plus de copies et ne le nettoie plus ; les copies déjà là restent.
 action-record-restore = Reprendre un enregistrement
     .help = Réservé à l'outil de reprise : écrit un enregistrement tel quel.
 
@@ -403,6 +405,7 @@ refused-field-type = { $field } : ce n'est pas le bon type de valeur.
 refused-field-unknown = Champ inconnu : { $name }.
 refused-field-value = { $field } : « { $value } » n'est pas une valeur possible.
 refused-format-newer = Ce fichier vient d'une version plus récente de l'application.
+refused-copy-incomplete = Cette copie n'est pas une copie entière et conforme de tes données : rien n'a été changé.
 refused-id-exists = Cet identifiant existe déjà.
 refused-import-not-an-export = Ce fichier n'est pas un export de { $app }.
 refused-import-not-empty = L'import se fait sur des données vides : supprime tout d'abord.
@@ -432,11 +435,18 @@ warn-goal-deadline-past = L'échéance du { $deadline } est déjà passée.
 warn-setting-outside-advised = { $setting } : hors de la plage conseillée ({ $min } à { $max } { $unit }).
 warn-setting-safety = { $setting } est un seuil de sécurité : le changer change ce qui te protège.
 warn-wipe-all = Tout sera effacé, ici et dans les sauvegardes connues, sans retour possible.
+warn-wipe-received = Tout a été supprimé sur ton autre appareil. Tout supprimer ici aussi (les données de cet appareil et ses sauvegardes connues) ? D'ici là, rien n'est repris de cet appareil.
+warn-backup-forget = Les copies déjà dans ce dossier y restent ; elles ne seront plus nettoyées.
+warn-sync-file-erased = Ce fichier peut encore contenir un texte effacé, tant que tous les appareils n'ont pas confirmé l'effacement : supprime le fichier une fois lu.
 
 ## Notices given only once.
 
 notice-consult = Si une douleur dure ou t'inquiète, parles-en à un professionnel de santé. Ce conseil ne sera pas répété.
 notice-given-copies = Une copie déjà donnée à quelqu'un ne peut pas être effacée d'ici.
+notice-file-damaged = Ton fichier de données était abîmé : il a été mis de côté ({ $path }) et la version d'avant a été ouverte. Le dernier changement peut manquer.
+notice-previous-version-opened = La version d'avant de tes données a été ouverte : le dernier changement peut manquer.
+notice-cleanup-pending = Nettoyage encore à faire dans { $folder } ({ $count } restant) : il sera repris automatiquement.
+cleanup-this-device = cet appareil
 notice-lasting-condition = Avec un état de santé durable, demande l'avis de ton médecin sur l'effort. L'application ne fera plus de séances intenses.
 notice-minor = Tu as moins de 18 ans : le plan est le même que pour un adulte ; montre-le à un adulte de confiance.
 notice-not-medical = { $app } ne donne aucun avis médical.

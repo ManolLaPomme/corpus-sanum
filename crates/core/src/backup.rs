@@ -5,8 +5,8 @@
 //! to `<folder>/<person id>/watch/`. Kept: the latest copy of each of the N
 //! most recent days, and of each of the M most recent months (settings).
 
+use crate::cleanup::{Gone, Pending, remove};
 use crate::ctx::Ctx;
-use crate::doc::Kind;
 use crate::error::Result;
 use crate::store::{Store, WATCH_DIR, safe_write};
 use chrono::{Datelike, NaiveDate};
@@ -64,8 +64,15 @@ pub fn list(dir: &Path, person: &str) -> Vec<(NaiveDate, PathBuf)> {
 pub fn run(store: &mut Store, dir: &Path, ctx: &Ctx) -> Result<Vec<PathBuf>> {
     let person = store.doc.person();
     let pd = person_dir(dir, &person);
+    let dir = dir.to_path_buf();
+    // Known before anything is written there, so later cleanups never forget it.
+    if !store.local.backup_dirs.contains(&dir) {
+        store.local.backup_dirs.push(dir.clone());
+        store.save_local()?;
+    }
     fs::create_dir_all(&pd)?;
     let erased = crate::purge::erased(&store.doc);
+    let erased_files = crate::purge::erased_files(&store.doc);
     let snapshot = store.doc.loro.export(loro::ExportMode::Snapshot)?;
     let copy = crate::purge::scrub_copy(&snapshot, &erased, store.ids.peer(), ctx)?;
     let path = pd.join(format!("{}.loro", ctx.today().format("%Y-%m-%d")));
@@ -83,14 +90,15 @@ pub fn run(store: &mut Store, dir: &Path, ctx: &Ctx) -> Result<Vec<PathBuf>> {
             fs::create_dir_all(&dst)?;
             for e in fs::read_dir(&src)?.flatten() {
                 let target = dst.join(e.file_name());
-                if !target.exists() {
+                let gone = erased_files.contains(&e.file_name().to_string_lossy().to_string());
+                if !target.exists() && !gone {
                     fs::copy(e.path(), target)?;
                 }
             }
         }
     }
     let s = crate::settings::SettingsCatalog::shipped().resolve(&store.doc.person_settings());
-    let all = list(dir, &person);
+    let all = list(&dir, &person);
     let keep = retain(
         &all.iter().map(|x| x.0).collect::<Vec<_>>(),
         s.usize("backup.daily_copies"),
@@ -101,53 +109,56 @@ pub fn run(store: &mut Store, dir: &Path, ctx: &Ctx) -> Result<Vec<PathBuf>> {
             fs::remove_file(p)?;
         }
     }
-    let dir = dir.to_path_buf();
-    if !store.local.backup_dirs.contains(&dir) {
-        store.local.backup_dirs.push(dir);
-        store.save_local()?;
+    Ok(list(&dir, &person).into_iter().map(|x| x.1).collect())
+}
+
+/// Clean one backup folder; returns what could not be cleaned. A missing folder
+/// (not mounted, card removed) and a damaged copy are left for a later try.
+pub fn clean(dir: &Path, p: &Pending, gone: &Gone) -> Vec<PathBuf> {
+    if !dir.is_dir() {
+        return vec![dir.to_path_buf()];
     }
-    Ok(list(dir_of(store, &person), &person)
-        .into_iter()
-        .map(|x| x.1)
-        .collect())
-}
-
-fn dir_of<'a>(store: &'a Store, person: &str) -> &'a Path {
-    store
-        .local
-        .backup_dirs
-        .iter()
-        .rev()
-        .find(|d| person_dir(d, person).exists())
-        .map(PathBuf::as_path)
-        .unwrap_or(Path::new(""))
-}
-
-/// Remove erased records from every copy in a backup folder.
-pub fn scrub_backups(
-    dir: &Path,
-    person: &str,
-    erased: &[(Kind, String)],
-    peer: u64,
-    ctx: &Ctx,
-) -> Result<()> {
-    for (_, p) in list(dir, person) {
-        let b = fs::read(&p)?;
-        let clean = crate::purge::scrub_copy(&b, erased, peer, ctx)?;
-        safe_write(&p, &clean, |_| true)?;
-        let prev = p.with_extension("loro.prev");
-        if prev.exists() {
-            fs::remove_file(prev)?;
+    let pd = person_dir(dir, &gone.person);
+    let mut left = vec![];
+    let ctx = crate::cleanup::app_ctx("");
+    let read = |p: &Path| {
+        fs::read(p).ok().and_then(|b| {
+            crate::doc::PersonDoc::from_bytes(&b, gone.peer)
+                .ok()
+                .map(|d| (b, d))
+        })
+    };
+    if let Some(g) = p.below_generation {
+        // Delete everything: every file of the older generations, readable or not.
+        remove(&pd.join(WATCH_DIR), &mut left);
+        let current: Vec<PathBuf> = list(dir, &gone.person)
+            .into_iter()
+            .filter(|(_, f)| read(f).is_some_and(|(_, d)| d.generation() >= g))
+            .map(|x| x.1)
+            .collect();
+        for e in fs::read_dir(&pd).into_iter().flatten().flatten() {
+            if !current.contains(&e.path()) {
+                remove(&e.path(), &mut left);
+            }
         }
     }
-    Ok(())
-}
-
-/// Delete every copy of this person in a backup folder.
-pub fn delete_person_backups(dir: &Path, person: &str) -> Result<()> {
-    let pd = person_dir(dir, person);
-    if pd.exists() {
-        fs::remove_dir_all(pd)?;
+    if p.scrub {
+        for (_, f) in list(dir, &gone.person) {
+            match read(&f) {
+                None => left.push(f),
+                Some((bytes, _)) => {
+                    let clean = crate::purge::scrub_copy(&bytes, &gone.records, gone.peer, &ctx);
+                    let written = clean.and_then(|c| safe_write(&f, &c, |_| true));
+                    if written.is_err() {
+                        left.push(f.clone());
+                    }
+                    remove(&f.with_extension("loro.prev"), &mut left);
+                }
+            }
+        }
+        for name in &gone.files {
+            remove(&pd.join(WATCH_DIR).join(name), &mut left);
+        }
     }
-    Ok(())
+    left
 }

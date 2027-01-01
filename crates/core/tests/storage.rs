@@ -1,4 +1,4 @@
-//! Format changes, settings layers, backup rotation.
+//! Newer formats, damaged files, settings layers, backup rotation.
 
 mod common;
 use chrono::{Duration, NaiveDate};
@@ -12,32 +12,11 @@ use serde_json::json;
 use std::collections::BTreeSet;
 
 #[test]
-fn a_copy_is_kept_before_a_format_change() {
+fn a_file_of_a_newer_format_is_refused_not_changed() {
     let d = tempfile::tempdir().unwrap();
     let c = ctx("2027-01-04", "dev-a");
     let mut s = Store::create(Some(d.path()), &c, "a", IdGen::seeded(40)).unwrap();
-    run(
-        &mut s,
-        &c,
-        "note.add",
-        json!({"text": "avant le changement de format"}),
-    );
-    // Pretend the file was written by an older version (format 0).
-    s.doc
-        .loro
-        .get_map(corpus_core::doc::META)
-        .insert("format", 0)
-        .unwrap();
-    s.doc.commit(&c, "test.old-format");
-    s.save().unwrap();
-    let s = Store::open(d.path()).unwrap();
-    assert_eq!(s.doc.format(), corpus_core::FORMAT_VERSION);
-    let copy = d.path().join("person.format-0.loro");
-    let old = corpus_core::PersonDoc::from_bytes(&std::fs::read(copy).unwrap(), 9).unwrap();
-    assert_eq!(old.format(), 0);
-    assert_eq!(old.count(corpus_core::Kind::Fact), 1);
-    // A file from a newer version is refused, not damaged.
-    let mut s = s;
+    run(&mut s, &c, "note.add", json!({"text": "written before"}));
     s.doc
         .loro
         .get_map(corpus_core::doc::META)
@@ -45,7 +24,9 @@ fn a_copy_is_kept_before_a_format_change() {
         .unwrap();
     s.doc.commit(&c, "test.new-format");
     s.save().unwrap();
+    let before = std::fs::read(d.path().join("person.loro")).unwrap();
     assert!(Store::open(d.path()).is_err());
+    assert_eq!(std::fs::read(d.path().join("person.loro")).unwrap(), before);
 }
 
 #[test]
@@ -157,4 +138,37 @@ fn four_hundred_days_of_backups() {
             .join("watch/watch-1.fit")
             .exists()
     );
+}
+
+#[test]
+fn a_damaged_file_is_set_aside_and_the_person_told() {
+    let d = tempfile::tempdir().unwrap();
+    let c = ctx("2027-01-04", "dev-a");
+    let mut s = Store::create(Some(d.path()), &c, "a", IdGen::seeded(42)).unwrap();
+    run(&mut s, &c, "note.add", json!({"text": "note-one"}));
+    run(&mut s, &c, "note.add", json!({"text": "note-two"}));
+    drop(s);
+    // A few damaged bytes in the current file.
+    let path = d.path().join("person.loro");
+    let mut bytes = std::fs::read(&path).unwrap();
+    let at = bytes.len() / 2;
+    bytes[at..at + 4].copy_from_slice(b"XXXX");
+    std::fs::write(&path, &bytes).unwrap();
+    let mut s = Store::open(d.path()).unwrap();
+    assert!(
+        !s.notices.is_empty(),
+        "the previous version was opened silently"
+    );
+    let aside: Vec<_> = all_files(d.path())
+        .into_iter()
+        .filter(|(p, b)| p.to_string_lossy().contains(".damaged-") && *b == bytes)
+        .collect();
+    assert_eq!(aside.len(), 1, "the damaged file is kept aside, as it was");
+    // The next write never puts the damaged file in place of the version before.
+    run(&mut s, &c, "note.add", json!({"text": "note-three"}));
+    let prev = std::fs::read(d.path().join("person.loro.prev")).unwrap();
+    assert_ne!(prev, bytes);
+    assert!(corpus_core::PersonDoc::from_bytes(&prev, 3).is_ok());
+    let s = Store::open(d.path()).unwrap();
+    assert!(s.notices.is_empty());
 }

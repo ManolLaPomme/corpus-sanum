@@ -3,12 +3,19 @@
 //! at any time. Each packet says which changes the sender has, so the other
 //! side can send what is missing; repeating the exchange converges.
 //!
+//! What is received is first applied to a copy in memory and checked (same
+//! person, same generation, a format this version reads); only then does it
+//! replace the current data. Nothing is written when the check fails.
+//!
 //! Generations: "delete everything" starts a new generation. A packet from
-//! an older generation is refused and its sender is told to wipe itself; a
-//! device receiving a newer generation wipes its files first, then takes
-//! the new data. A device that stayed off during the deletion brings nothing back.
+//! an older generation is refused: a device that stayed off during the
+//! deletion brings nothing back. A packet of a newer generation must carry
+//! the whole new copy; this device takes it only once the person has said
+//! yes ([`accept_wipe`]), and deletes its old files only after the new copy
+//! is saved.
 
-use crate::ctx::Ctx;
+use crate::cleanup::Pending;
+use crate::ctx::{Author, Ctx};
 use crate::doc::PersonDoc;
 use crate::error::{CoreError, Result};
 use crate::purge;
@@ -26,9 +33,6 @@ pub struct Packet {
     pub version: Vec<u8>,
     /// Changes for the receiver (Loro updates or snapshot), maybe empty.
     pub data: Vec<u8>,
-    /// The sender asks for everything (it has just been reset).
-    #[serde(default)]
-    pub want_all: bool,
 }
 
 /// What the receiver should do next.
@@ -38,8 +42,11 @@ pub enum Outcome {
     Ok,
     /// The sender is from an older generation: nothing imported.
     SenderObsolete,
-    /// This device was from an older generation: it wiped its files and waits for the data.
-    Reset,
+    /// The sender deleted everything: nothing changed yet; ask the person, then
+    /// call [`accept_wipe`] with the same packet.
+    ConfirmWipe,
+    /// Everything was deleted here too, and the new generation taken.
+    Wiped,
     /// The packet repeats changes this device already has and has since trimmed:
     /// nothing imported; the sender should send again from this device's current version.
     Resend,
@@ -56,100 +63,88 @@ fn vv_of(doc: &PersonDoc) -> Vec<u8> {
 pub fn packet_for(store: &Store, peer_version: Option<&[u8]>) -> Result<Packet> {
     let doc = &store.doc;
     let data = match peer_version.and_then(|b| VersionVector::decode(b).ok()) {
-        Some(vv) if doc.person() != String::new() => {
-            match doc.loro.export(ExportMode::updates(&vv)) {
-                Ok(d) => d,
-                // The peer is behind our trimmed history: send the whole state.
-                Err(_) => doc.loro.export(ExportMode::Snapshot)?,
-            }
-        }
-        _ if doc.person().is_empty() => vec![],
-        _ => doc.loro.export(ExportMode::Snapshot)?,
+        Some(vv) => match doc.loro.export(ExportMode::updates(&vv)) {
+            Ok(d) => d,
+            // The peer is behind our trimmed history: send the whole state.
+            Err(_) => doc.loro.export(ExportMode::Snapshot)?,
+        },
+        None => doc.loro.export(ExportMode::Snapshot)?,
     };
     Ok(Packet {
-        person: store.local_person(),
+        person: doc.person(),
         generation: doc.generation(),
         from: store.local.device.clone(),
         version: vv_of(doc),
         data,
-        want_all: doc.person().is_empty(),
     })
 }
 
-impl Store {
-    /// The person this device belongs to (kept even while its file is empty after a reset).
-    pub fn local_person(&self) -> String {
-        let p = self.doc.person();
-        if p.is_empty() {
-            self.reset_person.clone().unwrap_or_default()
-        } else {
-            p
-        }
-    }
+/// Does the history here still hold erased text (the deletion waits for other
+/// devices)? A packet written now may carry it.
+pub fn holds_erased_text(store: &Store) -> bool {
+    purge::history_holds_erased(&store.doc)
 }
 
-/// Receive a packet.
+/// Receive a packet. A deletion of everything waits for the person.
 pub fn receive(store: &mut Store, ctx: &Ctx, p: &Packet) -> Result<Outcome> {
-    if p.person != store.local_person() {
+    receive_with(store, ctx, p, false)
+}
+
+/// Receive a packet whose sender deleted everything, after the person said yes.
+pub fn accept_wipe(store: &mut Store, ctx: &Ctx, p: &Packet) -> Result<Outcome> {
+    if ctx.author != Author::Person {
+        return Err(CoreError::refused("refused-author"));
+    }
+    receive_with(store, ctx, p, true)
+}
+
+fn receive_with(store: &mut Store, ctx: &Ctx, p: &Packet, wipe: bool) -> Result<Outcome> {
+    let person = store.doc.person();
+    if p.person != person {
         return Err(CoreError::WrongPerson);
     }
-    let blank = store.doc.person().is_empty();
     let mine = store.doc.generation();
-    if !blank && p.generation < mine {
+    if p.generation < mine {
         return Ok(Outcome::SenderObsolete);
     }
-    if !blank && p.generation > mine {
-        // Delete everything here first, then wait for the new generation's data.
-        let person = store.doc.person();
-        store.delete_files()?;
-        store.doc = PersonDoc::empty(store.ids.peer())?;
-        store.reset_person = Some(person);
-        if p.data.is_empty() {
-            return Ok(Outcome::Reset);
+    if p.generation > mine {
+        // The whole new copy, built and checked before anything changes here.
+        let doc = PersonDoc::from_bytes(&p.data, store.ids.peer())
+            .map_err(|_| CoreError::refused("refused-copy-incomplete"))?;
+        doc.check_copy(&person, p.generation)?;
+        if !wipe {
+            return Ok(Outcome::ConfirmWipe);
         }
+        store.adopt(doc, ctx, Pending::below_generation(p.generation))?;
+        return Ok(Outcome::Wiped);
     }
     if p.data.is_empty() {
         return Ok(Outcome::Ok);
     }
     let before = store.doc.loro.oplog_vv();
-    match store.doc.loro.import(&p.data) {
-        Ok(_) => {}
-        Err(e) => {
-            let msg = e.to_string();
-            if msg.contains("trimmed") || msg.contains("shallow") {
-                // An active device only sends such changes in a late or repeated packet.
-                return Ok(if store.active_devices().contains(&p.from) {
-                    Outcome::Resend
-                } else {
-                    Outcome::SenderMustRejoin
-                });
-            }
-            return Err(CoreError::Loro(msg));
+    let trial = store.doc.loro.fork();
+    trial.set_peer_id(store.doc.loro.peer_id())?;
+    if let Err(e) = trial.import(&p.data) {
+        let msg = e.to_string();
+        if msg.contains("trimmed") || msg.contains("shallow") {
+            // An active device only sends such changes in a late or repeated packet.
+            return Ok(if store.active_devices().contains(&p.from) {
+                Outcome::Resend
+            } else {
+                Outcome::SenderMustRejoin
+            });
         }
+        return Err(CoreError::Loro(msg));
     }
-    if store.doc.person().is_empty() {
-        // Only partial data so far (e.g. pieces of a newer generation): wait.
-        return Ok(Outcome::Ok);
-    }
-    let mut changed = store.doc.loro.oplog_vv() != before;
-    if blank {
-        store.reset_person = None;
-        if !store.active_devices().contains(&store.local.device) {
-            let r = store.execute(
-                ctx,
-                &crate::actions::Request::new(
-                    "device.register",
-                    json!({"device": store.local.device, "name": store.local.device_name}),
-                ),
-            )?;
-            debug_assert!(r.is_done());
-        }
-        changed = true;
-    }
-    changed |= purge::step(store, ctx)?;
-    if changed {
+    let trial = PersonDoc { loro: trial };
+    trial.check_copy(&person, mine)?;
+    let changed = trial.loro.oplog_vv() != before;
+    store.doc = trial;
+    let stepped = purge::step(store, ctx)?;
+    if changed || stepped {
         store.save()?;
     }
+    store.clean();
     Ok(Outcome::Ok)
 }
 
@@ -169,20 +164,16 @@ pub fn invite(store: &mut Store, ctx: &Ctx, device: &str, name: &str) -> Result<
 /// This device was removed and its changes are refused: start again from a copy of
 /// a current device. Changes not yet shared are lost (the device was removed).
 pub fn rejoin(store: &mut Store, ctx: &Ctx, copy: &[u8]) -> Result<()> {
-    let person = store.local_person();
-    store.delete_files()?;
-    store.doc = PersonDoc::from_bytes(copy, store.ids.peer())?;
-    if store.doc.person() != person {
-        return Err(CoreError::WrongPerson);
+    let doc = PersonDoc::from_bytes(copy, store.ids.peer())?;
+    let (mine, theirs) = (store.doc.generation(), doc.generation());
+    doc.check_copy(&store.doc.person(), theirs)?;
+    if theirs < mine {
+        return Err(CoreError::refused("refused-copy-incomplete"));
     }
-    store.reset_person = None;
-    let r = store.execute(
-        ctx,
-        &crate::actions::Request::new(
-            "device.register",
-            json!({"device": store.local.device, "name": store.local.device_name}),
-        ),
-    )?;
-    debug_assert!(r.is_done());
-    Ok(())
+    // The old history may hold text erased elsewhere since; a newer copy ends a generation.
+    let mut cleanup = Pending::scrub();
+    if theirs > mine {
+        cleanup.merge(&Pending::below_generation(theirs));
+    }
+    store.adopt(doc, ctx, cleanup)
 }
