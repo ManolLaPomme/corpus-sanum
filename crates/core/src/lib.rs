@@ -3,6 +3,7 @@
 //! "now" is always an input ([`Ctx`]).
 
 pub mod actions;
+pub mod audit;
 pub mod backup;
 pub mod catalog;
 pub mod checks;

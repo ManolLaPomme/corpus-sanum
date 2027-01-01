@@ -354,6 +354,7 @@ impl PersonDoc {
         let mut v = self.data_json();
         v[DEVICES] = Value::Object(self.simple_root(DEVICES));
         v[PURGES] = from_loro(&self.loro.get_map(PURGES).get_deep_value());
+        v[crate::purge::REQUESTS] = Value::Object(self.simple_root(crate::purge::REQUESTS));
         v
     }
 

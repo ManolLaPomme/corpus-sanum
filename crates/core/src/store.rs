@@ -120,7 +120,8 @@ impl Store {
         Ok(s)
     }
 
-    /// A device joining with a copy of the person's file (from another device).
+    /// A device joining with a copy of the person's file, made by [`crate::sync::invite`] on a device
+    /// that already has it.
     pub fn join(dir: Option<&Path>, bytes: &[u8], ctx: &Ctx, device_name: &str, mut ids: IdGen) -> Result<Store> {
         if let Some(d) = dir {
             fs::create_dir_all(d)?;
@@ -129,7 +130,11 @@ impl Store {
         let local = Local { device: ctx.device.clone(), device_name: device_name.into(), backup_dirs: vec![] };
         let mut s = Store { dir: dir.map(Path::to_path_buf), doc, local, ids, checks: Box::new(NoEngine), reset_person: None };
         s.save_local()?;
-        s.register_self(ctx)?;
+        if !s.active_devices().contains(&ctx.device) {
+            s.register_self(ctx)?;
+        } else {
+            s.save()?;
+        }
         Ok(s)
     }
 

@@ -40,6 +40,9 @@ pub enum Outcome {
     SenderObsolete,
     /// This device was from an older generation: it wiped its files and waits for the data.
     Reset,
+    /// The packet repeats changes this device already has and has since trimmed:
+    /// nothing imported; the sender should send again from this device's current version.
+    Resend,
     /// The sender's changes depend on history this device has trimmed (it was removed
     /// from the device list): nothing imported, the sender must start again from a copy.
     SenderMustRejoin,
@@ -108,7 +111,8 @@ pub fn receive(store: &mut Store, ctx: &Ctx, p: &Packet) -> Result<Outcome> {
         Err(e) => {
             let msg = e.to_string();
             if msg.contains("trimmed") || msg.contains("shallow") {
-                return Ok(Outcome::SenderMustRejoin);
+                // An active device only sends such changes in a late or repeated packet.
+                return Ok(if store.active_devices().contains(&p.from) { Outcome::Resend } else { Outcome::SenderMustRejoin });
             }
             return Err(CoreError::Loro(msg));
         }
@@ -131,6 +135,16 @@ pub fn receive(store: &mut Store, ctx: &Ctx, p: &Packet) -> Result<Outcome> {
         store.save()?;
     }
     Ok(Outcome::Ok)
+}
+
+/// Pair a new device: register it first (so no deletion round forgets it),
+/// then give it a copy of the file to pass to [`Store::join`].
+pub fn invite(store: &mut Store, ctx: &Ctx, device: &str, name: &str) -> Result<Vec<u8>> {
+    let r = store.execute(ctx, &crate::actions::Request::new("device.register", json!({"device": device, "name": name})))?;
+    if let crate::actions::Response::Refused { msg } = r {
+        return Err(CoreError::Refused(msg));
+    }
+    Ok(store.doc.loro.export(ExportMode::Snapshot)?)
 }
 
 /// This device was removed and its changes are refused: start again from a copy of

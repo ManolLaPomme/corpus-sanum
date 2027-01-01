@@ -185,6 +185,14 @@ version = "0.1.0"
 [[package]]
 name = "corpus-stress"
 version = "0.1.0"
+dependencies = [
+ "chrono",
+ "corpus-core",
+ "rand 0.10.5",
+ "rand_chacha 0.10.1",
+ "serde_json",
+ "tempfile",
+]
 
 [[package]]
 name = "cpufeatures"

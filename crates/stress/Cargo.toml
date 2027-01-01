@@ -4,5 +4,14 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
+description = "Torture tools: a writer that is killed in the middle of writing."
 
 [dependencies]
+corpus-core = { path = "../core" }
+serde_json.workspace = true
+chrono.workspace = true
+
+[dev-dependencies]
+rand.workspace = true
+rand_chacha.workspace = true
+tempfile.workspace = true

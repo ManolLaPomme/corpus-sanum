@@ -43,10 +43,9 @@ pub fn id(v: &Value) -> String {
     v["id"].as_str().unwrap().to_string()
 }
 
-/// Does `needle` appear anywhere in these bytes?
+/// Does `needle` appear in these bytes, raw or in the decoded Loro history?
 pub fn contains(hay: &[u8], needle: &str) -> bool {
-    let n = needle.as_bytes();
-    hay.windows(n.len()).any(|w| w == n)
+    corpus_core::audit::contains_text(hay, needle)
 }
 
 /// Every file under a folder, with its bytes.
