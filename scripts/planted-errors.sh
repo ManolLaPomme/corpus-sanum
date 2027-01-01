@@ -25,8 +25,8 @@ PY
 }
 
 T="cargo test -q"
-plant "previous file version kept after erase" crates/core/src/purge.rs \
-    'std::fs::remove_file(&prev)?;' 'let _ = &prev;' $T -p corpus-core --test delete
+plant "format copies not cleaned after erase" crates/core/src/purge.rs \
+    'name.starts_with("person.format-")' 'name.starts_with("never-")' $T -p corpus-core --test delete
 plant "older generation accepted" crates/core/src/sync.rs \
     'if !blank && p.generation < mine {' 'if false && p.generation < mine {' $T -p corpus-core --test delete
 plant "history trimmed without waiting for every device" crates/core/src/purge.rs \
