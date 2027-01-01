@@ -196,3 +196,63 @@ fn the_comparison_sees_a_lost_field() {
     let diff = corpus_core::export::differences(&a.doc.data_json(), &imported);
     assert_eq!(diff, vec![format!("/facts/{first}/created_at")]);
 }
+
+#[test]
+fn an_import_goes_through_the_checks_and_keeps_what_is_refused() {
+    let c = ctx("2027-03-01", "dev-a");
+    let mut a = mem_store(41, "2027-03-01", "dev-a");
+    let p = id(&run(
+        &mut a,
+        &c,
+        "planned.add",
+        json!({"day": "2027-03-02", "activity": "running"}),
+    ));
+    let mut e = run(&mut a, &c, "data.export", json!({}));
+    let rec = |extra: serde_json::Value| {
+        let mut r = json!({"person": "x", "created_at": "2027-02-01T08:00:00", "created_by": "person",
+            "updated_at": "2027-02-01T08:00:00", "updated_by": "person"});
+        r.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        r
+    };
+    e["data"]["done"]["x1"] = rec(
+        json!({"day": "2027-02-01", "difficulty": 99, "pleasure": "a lot", "minutes": -40, "remark": "kept"}),
+    );
+    e["data"]["done"]["x2"] = rec(json!({"minutes": 30}));
+    e["data"]["done"]["x3"] =
+        rec(json!({"day": "2027-02-02", "planned": p, "done": true, "cause": "time"}));
+    e["data"]["facts"]["f1"] = rec(json!({"rubric": "availability", "since": "2027-01-01",
+        "content": {"days": [0, 6], "slots": [{"day": 2, "start": "19:00", "end": "18:00"}], "max_sessions": 3}}));
+    e["data"]["facts"]["f2"] = rec(json!({"rubric": "no-such-rubric", "content": {}}));
+    e["data"]["settings"]["backup.daily_copies"] = json!({"value": "seven"});
+    e["data"]["settings"]["backup.monthly_copies"] = json!({"value": 6});
+    e["data"]["meta"]["generation"] = json!(-5);
+    let mut b = mem_store(42, "2027-03-01", "dev-z");
+    let r = try_run(&mut b, &c, "data.import", json!({"export": e}));
+    assert!(r.is_done(), "{r:?}");
+    assert_eq!(b.doc.generation(), 1);
+    let d = b.doc.get(Kind::Done, "x1").unwrap();
+    assert_eq!(d["remark"], "kept");
+    for f in ["difficulty", "pleasure", "minutes"] {
+        assert!(d.get(f).is_none(), "{f} entered unchecked");
+        assert!(d["extra"].get(f).is_some(), "{f} lost");
+        assert!(d["extra_reasons"][f]["id"].is_string(), "{f}: no reason");
+    }
+    let x3 = b.doc.get(Kind::Done, "x3").unwrap();
+    assert!(x3.get("cause").is_none() && x3["extra"]["cause"] == "time");
+    let f1 = b.doc.get(Kind::Fact, "f1").unwrap();
+    assert_eq!(f1["content"]["max_sessions"], 3);
+    assert_eq!(f1["extra"]["content.days"], json!([0, 6]));
+    assert!(f1["extra"]["content.slots"].is_array());
+    // Records that cannot stand are set aside whole, with their reason; nothing is lost.
+    assert!(!b.doc.exists(Kind::Done, "x2") && !b.doc.exists(Kind::Fact, "f2"));
+    let aside = b.doc.simple_root(corpus_core::doc::SET_ASIDE);
+    let ids: Vec<&str> = aside.values().map(|v| v["id"].as_str().unwrap()).collect();
+    for i in ["x2", "f2", "backup.daily_copies"] {
+        assert!(ids.contains(&i), "{i} not set aside: {ids:?}");
+    }
+    assert!(aside.values().all(|v| v["reason"]["id"].is_string()));
+    assert_eq!(b.doc.person_settings()["backup.monthly_copies"], 6);
+    assert!(!b.doc.person_settings().contains_key("backup.daily_copies"));
+}

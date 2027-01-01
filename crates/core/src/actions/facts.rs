@@ -276,7 +276,7 @@ pub static RUBRICS: &[Rubric] = &[
 ];
 
 /// Rubrics without typed fields: content is free JSON.
-fn free(r: &Rubric) -> bool {
+pub fn free(r: &Rubric) -> bool {
     r.fields.is_empty() && r.id != "note"
 }
 
@@ -289,7 +289,7 @@ pub const NATURE: Ty = Ty::Enum(
     &["declared", "measured", "observed", "decided", "agreed"],
 );
 
-fn common() -> Vec<Field> {
+pub fn common() -> Vec<Field> {
     vec![
         opt("text", LONG_TEXT),
         opt("since", Ty::Date),
@@ -402,6 +402,55 @@ pub fn open_facts(doc: &PersonDoc, rubric: &str) -> Vec<(String, Value)> {
     out
 }
 
+/// What the content of a fact cannot be: the field concerned and why. The same
+/// check guards the actions and the records that arrive whole (import, migration).
+pub fn impossible(
+    r: &Rubric,
+    c: &Map<String, Value>,
+    today: chrono::NaiveDate,
+) -> Result<(), (&'static str, Msg)> {
+    match r.id {
+        "identity" if date(c, "birth_date").is_some_and(|d| d > today) => {
+            Err(("birth_date", Msg::new("refused-birth-in-future")))
+        }
+        "availability" => {
+            let mut slots: Vec<(i64, String, String)> = vec![];
+            for sl in c
+                .get("slots")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+            {
+                let (st, en) = (
+                    sl["start"].as_str().unwrap_or_default(),
+                    sl["end"].as_str().unwrap_or_default(),
+                );
+                if en <= st {
+                    return Err(("slots", Msg::new("refused-slot-end-before-start")));
+                }
+                slots.push((sl["day"].as_i64().unwrap_or_default(), st.into(), en.into()));
+            }
+            slots.sort();
+            if slots
+                .iter()
+                .zip(slots.iter().skip(1))
+                .any(|(a, b)| a.0 == b.0 && b.1 < a.2)
+            {
+                return Err(("slots", Msg::new("refused-slots-overlap")));
+            }
+            Ok(())
+        }
+        "period"
+            if date(c, "from")
+                .zip(date(c, "to"))
+                .is_some_and(|(f, t)| t < f) =>
+        {
+            Err(("to", Msg::new("refused-period-end-before-start")))
+        }
+        _ => Ok(()),
+    }
+}
+
 /// Checks on the content of a fact; warnings and one-time notices.
 fn check_content(
     x: &mut Exec,
@@ -410,16 +459,12 @@ fn check_content(
     replacing: Option<&str>,
 ) -> Result<(), Stop> {
     let today = x.today();
+    impossible(r, c, today).map_err(|(_, m)| Stop::Refused(m))?;
     match r.id {
         "identity" => {
             let birth_year = date(c, "birth_date")
                 .map(|d| d.year() as i64)
                 .or_else(|| c.get("birth_year").and_then(Value::as_i64));
-            if let Some(d) = date(c, "birth_date")
-                && d > today
-            {
-                return Err(refuse("refused-birth-in-future"));
-            }
             if let Some(y) = birth_year {
                 let age = date(c, "birth_date")
                     .map(|d| age_on(d, today))
@@ -454,39 +499,6 @@ fn check_content(
             }
             let w = x.checks().goal_change(x.doc(), &Value::Object(c.clone()));
             x.warn_all(w);
-        }
-        "availability" => {
-            let mut slots: Vec<(i64, String, String)> = vec![];
-            for sl in c
-                .get("slots")
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-            {
-                let (st, en) = (
-                    sl["start"].as_str().unwrap_or_default(),
-                    sl["end"].as_str().unwrap_or_default(),
-                );
-                if en <= st {
-                    return Err(refuse("refused-slot-end-before-start"));
-                }
-                slots.push((sl["day"].as_i64().unwrap_or_default(), st.into(), en.into()));
-            }
-            slots.sort();
-            if slots
-                .iter()
-                .zip(slots.iter().skip(1))
-                .any(|(a, b)| a.0 == b.0 && b.1 < a.2)
-            {
-                return Err(refuse("refused-slots-overlap"));
-            }
-        }
-        "period" => {
-            if let (Some(f), Some(t)) = (date(c, "from"), date(c, "to"))
-                && t < f
-            {
-                return Err(refuse("refused-period-end-before-start"));
-            }
         }
         "health" => {
             x.notice_once("notice-consult", Msg::new("notice-consult"))?;

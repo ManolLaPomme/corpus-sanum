@@ -167,43 +167,53 @@ fn has_records(doc: &PersonDoc) -> bool {
     Kind::ALL.iter().any(|k| doc.count(*k) > 0) || !doc.person_settings().is_empty()
 }
 
+/// References inside an export point to records of the same export.
+struct InExport<'a>(&'a Value);
+impl crate::schema::Lookup for InExport<'_> {
+    fn exists(&self, kind: Kind, id: &str) -> bool {
+        self.0[kind.as_str()].get(id).is_some()
+    }
+}
+
 /// Import into empty data. The device keeps its own person id and generation: an
-/// export never takes a device back to an older generation.
+/// export never takes a device back to an older generation. Every record and
+/// setting goes through the checks of the actions; what fails is kept aside.
 fn import(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
     if has_records(x.doc()) {
         return Err(refuse("refused-import-not-empty"));
     }
-    let v = a.get("export").unwrap_or(&Value::Null);
-    crate::export::check_header(v)?;
+    let v = a.get("export").cloned().unwrap_or_default();
+    crate::export::check_header(&v)?;
     x.gate()?;
     let data = &v["data"];
-    let doc = &x.store.doc;
     for (k, m) in data[crate::doc::META].as_object().into_iter().flatten() {
         if !["person", "generation", "format"].contains(&k.as_str()) {
-            doc.set_simple(crate::doc::META, k, m)?;
+            x.store.doc.set_simple(crate::doc::META, k, m)?;
         }
     }
-    for root in [
-        crate::doc::SETTINGS,
-        crate::doc::SHOWN,
-        crate::doc::SET_ASIDE,
-    ] {
+    for root in [crate::doc::SHOWN, crate::doc::SET_ASIDE] {
         for (k, m) in data[root].as_object().into_iter().flatten() {
-            doc.set_simple(root, k, m)?;
+            x.store.doc.set_simple(root, k, m)?;
         }
     }
-    let person = doc.person();
+    let mut set_aside = 0;
+    let cat = SettingsCatalog::shipped();
+    for (k, m) in data[crate::doc::SETTINGS].as_object().into_iter().flatten() {
+        match cat.check(k, &m["value"]) {
+            Ok(_) => x.store.doc.set_simple(crate::doc::SETTINGS, k, m)?,
+            Err(why) => {
+                restore::set_aside(x, "settings", k, m, why)?;
+                set_aside += 1;
+            }
+        }
+    }
     for k in Kind::ALL {
         for (id, rec) in data[k.as_str()].as_object().into_iter().flatten() {
-            let mut r = rec
-                .as_object()
-                .cloned()
-                .ok_or_else(|| refuse("refused-import-not-an-export"))?;
-            r.insert("person".into(), json!(person));
-            x.store.doc.restore_record(k, id, &r)?;
+            let r = rec.as_object().cloned().unwrap_or_default();
+            set_aside += restore::write(x, k, id, &r, Some(&InExport(data)))?.is_some() as usize;
         }
     }
-    Ok(json!({ "person": person }))
+    Ok(json!({ "person": x.doc().person(), "set_aside": set_aside }))
 }
 
 fn backup(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
@@ -249,18 +259,14 @@ fn wipe_all(x: &mut Exec, _: &Map<String, Value>) -> Result<Value, Stop> {
     Ok(json!({ "generation": generation }))
 }
 
+/// The migration tool writes each record of the previous application, checked.
 fn restore(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop> {
     let k = s(a, "kind").and_then(Kind::parse).unwrap_or(Kind::Fact);
     let id = s(a, "id").unwrap_or_default().to_string();
-    if x.doc().exists(k, &id) {
-        return Err(refuse("refused-id-exists"));
-    }
-    let Some(rec) = a.get("record").and_then(Value::as_object) else {
+    let Some(rec) = a.get("record").and_then(Value::as_object).cloned() else {
         return Err(refuse("refused-field-type"));
     };
     x.gate()?;
-    let mut r = rec.clone();
-    r.entry("person").or_insert(json!(x.doc().person()));
-    x.store.doc.restore_record(k, &id, &r)?;
-    Ok(json!({ "id": id }))
+    let why = restore::write(x, k, &id, &rec, None)?;
+    Ok(json!({ "id": id, "set_aside": why }))
 }

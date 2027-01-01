@@ -17,6 +17,7 @@ pub mod facts_api {
     }
 }
 mod misc;
+mod restore;
 mod sessions;
 
 use crate::checks::PlanChecks;

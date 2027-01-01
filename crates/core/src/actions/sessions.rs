@@ -3,6 +3,7 @@
 use super::*;
 use crate::checks::SessionChange;
 use crate::schema::{LONG_TEXT, Lim, MINUTES, SCORE, TITLE, Ty, opt, req};
+use crate::settings::Resolved;
 
 pub const PLACE: Ty = Ty::Enum("place", &["outdoor", "indoor"]);
 pub const ROLE: Ty = Ty::Enum(
@@ -43,7 +44,7 @@ static WEATHER: &[Field] = &[
     opt("place", TITLE),
 ];
 
-fn planned_fields(all_optional: bool) -> Vec<Field> {
+pub fn planned_fields(all_optional: bool) -> Vec<Field> {
     let mut f = vec![
         req("day", Ty::Date),
         opt("time", Ty::Time),
@@ -71,7 +72,7 @@ fn planned_fields(all_optional: bool) -> Vec<Field> {
     f
 }
 
-fn done_fields(all_optional: bool) -> Vec<Field> {
+pub fn done_fields(all_optional: bool) -> Vec<Field> {
     let mut f = vec![
         opt("planned", Ty::Ref(Kind::Planned)),
         req("day", Ty::Date),
@@ -148,19 +149,19 @@ pub fn register(v: &mut Vec<ActionSpec>) {
 }
 
 /// Check a session tree: at most N elements, at most D levels.
-fn check_content(x: &Exec, c: &Value) -> Result<(), Stop> {
-    fn walk(v: &Value, depth: usize, count: &mut usize, max_depth: usize) -> Result<(), Stop> {
+pub fn content_ok(settings: &Resolved, c: &Value) -> Result<(), Msg> {
+    fn walk(v: &Value, depth: usize, count: &mut usize, max_depth: usize) -> Result<(), Msg> {
         let steps = match v.get("steps") {
             None | Some(Value::Null) => return Ok(()),
             Some(Value::Array(a)) => a,
-            Some(_) => return Err(refuse("refused-content-shape")),
+            Some(_) => return Err(Msg::new("refused-content-shape")),
         };
         if depth > max_depth {
-            return Err(refuse("refused-content-too-deep"));
+            return Err(Msg::new("refused-content-too-deep"));
         }
         for st in steps {
             if !st.is_object() {
-                return Err(refuse("refused-content-shape"));
+                return Err(Msg::new("refused-content-shape"));
             }
             *count += 1;
             walk(st, depth + 1, count, max_depth)?;
@@ -171,17 +172,19 @@ fn check_content(x: &Exec, c: &Value) -> Result<(), Stop> {
         return Ok(());
     }
     if !c.is_object() {
-        return Err(refuse("refused-content-shape"));
+        return Err(Msg::new("refused-content-shape"));
     }
     let mut n = 0;
-    walk(c, 1, &mut n, x.settings.usize("limits.content_depth_max"))?;
-    if n > x.settings.usize("limits.content_items_max") {
-        return Err(Stop::Refused(
-            Msg::new("refused-content-too-long")
-                .num("max", x.settings.f64("limits.content_items_max")),
-        ));
+    walk(c, 1, &mut n, settings.usize("limits.content_depth_max"))?;
+    if n > settings.usize("limits.content_items_max") {
+        return Err(Msg::new("refused-content-too-long")
+            .num("max", settings.f64("limits.content_items_max")));
     }
     Ok(())
+}
+
+fn check_content(x: &Exec, c: &Value) -> Result<(), Stop> {
+    content_ok(&x.settings, c).map_err(Stop::Refused)
 }
 
 /// Impossible: a past day; two sessions at the same time on the same day.
@@ -301,48 +304,49 @@ fn planned_uncancel(x: &mut Exec, a: &Map<String, Value>) -> Result<Value, Stop>
     set_state(x, a, "planned")
 }
 
-/// Checks shared by record and change.
-fn check_done(x: &mut Exec, id: Option<&str>, r: &Map<String, Value>) -> Result<(), Stop> {
-    let today = x.today();
-    let day = r.get("day").and_then(date_of);
-    if day.is_some_and(|d| d > today) {
-        return Err(refuse("refused-done-in-future"));
+/// What a done session cannot be: the field concerned and why. The same check
+/// guards the actions and the records that arrive whole (import, migration).
+pub fn done_impossible(
+    doc: &PersonDoc,
+    today: chrono::NaiveDate,
+    id: Option<&str>,
+    r: &Map<String, Value>,
+) -> Result<(), (&'static str, Msg)> {
+    if r.get("day").and_then(date_of).is_some_and(|d| d > today) {
+        return Err(("day", Msg::new("refused-done-in-future")));
     }
     if r.get("cause").is_some_and(|c| !c.is_null())
         && r.get("done").and_then(Value::as_bool) != Some(false)
     {
-        return Err(refuse("refused-cause-when-done"));
+        return Err(("cause", Msg::new("refused-cause-when-done")));
     }
-    let planned = r.get("planned").and_then(Value::as_str).map(String::from);
-    let watch = r
-        .get("watch_activity")
-        .and_then(Value::as_str)
-        .map(String::from);
-    let mut clash: Option<&'static str> = None;
     // Only the two fields that must stay unique are read.
-    for (field, value, msg) in [
-        ("planned", &planned, "refused-planned-already-noted"),
-        (
-            "watch_activity",
-            &watch,
-            "refused-watch-activity-already-noted",
-        ),
+    for (field, msg) in [
+        ("planned", "refused-planned-already-noted"),
+        ("watch_activity", "refused-watch-activity-already-noted"),
     ] {
-        let Some(value) = value else { continue };
-        x.doc().each_field(Kind::Done, field, |other, v| {
-            if Some(other) != id
-                && v.as_ref().and_then(Value::as_str) == Some(value.as_str())
-                && x.doc().live(Kind::Done, other)
-            {
-                clash = Some(msg);
-            }
+        let Some(value) = r.get(field).and_then(Value::as_str) else {
+            continue;
+        };
+        let mut clash = false;
+        doc.each_field(Kind::Done, field, |other, v| {
+            clash |= Some(other) != id
+                && v.as_ref().and_then(Value::as_str) == Some(value)
+                && doc.live(Kind::Done, other);
         });
+        if clash {
+            return Err((field, Msg::new(msg)));
+        }
     }
-    if let Some(c) = clash {
-        return Err(refuse(c));
-    }
+    Ok(())
+}
+
+/// Checks shared by record and change.
+fn check_done(x: &mut Exec, id: Option<&str>, r: &Map<String, Value>) -> Result<(), Stop> {
+    let today = x.today();
+    done_impossible(x.doc(), today, id, r).map_err(|(_, m)| Stop::Refused(m))?;
     // Noting is offered for this week and the previous ones in the window; older: one warning.
-    if let Some(d) = day {
+    if let Some(d) = r.get("day").and_then(date_of) {
         use chrono::Datelike;
         let monday = today - chrono::Duration::days(today.weekday().num_days_from_monday() as i64);
         let first = monday - chrono::Duration::weeks(x.settings.i64("done.notable_previous_weeks"));
