@@ -237,3 +237,4 @@ zone-ankle = Cheville
 zone-foot = Pied
 
 zone-elsewhere = Ailleurs
+zone-unspecified = Non dite

@@ -32,6 +32,7 @@ const SPEED: Ty = Ty::Num(Lim::Fixed(0.0), Lim::Set("limits.weather_wind_max_kmh
 static WEATHER: &[Field] = &[
     opt("temperature_c", TEMP),
     opt("feels_like_c", TEMP),
+    opt("feels_like_end_c", TEMP),
     opt(
         "rain_mm",
         Ty::Num(Lim::Fixed(0.0), Lim::Set("limits.weather_rain_max_mm")),
@@ -61,6 +62,10 @@ pub fn planned_fields(all_optional: bool) -> Vec<Field> {
         opt("content", Ty::Json),
         opt("optional", Ty::Bool),
         opt("role", ROLE),
+        opt(
+            "role_rank",
+            Ty::Int(Lim::Fixed(1.0), Lim::Set("limits.sessions_per_week_max")),
+        ),
         opt("key_kind", KEY_KIND),
         opt("extra", Ty::Json),
     ];

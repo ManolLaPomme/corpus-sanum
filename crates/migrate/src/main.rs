@@ -70,14 +70,23 @@ fn main() -> ExitCode {
                     return ExitCode::from(1);
                 }
             };
-            let report = corpus_migrate::dump::parse(&text).and_then(|t| {
-                corpus_migrate::migrate::migrate(
-                    &t,
-                    Path::new(out),
-                    today.and_hms_opt(0, 0, 0).unwrap_or_default(),
-                    &device,
-                    None,
-                )
+            let zone = match arg(&args, "--timezone") {
+                None => Ok(corpus_migrate::tz::Zone::default()),
+                Some(z) => {
+                    let dir = arg(&args, "--zoneinfo")
+                        .unwrap_or_else(|| corpus_migrate::tz::ZONEINFO.into());
+                    corpus_migrate::tz::Zone::load(&z, Path::new(&dir))
+                }
+            };
+            let opts = zone.map(|zone| corpus_migrate::migrate::Options {
+                now: today.and_hms_opt(0, 0, 0).unwrap_or_default(),
+                device,
+                seed: None,
+                zone,
+            });
+            let report = opts.and_then(|opts| {
+                corpus_migrate::dump::parse(&text)
+                    .and_then(|t| corpus_migrate::migrate::migrate(&t, Path::new(out), &opts))
             });
             let report = match report {
                 Ok(r) => r,
@@ -108,6 +117,34 @@ fn main() -> ExitCode {
                     m.with_ref("reason", &r.not_taken_reason)
                 };
                 say(m);
+            }
+            for (field, reasons) in &report.extra {
+                for kept in reasons.values() {
+                    say(Msg::new("migrate-extra")
+                        .text("field", field)
+                        .num("count", kept.count as f64)
+                        .msg("reason", kept.reason.clone()));
+                }
+            }
+            for (field, why) in &report.not_taken {
+                say(Msg::new("migrate-not-taken")
+                    .text("field", field)
+                    .with_ref("reason", why));
+            }
+            for a in &report.set_aside {
+                say(Msg::new("migrate-set-aside")
+                    .text("table", &a.table)
+                    .text("id", &a.id)
+                    .msg("reason", a.reason.clone()));
+            }
+            for p in report
+                .people
+                .iter()
+                .filter(|p| !p.zones_not_recognised.is_empty())
+            {
+                say(Msg::new("migrate-zones-not-recognised")
+                    .text("id", &p.legacy_id)
+                    .text("row", &p.zones_not_recognised.join(", ")));
             }
             for (t, ids) in &report.knowledge_missing {
                 say(Msg::new("migrate-knowledge-missing")

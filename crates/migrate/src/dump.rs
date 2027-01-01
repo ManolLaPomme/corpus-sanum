@@ -45,10 +45,7 @@ impl<'a> Row<'a> {
     pub fn json(&self, col: &str) -> Option<serde_json::Value> {
         self.get(col).and_then(|v| serde_json::from_str(v).ok())
     }
-    /// `timestamp with time zone` -> `YYYY-MM-DDTHH:MM:SS` (UTC as written).
-    pub fn stamp(&self, col: &str) -> Option<String> {
-        self.get(col).map(stamp)
-    }
+    /// A `date` column (`YYYY-MM-DD`). Instants are read with the person's zone ([`crate::tz`]).
     pub fn date(&self, col: &str) -> Option<String> {
         self.get(col).map(|v| v.chars().take(10).collect()) // fixed: length of "YYYY-MM-DD"
     }
@@ -58,11 +55,15 @@ impl<'a> Row<'a> {
     pub fn bytea(&self, col: &str) -> Vec<u8> {
         self.get(col).map(bytea).unwrap_or_default()
     }
-}
-
-pub fn stamp(v: &str) -> String {
-    let s: String = v.chars().take(19).collect(); // fixed: length of "YYYY-MM-DD HH:MM:SS"
-    s.replacen(' ', "T", 1)
+    /// The whole row, column -> text (NULL as null).
+    pub fn to_map(&self) -> serde_json::Map<String, serde_json::Value> {
+        self.t
+            .columns
+            .iter()
+            .zip(self.r)
+            .map(|(c, v)| (c.clone(), v.clone().map(Into::into).unwrap_or_default()))
+            .collect()
+    }
 }
 
 /// Undo the COPY text escapes. `\N` is NULL.

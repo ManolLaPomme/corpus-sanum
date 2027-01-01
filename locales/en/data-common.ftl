@@ -237,3 +237,4 @@ zone-ankle = Ankle
 zone-foot = Foot
 
 zone-elsewhere = Elsewhere
+zone-unspecified = Not said

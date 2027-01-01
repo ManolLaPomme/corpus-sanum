@@ -49,6 +49,7 @@ static SLOT: &[Field] = &[
     ),
 ];
 static WEEKDAY_TY: Ty = WEEKDAY;
+static ZONE_TY: Ty = Ty::Zone;
 static SLOT_TY: Ty = Ty::Obj(SLOT);
 static TEXT_TY: Ty = TITLE;
 
@@ -179,6 +180,11 @@ pub static RUBRICS: &[Rubric] = &[
                 Ty::Enum("health-kind", &["discomfort", "injury", "condition"]),
             ),
             opt("zone", Ty::Zone),
+            opt(
+                "other_zones",
+                Ty::List(&ZONE_TY, Lim::Set("limits.list_items_max")),
+            ),
+            opt("zone_text", TITLE),
             opt("side", Ty::Enum("side", &["left", "right", "both"])),
             opt("state", Ty::Enum("health-state", &["active", "watched"])),
             opt(

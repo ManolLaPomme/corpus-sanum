@@ -27,7 +27,6 @@ const SAID_BY: Ty = Ty::Enum(
     ],
 );
 const CLOSE_REASON: Ty = Ty::Enum("close-reason", &["replaced", "closed", "conflict"]);
-const ROLE_RANK: Ty = Ty::Int(Lim::Fixed(1.0), Lim::Set("limits.sessions_per_week_max"));
 
 /// Fields every record carries (written by the core).
 fn stored() -> Vec<Field> {
@@ -84,7 +83,6 @@ fn spec(kind: Kind, rec: &Map<String, Value>) -> Result<Vec<Field>, Msg> {
                 opt("frozen", Ty::Bool),
                 opt("on_demand", Ty::Bool),
                 opt("settings_version", TITLE),
-                opt("role_rank", ROLE_RANK),
             ]);
         }
         Kind::Done => f.extend(sessions::done_fields(false)),
