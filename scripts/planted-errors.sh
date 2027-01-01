@@ -29,7 +29,7 @@ T="cargo test -q"
 plant "older generation accepted" crates/core/src/sync.rs \
     'if p.generation < mine {' 'if false && p.generation < mine {' $T -p corpus-core --test delete
 plant "history trimmed without waiting for every device" crates/core/src/purge.rs \
-    'active.iter().all(|d| r.acks.contains(d))' 'true' env SYNC_SCENARIOS=300 $T -p corpus-core --test sync_sim
+    'active.iter().chain(&r.devices).all(|d| r.acks.contains(d))' 'true' env SYNC_SCENARIOS=300 $T -p corpus-core --test sync_sim
 plant "erased text left in backups" crates/core/src/backup.rs \
     'let written = clean.and_then(|c| safe_write(&f, &c, |_| true));' 'let written = clean.map(|_| ());' $T -p corpus-core --test delete
 plant "a damaged backup copy stops the cleanup" crates/core/src/backup.rs \
@@ -50,7 +50,9 @@ plant "import takes the generation of the file" crates/core/src/actions/data.rs 
 plant "newer format received" crates/core/src/doc.rs \
     'if self.format() > crate::FORMAT_VERSION {' 'if false {' $T -p corpus-core --test generations
 plant "a removed device is never told" crates/core/src/sync.rs \
-    'if !covered && !store.active_devices().contains(&p.from) {' 'if false {' env SYNC_SCENARIOS=400 $T -p corpus-core --test sync_sim
+    'if !covered && !p.active.is_empty() && !p.active.contains(&store.local.device) {' 'if false {' $T -p corpus-core --test delete
+plant "a removed device keeps sending its changes" crates/core/src/sync.rs \
+    '.is_some_and(|d| d.get("removed_at").is_some_and(|r| !r.is_null()))' '.is_some_and(|_| false)' $T -p corpus-core --test delete
 # Files
 plant "file written in place (no temporary file)" crates/core/src/store.rs \
     'let tmp = with_ext(path, ".tmp");' 'let tmp = path.to_path_buf();' $T -p corpus-stress --test crash

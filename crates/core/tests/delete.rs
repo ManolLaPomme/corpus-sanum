@@ -227,6 +227,26 @@ fn removed_device_must_rejoin() {
 }
 
 #[test]
+fn changes_of_a_removed_device_are_refused_even_before_any_erasure() {
+    let ca = ctx("2027-02-01", "dev-a");
+    let cb = ctx("2027-02-01", "dev-b");
+    let mut a = mem_store(16, "2027-02-01", "dev-a");
+    let copy = sync::invite(&mut a, &ca, "dev-b", "b").unwrap();
+    let mut b = Store::join(None, &copy, &cb, "b", IdGen::seeded(17)).unwrap();
+    run(&mut a, &ca, "device.remove", json!({"device": "dev-b"}));
+    // B does not know yet; nothing was erased, so its changes could still be read.
+    run(
+        &mut b,
+        &cb,
+        "note.add",
+        json!({"text": "written on a removed device"}),
+    );
+    let out = sync::receive(&mut a, &ca, &sync::packet_for(&b, None).unwrap()).unwrap();
+    assert_eq!(out, Outcome::SenderMustRejoin);
+    assert!(!a.doc.data_json().to_string().contains("removed device"));
+}
+
+#[test]
 fn a_clock_ahead_never_shortens_the_days_before_erasing() {
     let c = ctx("2027-03-01", "dev-a");
     let mut a = mem_store(31, "2027-03-01", "dev-a");

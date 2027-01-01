@@ -159,10 +159,6 @@ fn receive_with(store: &mut Store, ctx: &Ctx, p: &Packet, wipe: bool) -> Result<
         }
         return Err(CoreError::Loro(msg));
     }
-    // Changes kept waiting for history trimmed here: the same as refused.
-    if !covered && !store.active_devices().contains(&p.from) {
-        return Ok(Outcome::SenderMustRejoin);
-    }
     let trial = PersonDoc { loro: trial };
     trial.check_copy(&person, mine)?;
     let changed = trial.loro.oplog_vv() != before;
