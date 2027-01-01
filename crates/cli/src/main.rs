@@ -354,9 +354,10 @@ fn command(cli: &Cli, e: &Env) -> Result<(), u8> {
             for st in r["settings"].as_array().into_iter().flatten() {
                 let unit = format!("unit-{}", st["unit"].as_str().unwrap_or_default().replace('_', "-"));
                 let line = Msg::new("cli-setting-line");
-                let line = match st["value"].as_f64() {
-                    Some(x) => line.num("value", x),
-                    None => line.text("value", st["value"].as_str().map(String::from).unwrap_or_else(|| st["value"].to_string()).as_str()),
+                let line = match (st["value"].as_f64(), st["value"].as_bool()) {
+                    (Some(x), _) => line.num("value", x),
+                    (_, Some(b)) => line.with_ref("value", if b { "cli-value-yes" } else { "cli-value-no" }),
+                    _ => line.text("value", st["value"].as_str().map(String::from).unwrap_or_else(|| st["value"].to_string()).as_str()),
                 };
                 say(
                     e,

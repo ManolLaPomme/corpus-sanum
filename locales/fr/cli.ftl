@@ -13,6 +13,8 @@ cli-setting-line = { $id } — { $label } : { $value } { $unit } ({ $layer })
 cli-layer-shipped = valeur livrée
 cli-layer-tuned = valeur réglée
 cli-layer-person = ta valeur
+cli-value-yes = oui
+cli-value-no = non
 cli-settings-version = Version des réglages : { $value }
 cli-conflicts = { $count ->
        [0] Aucun choix en attente.

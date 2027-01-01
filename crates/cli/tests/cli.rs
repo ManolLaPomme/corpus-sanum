@@ -86,7 +86,7 @@ fn fake_language_leaves_no_plain_text_on_the_command_line() {
         vec!["do", "goal.add", "title=#1", "deadline=2026-01-01"],
         vec!["do", "goal.add", "title=#1", "deadline=2026-01-01", "--yes"],
         vec!["do", "done.record", "day=2030-01-01"],
-        vec!["do", "nothing.here"],
+        vec!["do", "#9"],
         vec!["do", "health.add", "zone=knee"],
         vec!["do", "checkin.record", "date=2027-01-04", "general_pain=7"],
         vec!["wipe"],
@@ -96,14 +96,26 @@ fn fake_language_leaves_no_plain_text_on_the_command_line() {
         let (_, out) = corpus(&a, corpus_i18n::PSEUDO, &r);
         // File paths are data, not words.
         let out = out.replace(t.path().to_str().unwrap(), "");
+        // The value of the fallback-language setting is a language code (data).
+        let out = out.replace(": en ", ": ");
         for line in out.lines() {
-            let l = line.trim_start();
+            // Identifiers (ids, fingerprints) are data: hexadecimal words of 8 characters or more.
+            // Warning keys (typed after --confirm) are identifiers too: lowercase words joined by dashes.
+            let is_id = |w: &str| {
+                let w = w.trim_end_matches([')', '.', ',']);
+                w.contains('/')
+                    || (w.len() >= 8 && w.chars().all(|c| c.is_ascii_hexdigit() || c == '-'))
+                    || (w.contains('-') && w.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'))
+            };
+            let cleaned: Vec<&str> = line.split_whitespace().filter(|w| !is_id(w)).collect();
+            let cleaned = cleaned.join(" ");
+            let l = cleaned.trim_start();
             // JSON results are data (identifiers), not words.
             if l.starts_with(['{', '}', '[', ']', '"']) || l.is_empty() {
                 continue;
             }
             let plain: String = l.replace("Corpus sanum", "").chars().filter(|c| c.is_ascii_alphabetic() && !kept.contains(c)).collect();
-            let ids_only = l.split_whitespace().next().is_some_and(|w| w.contains('.') && w.chars().all(|c| c.is_ascii_lowercase() || c == '.' || c == '_'));
+            let ids_only = l.split_whitespace().next().is_some_and(|w| w.contains('.') && w.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '.' || c == '_'));
             // `actions` and `settings` start each line with the identifier (data); check the rest.
             let rest: String = if ids_only { l.split_once(' ').map(|x| x.1).unwrap_or("").chars().filter(|c| c.is_ascii_alphabetic() && !kept.contains(c)).collect() } else { plain };
             assert!(rest.is_empty(), "{r:?}: plain text left: {line}");
