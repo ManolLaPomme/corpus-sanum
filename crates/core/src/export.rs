@@ -11,7 +11,7 @@ use crate::error::{CoreError, Result};
 use crate::json::{canonical, to_loro};
 use serde_json::{Value, json};
 
-pub const EXPORT_KIND: &str = "corpus-sanum-export";
+pub const EXPORT_KIND: &str = "corpus-export";
 
 pub fn export(doc: &PersonDoc, ctx: &Ctx) -> Value {
     canonical(&json!({

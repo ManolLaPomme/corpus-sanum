@@ -41,6 +41,9 @@ pub struct Local {
     /// Backup folders this device has written to (scrubbed on delete).
     #[serde(default)]
     pub backup_dirs: Vec<PathBuf>,
+    /// Last version heard from each other device (hex), to send only what it lacks.
+    #[serde(default)]
+    pub peers: std::collections::BTreeMap<String, String>,
 }
 
 pub struct Store {
@@ -113,7 +116,7 @@ impl Store {
         }
         let person = ids.id();
         let doc = PersonDoc::create(&person, 1, ids.peer(), ctx)?;
-        let local = Local { device: ctx.device.clone(), device_name: device_name.into(), backup_dirs: vec![] };
+        let local = Local { device: ctx.device.clone(), device_name: device_name.into(), backup_dirs: vec![], peers: Default::default() };
         let mut s = Store { dir: dir.map(Path::to_path_buf), doc, local, ids, checks: Box::new(NoEngine), reset_person: None };
         s.save_local()?;
         s.register_self(ctx)?;
@@ -127,7 +130,7 @@ impl Store {
             fs::create_dir_all(d)?;
         }
         let doc = PersonDoc::from_bytes(bytes, ids.peer())?;
-        let local = Local { device: ctx.device.clone(), device_name: device_name.into(), backup_dirs: vec![] };
+        let local = Local { device: ctx.device.clone(), device_name: device_name.into(), backup_dirs: vec![], peers: Default::default() };
         let mut s = Store { dir: dir.map(Path::to_path_buf), doc, local, ids, checks: Box::new(NoEngine), reset_person: None };
         s.save_local()?;
         if !s.active_devices().contains(&ctx.device) {
