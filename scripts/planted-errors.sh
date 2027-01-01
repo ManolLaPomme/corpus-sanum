@@ -71,7 +71,7 @@ plant "import forgets the notices already given" crates/core/src/actions/data.rs
     'for root in [crate::doc::SHOWN, crate::doc::SET_ASIDE] {' 'for root in [crate::doc::SET_ASIDE] {' $T -p corpus-core --test export_import
 plant "imported records not checked" crates/core/src/actions/restore.rs \
     'Err(m) => moved.push((k.clone(), v.clone(), m)),' 'Err(_) => { out.insert(k.clone(), v.clone()); }' $T -p corpus-core --test export_import
-# Migration: the three errors a reviewer slipped in, and more
+# Migration: fields swapped, renamed or moved, rows skipped, answers, days
 plant "migration: minutes taken from the pleasure" crates/migrate/src/migrate.rs \
     'put(&mut rec, "minutes", r.int("duree_min")' 'put(&mut rec, "minutes", r.int("plaisir")' $T -p corpus-migrate --test migration
 plant "migration: difficulty renamed" crates/migrate/src/migrate.rs \
