@@ -449,3 +449,80 @@ fn erasing_a_session_erases_its_watch_recording() {
         assert!(left.is_empty(), "{t} still in {left:?}");
     }
 }
+
+/// Exchange until nothing moves (both devices active, no deletion of everything).
+fn settle(a: &mut Store, b: &mut Store, day: &str) {
+    for _ in 0..8 {
+        let p = sync::packet_for(a, None).unwrap();
+        let o = sync::receive(b, &ctx(day, &b.local.device.clone()), &p).unwrap();
+        assert!(matches!(o, Outcome::Ok | Outcome::Resend), "{o:?}");
+        let p = sync::packet_for(b, None).unwrap();
+        let o = sync::receive(a, &ctx(day, &a.local.device.clone()), &p).unwrap();
+        assert!(matches!(o, Outcome::Ok | Outcome::Resend), "{o:?}");
+    }
+}
+
+#[test]
+fn erasing_wins_over_a_change_made_elsewhere() {
+    let ca = ctx("2027-03-01", "dev-a");
+    let mut a = mem_store(36, "2027-03-01", "dev-a");
+    let copy = sync::invite(&mut a, &ca, "dev-b", "b").unwrap();
+    let mut b = Store::join(
+        None,
+        &copy,
+        &ctx("2027-03-01", "dev-b"),
+        "b",
+        IdGen::seeded(37),
+    )
+    .unwrap();
+    let g = goal_in(&mut a, &ca, "SECRET-Trail");
+    run(
+        &mut a,
+        &ca,
+        "availability.set",
+        json!({"days": [2], "max_sessions": 3}),
+    );
+    settle(&mut a, &mut b, "2027-03-01");
+    let av = corpus_core::actions::facts_api::open_facts(&a.doc, "availability")[0]
+        .0
+        .clone();
+    // Both offline: B changes only the date (twice) and the availability; A erases both.
+    let cb = ctx("2027-03-02", "dev-b");
+    let g2 = id(&run(
+        &mut b,
+        &cb,
+        "goal.change",
+        json!({"id": g, "deadline": "2027-06-19"}),
+    ));
+    run(
+        &mut b,
+        &cb,
+        "goal.change",
+        json!({"id": g2, "deadline": "2027-06-26"}),
+    );
+    run(
+        &mut b,
+        &cb,
+        "availability.set",
+        json!({"days": [4], "max_sessions": 9}),
+    );
+    let ca = ctx("2027-03-02", "dev-a");
+    run(&mut a, &ca, "item.erase", json!({"kind": "facts", "id": g}));
+    run(
+        &mut a,
+        &ca,
+        "item.erase",
+        json!({"kind": "facts", "id": av}),
+    );
+    settle(&mut a, &mut b, "2027-03-03");
+    assert_eq!(a.doc.state_json(), b.doc.state_json());
+    for s in [&a, &b] {
+        let snapshot = s.doc.loro.export(loro::ExportMode::Snapshot).unwrap();
+        assert!(
+            !contains(&snapshot, "SECRET-Trail"),
+            "the erased title survived"
+        );
+        assert!(corpus_core::actions::facts_api::open_facts(&s.doc, "availability").is_empty());
+        assert!(corpus_core::actions::facts_api::open_facts(&s.doc, "goal").is_empty());
+    }
+}
