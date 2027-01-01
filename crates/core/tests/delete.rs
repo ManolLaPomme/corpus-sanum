@@ -526,3 +526,34 @@ fn erasing_wins_over_a_change_made_elsewhere() {
         assert!(corpus_core::actions::facts_api::open_facts(&s.doc, "goal").is_empty());
     }
 }
+
+#[test]
+fn an_exchange_file_says_when_it_may_hold_erased_text() {
+    let ca = ctx("2027-03-01", "dev-a");
+    let mut a = mem_store(38, "2027-03-01", "dev-a");
+    let copy = sync::invite(&mut a, &ca, "dev-b", "b").unwrap();
+    let mut b = Store::join(
+        None,
+        &copy,
+        &ctx("2027-03-01", "dev-b"),
+        "b",
+        IdGen::seeded(39),
+    )
+    .unwrap();
+    let g = goal_in(&mut a, &ca, "SECRET-goal");
+    assert!(!sync::holds_erased_text(&a));
+    run(&mut a, &ca, "item.erase", json!({"kind": "facts", "id": g}));
+    // B has not confirmed yet: the history still holds the text, and the app says so.
+    assert!(sync::holds_erased_text(&a));
+    let first = sync::packet_for(&a, None).unwrap();
+    assert!(contains(&first.data, "SECRET-goal"));
+    settle(&mut a, &mut b, "2027-03-02");
+    // Once every device has confirmed, nothing is said and nothing is carried.
+    for s in [&a, &b] {
+        assert!(!sync::holds_erased_text(s));
+        assert!(!contains(
+            &sync::packet_for(s, None).unwrap().data,
+            "SECRET-goal"
+        ));
+    }
+}

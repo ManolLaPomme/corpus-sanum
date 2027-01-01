@@ -158,6 +158,11 @@ fn everything_through_the_command_line() {
         .next()
         .unwrap()
         .clone();
+    // While phone-b has not confirmed an erasure, an exchange file says it may hold the text.
+    let n = json_tail(&ok(&a, &["do", "note.add", "text=short-lived"]));
+    ok(&a, &["erase", "facts", n["id"].as_str().unwrap(), "--yes"]);
+    let warned = ok(&a, &["sync-out", ab.to_str().unwrap()]);
+    assert!(warned.contains("erased"), "{warned}");
     ok(&a, &["do", "device.remove", "device=phone-b"]);
     assert_eq!(corpus(&a, "en", &["erase", "done", &id]).0, 2);
     ok(&a, &["erase", "done", &id, "--yes"]);
