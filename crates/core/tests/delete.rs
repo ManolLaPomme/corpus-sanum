@@ -557,3 +557,44 @@ fn an_exchange_file_says_when_it_may_hold_erased_text() {
         ));
     }
 }
+
+#[test]
+fn a_removed_device_is_told_and_starts_again_keeping_its_erasures() {
+    let ca = ctx("2027-03-01", "dev-a");
+    let mut a = mem_store(43, "2027-03-01", "dev-a");
+    let copy = sync::invite(&mut a, &ca, "dev-b", "b").unwrap();
+    let cb = ctx("2027-03-01", "dev-b");
+    let mut b = Store::join(None, &copy, &cb, "b", IdGen::seeded(44)).unwrap();
+    let g = goal_in(&mut a, &ca, "SECRET-goal");
+    settle(&mut a, &mut b, "2027-03-01");
+    // A removes B, then erases something alone: its history is trimmed at once.
+    run(&mut a, &ca, "device.remove", json!({"device": "dev-b"}));
+    let n = run(&mut a, &ca, "note.add", json!({"text": "after"}));
+    run(
+        &mut a,
+        &ca,
+        "item.erase",
+        json!({"kind": "facts", "id": id(&n)}),
+    );
+    // Meanwhile B erases the goal for good.
+    run(&mut b, &cb, "item.erase", json!({"kind": "facts", "id": g}));
+    let pa = sync::packet_for(&a, None).unwrap();
+    assert_eq!(sync::receive(&mut b, &cb, &pa).unwrap(), Outcome::Removed);
+    let pb = sync::packet_for(&b, None).unwrap();
+    assert_eq!(
+        sync::receive(&mut a, &ca, &pb).unwrap(),
+        Outcome::SenderMustRejoin
+    );
+    // B starts again from A's copy; what the person erased on B stays erased.
+    let copy = sync::invite(&mut a, &ca, "dev-b", "b").unwrap();
+    sync::rejoin(&mut b, &cb, &copy).unwrap();
+    settle(&mut a, &mut b, "2027-03-02");
+    assert_eq!(a.doc.state_json(), b.doc.state_json());
+    for s in [&a, &b] {
+        assert!(!s.doc.exists(Kind::Fact, &g));
+        assert!(!contains(
+            &s.doc.loro.export(loro::ExportMode::Snapshot).unwrap(),
+            "SECRET-goal"
+        ));
+    }
+}

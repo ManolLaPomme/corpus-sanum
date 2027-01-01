@@ -29,6 +29,7 @@ cli-sync-resend = This file is old: ask the other device for a new one.
 cli-sync-sender-obsolete = This file dates from before “Delete everything”: nothing was taken. The other device will erase itself when it gets a file from here.
 cli-sync-wiped = Everything was deleted here too, as on the other device.
 cli-sync-sender-must-rejoin = The other device was removed: it must start again from a copy (invite).
+cli-sync-removed = This device was removed from your devices: nothing was taken. Start it again from a copy (invite, from another device).
 cli-audit-found = Found in { $path }
 cli-audit-count = { $count ->
        [0] Text not found in the files.

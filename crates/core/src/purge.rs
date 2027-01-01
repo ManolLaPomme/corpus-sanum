@@ -120,6 +120,9 @@ struct Round {
     covers: Vec<String>,
     acks: Vec<String>,
     ok: Option<bool>,
+    /// Active devices when the round was opened: all of them must ack, even one that
+    /// some device has removed since (it may still hold changes from before).
+    devices: Vec<String>,
 }
 
 fn rounds(doc: &PersonDoc) -> Vec<Round> {
@@ -146,6 +149,12 @@ fn rounds(doc: &PersonDoc) -> Vec<Round> {
                 .map(|o| o.keys().cloned().collect())
                 .unwrap_or_default(),
             ok: r["ok"].as_bool(),
+            devices: r["devices"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|x| x.as_str().map(String::from))
+                .collect(),
         })
         .collect();
     v.sort_by(|a, b| a.id.cmp(&b.id));
@@ -201,11 +210,26 @@ pub fn step(store: &mut Store, ctx: &Ctx) -> Result<bool> {
             changed = true;
             continue;
         }
+        // A device of an open round was removed since: the leader gives the round up;
+        // a new one, opened after the removal, takes its requests.
+        let stale: Vec<String> = rs
+            .iter()
+            .filter(|r| r.ok.is_none() && r.devices.iter().any(|d| !active.contains(d)))
+            .map(|r| r.id.clone())
+            .collect();
+        if me == leader && !stale.is_empty() {
+            for id in stale {
+                round_map(&store.doc, &id)?.insert("ok", false)?;
+            }
+            store.doc.commit(ctx, "purge.abandon");
+            changed = true;
+            continue;
+        }
         // 4: trim at the newest complete point, unless reached or known ineffective.
         let complete = rs.iter().rev().find(|r| {
             r.point.is_some()
                 && r.ok != Some(false)
-                && active.iter().all(|d| r.acks.contains(d))
+                && active.iter().chain(&r.devices).all(|d| r.acks.contains(d))
                 && !tried.contains(&r.id)
         });
         if let Some(r) = complete {
@@ -232,6 +256,7 @@ pub fn step(store: &mut Store, ctx: &Ctx) -> Result<bool> {
             let id = store.ids.id();
             let m = round_map(&store.doc, &id)?;
             m.insert("covers", to_loro(&json!(todo)))?;
+            m.insert("devices", to_loro(&json!(active)))?;
             m.insert("by", me.as_str())?;
             m.insert("at", ctx.stamp())?;
             store.doc.commit(ctx, "purge.round");

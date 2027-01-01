@@ -33,6 +33,10 @@ pub struct Packet {
     pub version: Vec<u8>,
     /// Changes for the receiver (Loro updates or snapshot), maybe empty.
     pub data: Vec<u8>,
+    /// The devices the sender counts as active: a removed device learns it here
+    /// even when it can no longer read the sender's changes.
+    #[serde(default)]
+    pub active: Vec<String>,
 }
 
 /// What the receiver should do next.
@@ -53,6 +57,9 @@ pub enum Outcome {
     /// The sender's changes depend on history this device has trimmed (it was removed
     /// from the device list): nothing imported, the sender must start again from a copy.
     SenderMustRejoin,
+    /// This device was removed by another one: nothing imported; it must start again
+    /// from a copy of an active device ([`rejoin`]).
+    Removed,
 }
 
 fn vv_of(doc: &PersonDoc) -> Vec<u8> {
@@ -76,6 +83,7 @@ pub fn packet_for(store: &Store, peer_version: Option<&[u8]>) -> Result<Packet> 
         from: store.local.device.clone(),
         version: vv_of(doc),
         data,
+        active: store.active_devices(),
     })
 }
 
@@ -121,10 +129,25 @@ fn receive_with(store: &mut Store, ctx: &Ctx, p: &Packet, wipe: bool) -> Result<
     if p.data.is_empty() {
         return Ok(Outcome::Ok);
     }
+    // A device known to be removed: its changes are refused (it starts again from a copy).
+    let removed = store.doc.simple_root(crate::doc::DEVICES);
+    if removed
+        .get(&p.from)
+        .is_some_and(|d| d.get("removed_at").is_some_and(|r| !r.is_null()))
+    {
+        return Ok(Outcome::SenderMustRejoin);
+    }
     let before = store.doc.loro.oplog_vv();
     let trial = store.doc.loro.fork();
     trial.set_peer_id(store.doc.loro.peer_id())?;
-    if let Err(e) = trial.import(&p.data) {
+    let imported = trial.import(&p.data);
+    // The sender no longer counts this device, and its changes cannot be applied here.
+    let covered = VersionVector::decode(&p.version)
+        .is_ok_and(|v| trial.oplog_vv().partial_cmp(&v).is_some_and(|o| o.is_ge()));
+    if !covered && !p.active.is_empty() && !p.active.contains(&store.local.device) {
+        return Ok(Outcome::Removed);
+    }
+    if let Err(e) = imported {
         let msg = e.to_string();
         if msg.contains("trimmed") || msg.contains("shallow") {
             // An active device only sends such changes in a late or repeated packet.
@@ -135,6 +158,10 @@ fn receive_with(store: &mut Store, ctx: &Ctx, p: &Packet, wipe: bool) -> Result<
             });
         }
         return Err(CoreError::Loro(msg));
+    }
+    // Changes kept waiting for history trimmed here: the same as refused.
+    if !covered && !store.active_devices().contains(&p.from) {
+        return Ok(Outcome::SenderMustRejoin);
     }
     let trial = PersonDoc { loro: trial };
     trial.check_copy(&person, mine)?;
@@ -162,8 +189,10 @@ pub fn invite(store: &mut Store, ctx: &Ctx, device: &str, name: &str) -> Result<
 }
 
 /// This device was removed and its changes are refused: start again from a copy of
-/// a current device. Changes not yet shared are lost (the device was removed).
+/// a current device. Changes not yet shared are lost (the device was removed), except
+/// what the person erased for good here: erasing wins, so it is erased again in the copy.
 pub fn rejoin(store: &mut Store, ctx: &Ctx, copy: &[u8]) -> Result<()> {
+    let erased_here = purge::erased(&store.doc);
     let doc = PersonDoc::from_bytes(copy, store.ids.peer())?;
     let (mine, theirs) = (store.doc.generation(), doc.generation());
     doc.check_copy(&store.doc.person(), theirs)?;
@@ -175,5 +204,22 @@ pub fn rejoin(store: &mut Store, ctx: &Ctx, copy: &[u8]) -> Result<()> {
     if theirs > mine {
         cleanup.merge(&Pending::below_generation(theirs));
     }
-    store.adopt(doc, ctx, cleanup)
+    store.adopt(doc, ctx, cleanup)?;
+    let known = purge::erased(&store.doc);
+    for k in crate::doc::Kind::ALL {
+        let again: Vec<String> = erased_here
+            .iter()
+            .filter(|(ek, id)| *ek == k && !known.contains(&(k, id.clone())))
+            .filter(|(_, id)| store.doc.exists(k, id))
+            .map(|x| x.1.clone())
+            .collect();
+        if !again.is_empty() {
+            purge::erase(store, ctx, k, &again)?;
+            store.doc.commit(ctx, "purge.again");
+        }
+    }
+    purge::step(store, ctx)?;
+    store.save()?;
+    store.clean();
+    Ok(())
 }

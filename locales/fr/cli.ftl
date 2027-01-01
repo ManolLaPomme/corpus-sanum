@@ -29,6 +29,7 @@ cli-sync-resend = Ce fichier est ancien : demande-en un nouveau à l'autre appar
 cli-sync-sender-obsolete = Ce fichier date d'avant « Tout supprimer » : rien n'a été repris. L'autre appareil s'effacera quand il recevra un fichier d'ici.
 cli-sync-wiped = Tout a aussi été supprimé ici, comme sur l'autre appareil.
 cli-sync-sender-must-rejoin = L'autre appareil a été retiré : il doit repartir d'une copie (invite).
+cli-sync-removed = Cet appareil a été retiré de tes appareils : rien n'a été repris. Fais-le repartir d'une copie (invite, depuis un autre appareil).
 cli-audit-found = Trouvé dans { $path }
 cli-audit-count = { $count ->
        [0] Texte introuvable dans les fichiers.

@@ -65,6 +65,11 @@ corpus --store ./me-tablet sync-out to-phone.json --for phone-1
 corpus --store ./me sync-in to-phone.json
 ```
 
+If the other device deleted everything, `sync-in` asks first and changes
+nothing; run it again with `--yes` to delete everything here too. While a
+deletion waits for another device's confirmation, `sync-out` says that the file
+may still hold the erased text.
+
 ## Tests
 
 ```sh
@@ -76,22 +81,26 @@ Each requirement has its own test:
 
 | Requirement | Test |
 |---|---|
-| two devices, with cuts and disorder, end identical (1 000 random scenarios) | `crates/core/tests/sync_sim.rs` |
-| erased text is in no file, read byte by byte and decoded | `crates/core/tests/delete.rs`, `sync_sim.rs` |
-| a device that was off during "delete everything" brings nothing back | `crates/core/tests/delete.rs` |
-| 50 brutal stops while writing leave 50 readable files | `crates/stress/tests/crash.rs` |
-| export then import loses nothing (compared field by field) | `crates/core/tests/export_import.rs` |
+| two or three devices, with cuts, disorder, wrong clocks, "delete everything" and a removed device, end identical (1 000 random scenarios) | `crates/core/tests/sync_sim.rs` |
+| erased text is in no file, read byte by byte and decoded; erasing wins over a change made elsewhere | `crates/core/tests/delete.rs`, `sync_sim.rs` |
+| a device that was off during "delete everything" brings nothing back; nothing is deleted before the new copy is saved; a deletion received by file waits for the person | `crates/core/tests/delete.rs`, `generations.rs` |
+| cleanups that cannot be done yet (missing backup folder, damaged copy) wait and are said | `crates/core/tests/delete.rs` |
+| 50 brutal stops while writing leave 50 readable files and lose no confirmed change, also while deleting everything | `crates/stress/tests/crash.rs` |
+| a damaged file is set aside and said, never put in place of the version before | `crates/core/tests/storage.rs` |
+| export then import loses nothing (compared field by field); imported records go through the checks | `crates/core/tests/export_import.rs` |
 | a date or a goal changed on two devices: both kept, the person chooses | `crates/core/tests/conflicts.rs` |
 | actions describe themselves; warn once then run; only the impossible is refused | `crates/core/tests/actions.rs` |
 | no setting number written in the code | `crates/core/tests/no_numbers_in_code.rs` |
 | the core depends on no screen, network or system clock | `crates/core/tests/independence.rs` |
 | licences compatible with MIT, listed in ATTRIBUTIONS.md | `crates/core/tests/attributions.rs` |
-| migration of a fictitious database counts right on both sides | `crates/migrate/tests/migration.rs` |
+| migration of a fictitious database: counts right on both sides, every value right, field by field | `crates/migrate/tests/migration.rs` |
 | languages: same messages in French and English, a fake language shows no forgotten text, a folder adds a language | `crates/i18n/tests/languages.rs`, `crates/cli/tests/cli.rs` |
 | ten years of data: open and note, with times and memory | `crates/stress/tests/ten_years.rs` |
 
 Tests that draw cases at random use fixed seeds, so a failure can be replayed.
-`SYNC_SCENARIOS=20000 cargo test --release -p corpus-core --test sync_sim` runs more scenarios.
+`SYNC_SCENARIOS=20000 cargo test --release -p corpus-core --test sync_sim` runs more scenarios;
+`SYNC_FIRST=1646 SYNC_SCENARIOS=1 SYNC_TRACE=1` replays one of them and prints what happens.
+`scripts/planted-errors.sh` plants known errors one at a time and checks that a test fails for each.
 
 ## Add a language
 
@@ -142,8 +151,10 @@ Each person has one Loro file, `person.loro`. It contains:
 
 Every record carries its own id, its person's id, who changed it last and when.
 Each change is also recorded in the Loro history with its author, device, action
-and date. The format is numbered (`meta.format`). A copy of the file is kept
-before any format change.
+and date. The format is numbered (`meta.format`): a file of a newer format is
+refused, never changed. Records that arrived whole (an import, the migration)
+and failed the checks are kept in `set_aside`, with their reason; a value that
+failed goes to the record's `extra`, with its reason in `extra_reasons`.
 
 Two kinds of files stay outside the Loro file:
 
@@ -151,7 +162,16 @@ Two kinds of files stay outside the Loro file:
 - recomputed data, in `cache/`: it can be thrown away.
 
 Writing is safe: the new version is written next to the file, flushed and read
-back, then moved in place. The previous version stays as `person.loro.prev`.
+back, then moved in place. The previous version stays as `person.loro.prev`. A
+damaged file is moved aside (`person.loro.damaged-1`), the person is told, and
+the version before is opened.
+
+Replacing the whole file ("delete everything", a deletion received from another
+device, a fresh copy after removal) follows one order: build the new copy,
+check it, save it, and only then clean what the old one left. Cleanups are
+noted in `local.json` first, resumed after every action, exchange and opening,
+and said to the person while something is left (a backup folder not mounted, a
+damaged copy).
 
 Texts produced by the app are stored as messages (an id plus values), never as
 sentences, so they change language with the app. Text written by the person is

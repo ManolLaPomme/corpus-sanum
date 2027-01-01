@@ -309,7 +309,7 @@ fn unhex(s: &str) -> Vec<u8> {
 }
 
 fn packet_to_json(p: &Packet) -> Value {
-    json!({"person": p.person, "generation": p.generation, "from": p.from, "version": hex(&p.version), "data": hex(&p.data)})
+    json!({"person": p.person, "generation": p.generation, "from": p.from, "version": hex(&p.version), "data": hex(&p.data), "active": p.active})
 }
 
 fn packet_from_json(v: &Value) -> Option<Packet> {
@@ -319,6 +319,7 @@ fn packet_from_json(v: &Value) -> Option<Packet> {
         from: v["from"].as_str()?.into(),
         version: unhex(v["version"].as_str()?),
         data: unhex(v["data"].as_str()?),
+        active: serde_json::from_value(v["active"].clone()).unwrap_or_default(),
     })
 }
 
@@ -631,6 +632,7 @@ fn command(cli: &Cli, e: &Env) -> Result<(), u8> {
                 Outcome::SenderObsolete => "cli-sync-sender-obsolete",
                 Outcome::ConfirmWipe | Outcome::Wiped => "cli-sync-wiped",
                 Outcome::SenderMustRejoin => "cli-sync-sender-must-rejoin",
+                Outcome::Removed => "cli-sync-removed",
             };
             say(e, &Msg::new(id));
             tell_pending(e, &s);
